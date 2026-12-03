@@ -6,6 +6,10 @@ desktop.ini
 .vscode/
 .idea/
 
+# Secrets & variables d'environnement
+.env
+.env.*
+
 # Fichiers temporaires / exports bruts
 _tmp_*
 *.blend

@@ -279,6 +279,8 @@ body {
   letter-spacing: 0.1em;
   padding: 7px 12px;
   cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
@@ -3865,6 +3867,193 @@ html[data-theme="dark"] .ikigai-venn-svg g[data-pole="talents"] circle {
     background: rgba(255, 255, 255, 0.12);
     border-color: rgba(255, 255, 255, 0.42);
     color: #FFFFFF;
+  }
+}
+
+/* ==========================================================================
+   13. PAGE DÉDIÉE MENTIONS LÉGALES (mentions-legales.html) & LIENS PIED ST.06
+   ========================================================================== */
+.st6-foot-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.m-drawer-legal {
+  color: rgba(244, 241, 234, 0.78);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(244, 241, 234, 0.25);
+  padding-bottom: 1px;
+}
+
+html.legal-doc,
+html:has(body.legal-page),
+body.legal-page {
+  overflow-x: hidden;
+  overflow-y: auto;
+  height: auto;
+  min-height: 100dvh;
+}
+
+body.legal-page .hud-actions {
+  padding: 4px 10px;
+}
+
+html[data-theme="dark"] .brand-btn:hover {
+  background: rgba(30, 33, 42, 0.96);
+  border-color: var(--tsunami);
+}
+
+.legal-main {
+  position: relative;
+  z-index: 10;
+  min-height: 100dvh;
+  padding: clamp(86px, 9vw, 118px) clamp(18px, 4vw, 48px) 64px;
+  display: flex;
+  justify-content: center;
+}
+
+.legal-container {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.legal-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.legal-title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.legal-lead {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: rgba(18, 18, 18, 0.84);
+  font-weight: 500;
+  max-width: 66ch;
+}
+
+html[data-theme="dark"] .legal-lead {
+  color: rgba(242, 239, 233, 0.84);
+}
+
+.legal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.legal-card {
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  background: rgba(239, 236, 230, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html[data-theme="dark"] .legal-card {
+  background: rgba(20, 22, 28, 0.88);
+  border-color: rgba(242, 239, 233, 0.18);
+}
+
+.legal-card-head {
+  display: flex;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--tsunami);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.legal-card h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.legal-card p {
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--ink-muted);
+}
+
+.legal-card strong {
+  color: var(--ink);
+}
+
+.legal-card a {
+  color: var(--tsunami);
+  text-decoration: none;
+  border-bottom: 1px solid var(--tsunami-line);
+}
+
+.legal-card a:hover {
+  color: var(--orange);
+  border-color: var(--orange);
+}
+
+.legal-meta {
+  font-size: 11.5px !important;
+  line-height: 1.65 !important;
+  padding: 10px 12px;
+  border-left: 2px solid var(--tsunami);
+  background: rgba(38, 44, 232, 0.06);
+  color: var(--ink) !important;
+}
+
+html[data-theme="dark"] .legal-meta {
+  background: rgba(82, 111, 255, 0.12);
+}
+
+.legal-note {
+  font-size: 12.5px !important;
+  opacity: 0.88;
+}
+
+.legal-card code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  background: var(--bg-panel-soft);
+  color: var(--ink);
+}
+
+.legal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 760px) {
+  .legal-grid {
+    grid-template-columns: 1fr;
   }
 }
 
