@@ -179,6 +179,9 @@
       function setIkigaiPole(pole) {
         vennCircles.forEach((c) => c.classList.toggle('active', c.getAttribute('data-pole') === pole));
         ikiCells.forEach((c) => c.classList.toggle('active', c.getAttribute('data-pole') === pole));
+        document.querySelectorAll('.m-iki-tab').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-pole') === pole);
+        });
       }
 
       const pauseCycle = () => {

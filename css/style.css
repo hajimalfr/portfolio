@@ -3579,23 +3579,34 @@ html[data-theme="dark"] .ikigai-venn-svg g[data-pole="talents"] circle {
 
   .ikigai-venn-cards { display: block !important; }
 
-  .iki-mini-cell,
-  html[data-theme="dark"] .iki-mini-cell {
+  #station-5 .iki-mini-cell,
+  html[data-theme="dark"] #station-5 .iki-mini-cell {
     display: none;
     border: none;
     border-left: 3px solid var(--orange);
-    background: transparent;
-    padding: 6px 0 6px 14px;
+    background: rgba(18, 18, 18, 0.045);
+    padding: 10px 12px 10px 14px;
+    opacity: 1;
+    transform: none;
   }
 
-  .iki-mini-cell.active {
+  html[data-theme="dark"] #station-5 .iki-mini-cell {
+    background: rgba(242, 239, 233, 0.06);
+  }
+
+  #station-5 .iki-mini-cell.active,
+  html[data-theme="dark"] #station-5 .iki-mini-cell.active {
     display: block;
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: 0s;
     animation: mFadeUp 0.35s var(--ease-expo);
   }
 
-  .iki-mini-cell p {
+  #station-5 .iki-mini-cell p {
     font-size: 15px;
-    line-height: 1.48;
+    line-height: 1.5;
+    color: var(--ink);
   }
 
   @keyframes mFadeUp {

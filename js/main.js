@@ -303,7 +303,7 @@
 
     // Interaction 4 cercles Ikigai <-> cartes (ST.05)
     function setIkigaiPole(pole) {
-      document.querySelectorAll('.venn-circle, .ikigai-venn-cards .iki-mini-cell').forEach((el) => {
+      document.querySelectorAll('.venn-circle, .ikigai-venn-cards .iki-mini-cell, .m-iki-tab').forEach((el) => {
         el.classList.toggle('active', el.getAttribute('data-pole') === pole);
       });
     }
