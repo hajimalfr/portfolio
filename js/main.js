@@ -313,13 +313,11 @@
       el.addEventListener('pointerenter', () => setIkigaiPole(pole));
     });
 
-    const cvModal = document.getElementById('cvModal');
-
     // Défilement vertical continu ralenti et doux sur PC (façon Lenis)
     window.addEventListener(
       'wheel',
       (e) => {
-        if (!stageEl || (cvModal && cvModal.classList.contains('open'))) return;
+        if (!stageEl) return;
         if (!isDesktopPointer() || reducedMotion) return;
 
         e.preventDefault();
@@ -332,10 +330,6 @@
     );
 
     window.addEventListener('keydown', (e) => {
-      if (cvModal && cvModal.classList.contains('open')) {
-        if (e.key === 'Escape') closeCvModal();
-        return;
-      }
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
 
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
@@ -413,40 +407,8 @@
     });
 
     /* ----------------------------------------------------------------------
-       5. MODALE CV & COPIE E-MAIL
+       5. COPIE E-MAIL
        ---------------------------------------------------------------------- */
-    function openCvModal() {
-      if (!cvModal) return;
-      cvModal.classList.add('open');
-      cvModal.setAttribute('aria-hidden', 'false');
-    }
-
-    function closeCvModal() {
-      if (!cvModal) return;
-      cvModal.classList.remove('open');
-      cvModal.setAttribute('aria-hidden', 'true');
-    }
-
-    ['openCvHeader', 'openCvFooter'].forEach((id) => {
-      const btn = document.getElementById(id);
-      if (btn) btn.addEventListener('click', openCvModal);
-    });
-
-    const closeCvBtn = document.getElementById('closeCvBtn');
-    const printCvBtn = document.getElementById('printCvBtn');
-    if (closeCvBtn) closeCvBtn.addEventListener('click', closeCvModal);
-    if (printCvBtn) {
-      printCvBtn.addEventListener('click', () => {
-        window.open('VALROFF_Victor_CV.pdf', '_blank', 'noopener,noreferrer');
-      });
-    }
-
-    if (cvModal) {
-      cvModal.addEventListener('click', (e) => {
-        if (e.target === cvModal) closeCvModal();
-      });
-    }
-
     const copyEmailBtn = document.getElementById('copyEmailBtn');
     const copyEmailTag = document.getElementById('copyEmailTag');
 
