@@ -15,7 +15,7 @@
     ikigaiCycleMs: 3200,       // Rythme du projecteur doux sur l'Ikigai au repos (ms)
     st4ParallaxPx: 18,         // Amplitude de la parallaxe opposée ST.04 (px)
     cursorLerp: 0.16,          // Fluidité de l'anneau du curseur de précision
-    enableCustomCursor: true   // Activer le curseur architectural sur PC
+    enableCustomCursor: false  // Désactivé : pas d'animation de curseur flottant
   };
 
   const GLYPHS = '0123456789ABCDEF/+·—';
@@ -29,55 +29,117 @@
     }
 
     /* ----------------------------------------------------------------------
-       1. RÉVÉLATION TYPOGRAPHIQUE MASQUÉE MOT PAR MOT (AWWWARDS EDITORIAL)
+       1. RÉORDONNANCEMENT CARACTÈRE PAR CARACTÈRE DES TITRES AU SCROLL DOWN
+       Les lettres du titre se remettent dans le bon ordre une par une
+       (tout en préservant les <span class="accent-text"> et FR/EN).
        ---------------------------------------------------------------------- */
-    function splitTitleWords(titleEl) {
-      if (!titleEl) return;
-      const walk = (node) => {
-        if (node.nodeType === 3) {
-          const text = node.textContent;
-          if (!text || !text.trim()) return;
-          const frag = document.createDocumentFragment();
-          const parts = text.split(/(\s+)/);
-          parts.forEach((part) => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) {
-              frag.appendChild(document.createTextNode(part));
-            } else {
-              const mask = document.createElement('span');
-              mask.className = 'aw-word-mask';
-              const inner = document.createElement('span');
-              inner.className = 'aw-word';
-              inner.textContent = part;
-              mask.appendChild(inner);
-              frag.appendChild(mask);
-            }
-          });
-          node.parentNode.replaceChild(frag, node);
-        } else if (node.nodeType === 1 && node.tagName !== 'BR' && !node.classList.contains('aw-word-mask')) {
-          Array.from(node.childNodes).forEach(walk);
+    const TITLE_SELECTOR = '.station .st-title-compact, .station .st6-title';
+    const activeTitleRafs = new WeakMap();
+
+    function getTitleTextNodes(titleEl) {
+      const nodes = [];
+      const walk = (n) => {
+        if (n.nodeType === 3) {
+          if (n.nodeValue && n.nodeValue.length > 0) nodes.push(n);
+        } else if (n.nodeType === 1 && n.tagName !== 'BR') {
+          Array.from(n.childNodes).forEach(walk);
         }
       };
-
-      Array.from(titleEl.childNodes).forEach(walk);
-      const words = titleEl.querySelectorAll('.aw-word');
-      words.forEach((w, idx) => {
-        w.style.setProperty('--aw-i', String(idx));
-      });
+      walk(titleEl);
+      return nodes;
     }
 
-    const animatedTitles = Array.from(
-      document.querySelectorAll('#station-1 .st-title-compact, #station-3 .st-title-compact, #station-6 .st6-title')
-    );
-
-    function prepareAllTitles() {
-      animatedTitles.forEach((el) => splitTitleWords(el));
+    function snapshotTitle(titleEl) {
+      const nodes = getTitleTextNodes(titleEl);
+      const originals = nodes.map((n) => n.nodeValue);
+      titleEl._awOrigNodes = nodes;
+      titleEl._awOrigTexts = originals;
     }
 
-    prepareAllTitles();
+    function restoreTitle(titleEl) {
+      const prevRaf = activeTitleRafs.get(titleEl);
+      if (prevRaf) {
+        cancelAnimationFrame(prevRaf);
+        activeTitleRafs.delete(titleEl);
+      }
+      if (titleEl._awOrigNodes && titleEl._awOrigTexts) {
+        titleEl._awOrigNodes.forEach((n, i) => {
+          if (n.isConnected) n.nodeValue = titleEl._awOrigTexts[i];
+        });
+      }
+    }
+
+    function resolveTitleUnscramble(titleEl) {
+      if (!titleEl) return;
+      restoreTitle(titleEl);
+      snapshotTitle(titleEl);
+
+      const nodes = titleEl._awOrigNodes;
+      const originals = titleEl._awOrigTexts;
+      if (!nodes.length) return;
+
+      const full = originals.join('');
+      const upperPool = Array.from(full).filter((c) => /[A-ZÀ-ÖØ-Þ]/.test(c));
+      const lowerPool = Array.from(full).filter((c) => /[a-zà-öø-ÿ]/.test(c));
+      const fallbackUpper = upperPool.length ? upperPool : ['A', 'E', 'R', 'T', 'N', 'S', 'I', 'O'];
+      const fallbackLower = lowerPool.length ? lowerPool : ['a', 'e', 'r', 't', 'n', 's', 'i', 'o'];
+
+      const totalLen = full.length;
+      const duration = Math.min(920, Math.max(520, totalLen * 32));
+      const start = performance.now();
+
+      function tick(now) {
+        const p = Math.min(1, (now - start) / duration);
+        // Progression fluide caractère par caractère de gauche à droite
+        const eased = 1 - Math.pow(1 - p, 1.85);
+        const lockedCount = Math.floor(eased * totalLen);
+        const step = Math.floor((now - start) / 40);
+
+        let globalIdx = 0;
+        for (let ni = 0; ni < nodes.length; ni++) {
+          const orig = originals[ni];
+          let out = '';
+          for (let ci = 0; ci < orig.length; ci++) {
+            const ch = orig[ci];
+            const isFixed =
+              globalIdx < lockedCount ||
+              /[\s.,&'’\-–—·:!?]/.test(ch);
+
+            if (isFixed) {
+              out += ch;
+            } else {
+              const isUp = ch === ch.toUpperCase() && ch !== ch.toLowerCase();
+              const pool = isUp ? fallbackUpper : fallbackLower;
+              // Mélange déterministe propre donnant l'impression que les lettres se remettent en ordre
+              const pick = (globalIdx * 5 + step * 3) % pool.length;
+              out += pool[pick];
+            }
+            globalIdx++;
+          }
+          if (nodes[ni].isConnected) nodes[ni].nodeValue = out;
+        }
+
+        if (p < 1) {
+          activeTitleRafs.set(titleEl, requestAnimationFrame(tick));
+        } else {
+          restoreTitle(titleEl);
+        }
+      }
+
+      activeTitleRafs.set(titleEl, requestAnimationFrame(tick));
+    }
+
     document.addEventListener('portfolio:langchange', () => {
+      document.querySelectorAll(TITLE_SELECTOR).forEach((el) => {
+        const prevRaf = activeTitleRafs.get(el);
+        if (prevRaf) {
+          cancelAnimationFrame(prevRaf);
+          activeTitleRafs.delete(el);
+        }
+        el._awOrigNodes = null;
+        el._awOrigTexts = null;
+      });
       document.querySelectorAll('[data-aw-text]').forEach((el) => el.removeAttribute('data-aw-text'));
-      requestAnimationFrame(prepareAllTitles);
     });
 
     /* ----------------------------------------------------------------------
@@ -115,36 +177,37 @@
     }
 
     /* ----------------------------------------------------------------------
-       3. CHORÉGRAPHIE PAR STATION À L'ENTRÉE DANS L'ÉCRAN
+       3. CHORÉGRAPHIE PAR STATION AU SCROLL DOWN
        ---------------------------------------------------------------------- */
     const stations = Array.from(document.querySelectorAll('.station'));
     const revealedSet = new WeakSet();
+    let lastStageScroll = stageEl.scrollTop;
+    let isScrollingDown = true;
 
-    // Ajoute le point lumineux voyageur sur la courbe SVG S1 -> S6 (ST.02)
-    const trajSvg = document.querySelector('.traj-svg-line');
-    if (trajSvg && !trajSvg.querySelector('.traj-beacon')) {
-      const ns = 'http://www.w3.org/2000/svg';
-      const beacon = document.createElementNS(ns, 'circle');
-      beacon.setAttribute('r', '4.5');
-      beacon.setAttribute('class', 'traj-beacon');
-      const anim = document.createElementNS(ns, 'animateMotion');
-      anim.setAttribute('dur', '4.8s');
-      anim.setAttribute('repeatCount', 'indefinite');
-      anim.setAttribute('path', 'M 30 60 C 200 10, 320 110, 480 60 C 640 10, 740 110, 870 60');
-      beacon.appendChild(anim);
-      trajSvg.appendChild(beacon);
-    }
+    stageEl.addEventListener('scroll', () => {
+      const y = stageEl.scrollTop;
+      if (Math.abs(y - lastStageScroll) > 1) {
+        isScrollingDown = y >= lastStageScroll;
+        lastStageScroll = y;
+      }
+    }, { passive: true });
 
     function triggerStationReveal(st) {
       st.classList.add('aw-visible');
-      if (revealedSet.has(st)) return;
-      revealedSet.add(st);
+      const firstTime = !revealedSet.has(st);
+      if (firstTime) {
+        revealedSet.add(st);
+        const labels = st.querySelectorAll('.st-tag, .st-dim, .traj-code, .dim-top > span:first-child');
+        labels.forEach((lbl, idx) => {
+          setTimeout(() => scrambleText(lbl), idx * 55);
+        });
+      }
 
-      // Décodage télémétrique sur les étiquettes mono de la station
-      const labels = st.querySelectorAll('.st-tag, .st-dim, .traj-code, .dim-top > span:first-child');
-      labels.forEach((lbl, idx) => {
-        setTimeout(() => scrambleText(lbl), idx * 55);
-      });
+      if (firstTime || isScrollingDown) {
+        st.querySelectorAll('.st-title-compact, .st6-title').forEach((titleEl) => {
+          resolveTitleUnscramble(titleEl);
+        });
+      }
     }
 
     if (typeof IntersectionObserver !== 'undefined') {
@@ -156,7 +219,7 @@
             }
           });
         },
-        { root: stageEl, threshold: 0.08 }
+        { root: stageEl, threshold: 0.14 }
       );
       stations.forEach((st) => revObs.observe(st));
     } else {

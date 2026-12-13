@@ -17,80 +17,131 @@
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /* ----------------------------------------------------------------------
-       00. MODE SOMBRE AUTOMATIQUE (SYSTÈME TÉLÉPHONE / PC) + BOUTON MANUEL
+       00. THÈME UNIQUE CLAIR (BLANC CASSÉ GALERIE #F7F5F0)
        ---------------------------------------------------------------------- */
-    const themeToggleBtn = document.getElementById('themeToggle');
-    const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
-
-    function applyTheme(theme) {
-      const isDark = theme === 'dark';
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-      if (themeToggleBtn) {
-        themeToggleBtn.textContent = isDark ? '☀' : '☾';
-        themeToggleBtn.setAttribute('aria-pressed', String(isDark));
-      }
-    }
-
-    const savedTheme = (() => {
-      try { return localStorage.getItem('portfolio_theme'); } catch (_) { return null; }
-    })();
-
-    applyTheme(savedTheme || (darkMedia.matches ? 'dark' : 'light'));
-
-    function syncSystemTheme() {
-      const manual = (() => {
-        try { return localStorage.getItem('portfolio_theme'); } catch (_) { return null; }
-      })();
-      if (!manual) applyTheme(darkMedia.matches ? 'dark' : 'light');
-    }
-
-    darkMedia.addEventListener('change', syncSystemTheme);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) syncSystemTheme();
-    });
-
-    if (themeToggleBtn) {
-      themeToggleBtn.addEventListener('click', () => {
-        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
-        const sys = darkMedia.matches ? 'dark' : 'light';
-        try {
-          if (next === sys) localStorage.removeItem('portfolio_theme');
-          else localStorage.setItem('portfolio_theme', next);
-        } catch (_) {}
-      });
-    }
+    document.documentElement.setAttribute('data-theme', 'light');
+    try { localStorage.removeItem('portfolio_theme'); } catch (_) {}
 
     /* ----------------------------------------------------------------------
-       0. PRELOADER À REMPLISSAGE VERTICAL (SBWEBDESIGN.CH)
+       0. PRELOADER SIGNATURE AU FEUTRE ("Valroff Chhun") -> GLISSEMENT EN-TÊTE
+       1) Tracé continu au feutre : "V" -> "alroff" -> "Chhun"
+       2) Paraphe orange vif #FF4D1C en dessous
+       3) Glissement FLIP fluide vers la signature en haut à gauche
+          pendant que le Hero apparaît en douceur au centre
        ---------------------------------------------------------------------- */
     const preloader = document.getElementById('preloader');
-    const preloaderFill = document.getElementById('preloaderWordFill');
-    const preloaderPct = document.getElementById('preloaderPct');
+    const preStage = document.getElementById('preSigStage');
+    const preSigV = document.getElementById('preSigV');
+    const preSigAlroff = document.getElementById('preSigAlroff');
+    const preSigChhun = document.getElementById('preSigChhun');
+    const preAccent = document.getElementById('preSigAccent');
+    const headerSig = document.getElementById('headerSigSvg');
 
-    if (preloader && !reducedMotion) {
-      const start = performance.now();
-      const duration = CONFIG.preloaderDurationMs;
+    if (preloader && !reducedMotion && preStage && preSigV && preSigAlroff && preSigChhun && preAccent && headerSig) {
+      let skipped = false;
+      const EASE_PEN = 'cubic-bezier(0.36, 0.04, 0.24, 1)';
+      const EASE_FLIP = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
-      function tickPreloader(now) {
-        const t = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - t, 3);
-        const pct = Math.round(eased * 100);
+      document.body.classList.add('is-preloading');
 
-        if (preloaderFill) {
-          preloaderFill.style.clipPath = `inset(${100 - pct}% 0 0 0)`;
-        }
-        if (preloaderPct) {
-          preloaderPct.textContent = `${String(pct).padStart(3, '0')}%`;
-        }
+      const strokes = [
+        { el: preSigV, duration: 220, delay: 100, ease: 'cubic-bezier(0.32, 0, 0.22, 1)' },
+        { el: preSigAlroff, duration: 760, delay: 320, ease: EASE_PEN },
+        { el: preSigChhun, duration: 760, delay: 1120, ease: EASE_PEN },
+        { el: preAccent, duration: 260, delay: 1920, ease: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      ];
 
-        if (t < 1) {
-          requestAnimationFrame(tickPreloader);
-        } else {
-          setTimeout(() => preloader.classList.add('done'), 140);
-        }
+      strokes.forEach((s) => {
+        const len = s.el.getTotalLength();
+        s.len = len;
+        s.el.style.strokeDasharray = `${len}`;
+        s.el.style.strokeDashoffset = `${len}`;
+      });
+
+      function computeSigFlip() {
+        const rect = headerSig.getBoundingClientRect();
+        preStage.style.left = `${rect.left}px`;
+        preStage.style.top = `${rect.top}px`;
+        preStage.style.width = `${rect.width}px`;
+        preStage.style.height = `${rect.height}px`;
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const startW = Math.min(vw * (vw <= 640 ? 0.86 : 0.50), 580);
+        const startScale = Math.max(1.5, startW / Math.max(rect.width, 1));
+        const dx = vw / 2 - (rect.left + rect.width / 2);
+        const dy = vh / 2 - (rect.top + rect.height / 2);
+        return `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${startScale.toFixed(4)})`;
       }
-      requestAnimationFrame(tickPreloader);
+
+      let startTransform = computeSigFlip();
+      preStage.style.transform = startTransform;
+
+      function cleanupListeners() {
+        window.removeEventListener('pointerdown', skipPreloader);
+        window.removeEventListener('keydown', skipPreloader);
+        window.removeEventListener('wheel', skipPreloader);
+      }
+
+      function skipPreloader() {
+        if (skipped) return;
+        skipped = true;
+        cleanupListeners();
+        document.body.classList.remove('is-preloading');
+        if (headerSig) headerSig.style.opacity = '';
+        preloader.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).onfinish = () => {
+          preloader.classList.add('done');
+        };
+      }
+
+      window.addEventListener('pointerdown', skipPreloader, { once: true });
+      window.addEventListener('keydown', skipPreloader, { once: true });
+      window.addEventListener('wheel', skipPreloader, { once: true, passive: true });
+
+      // Lancer la chorégraphie des 4 traits au feutre
+      let lastAnim = null;
+      strokes.forEach((s) => {
+        lastAnim = s.el.animate(
+          [{ strokeDashoffset: s.len }, { strokeDashoffset: 0 }],
+          { duration: s.duration, delay: s.delay, easing: s.ease, fill: 'forwards' }
+        );
+      });
+
+      // Une fois le paraphe orange tracé : courte pause puis glissement FLIP vers l'en-tête
+      lastAnim.onfinish = () => {
+        if (skipped) return;
+        setTimeout(() => {
+          if (skipped) return;
+          startTransform = computeSigFlip();
+
+          preloader.animate(
+            [{ backgroundColor: '#F7F5F0' }, { backgroundColor: 'rgba(247, 245, 240, 0)' }],
+            { duration: 480, delay: 80, easing: 'ease', fill: 'forwards' }
+          );
+
+          setTimeout(() => {
+            if (!skipped) document.body.classList.remove('is-preloading');
+            if (headerSig) headerSig.style.opacity = '0';
+          }, 120);
+
+          const glide = preStage.animate(
+            [
+              { transform: startTransform },
+              { transform: 'translate3d(0, 0, 0) scale(1)' }
+            ],
+            { duration: 640, easing: EASE_FLIP, fill: 'forwards' }
+          );
+
+          glide.onfinish = () => {
+            if (skipped) return;
+            cleanupListeners();
+            if (headerSig) headerSig.style.opacity = '';
+            requestAnimationFrame(() => {
+              preloader.classList.add('done');
+            });
+          };
+        }, 160);
+      };
     } else if (preloader) {
       preloader.classList.add('done');
     }
@@ -113,32 +164,10 @@
     }
 
     /* ----------------------------------------------------------------------
-       2. NAVIGATION PAR STATIONS 100dvh, ALTIMÈTRE & MIRE
+       2. NAVIGATION FLUIDE PAR SECTIONS & SCROLL CONTINU
        ---------------------------------------------------------------------- */
     const stations = Array.from(document.querySelectorAll('.station'));
-    const altStops = Array.from(document.querySelectorAll('.alt-stop'));
-    const altValue = document.getElementById('altValue');
-    const altProgress = document.getElementById('altProgress');
-    const btnPrev = document.getElementById('btnPrev');
-    const btnNext = document.getElementById('btnNext');
-    const reticleLayer = document.getElementById('reticleLayer');
-    const reticleStatus = document.getElementById('reticleStatus');
-
     let currentIndex = 0;
-    let isTransitioning = false;
-    let reticleTimer = null;
-    const COOLDOWN_MS = CONFIG.stationCooldownMs;
-
-    function triggerReticle(code, alt) {
-      if (reticleLayer && reticleStatus) {
-        reticleStatus.textContent = `LOCK // ${code} · ${alt}`;
-        reticleLayer.classList.add('calibrating');
-        clearTimeout(reticleTimer);
-        reticleTimer = setTimeout(() => {
-          reticleLayer.classList.remove('calibrating');
-        }, 520);
-      }
-    }
 
     const stageEl = document.getElementById('stage');
     const isDesktopPointer = () => window.matchMedia('(pointer: fine)').matches && window.innerWidth > 640;
@@ -166,45 +195,17 @@
       smoothRaf = requestAnimationFrame(runSmoothWheel);
     }
 
-    function updateAltimeterUi(idx, triggerLock = false) {
-      const changed = idx !== currentIndex;
+    function updateAltimeterUi(idx) {
       currentIndex = idx;
-
       stations.forEach((st, i) => {
         st.classList.toggle('active', i === currentIndex);
       });
-
-      altStops.forEach((stop, i) => {
-        const active = i === currentIndex;
-        stop.classList.toggle('active', active);
-        if (active) stop.setAttribute('aria-current', 'true');
-        else stop.removeAttribute('aria-current');
-      });
-
-      const activeStation = stations[currentIndex];
-      const alt = activeStation.getAttribute('data-alt') || '+00.00m';
-      const code = activeStation.getAttribute('data-code') || 'ST.00';
-
-      const mobileStPill = document.getElementById('mobileStationCode');
-      if (mobileStPill) mobileStPill.textContent = code;
-
-      if (altValue) altValue.textContent = alt;
-      if (altProgress) {
-        const pct = (currentIndex / Math.max(1, stations.length - 1)) * 100;
-        altProgress.style.height = `${pct}%`;
-      }
-      if (btnPrev) btnPrev.disabled = currentIndex === 0;
-      if (btnNext) btnNext.disabled = currentIndex === stations.length - 1;
-
-      if (triggerLock && changed) {
-        triggerReticle(code, alt);
-      }
     }
 
     function goToStation(nextIndex, immediate = false) {
       const clamped = Math.max(0, Math.min(stations.length - 1, nextIndex));
       stopSmoothWheel();
-      updateAltimeterUi(clamped, !immediate);
+      updateAltimeterUi(clamped);
 
       if (stageEl && stations[clamped]) {
         const destTop = stations[clamped].offsetTop;
@@ -289,9 +290,6 @@
         if (!Number.isNaN(idx)) goToStation(idx);
       });
     });
-
-    if (btnPrev) btnPrev.addEventListener('click', () => goToStation(currentIndex - 1));
-    if (btnNext) btnNext.addEventListener('click', () => goToStation(currentIndex + 1));
 
     // Appui sur la molette (clic milieu) => remonte directement tout en haut (ST.00)
     window.addEventListener('mousedown', (e) => {

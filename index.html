@@ -3,69 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#EFECE6">
-  <meta name="description" content="Portfolio de Victor Valroff Chhun — Étudiant en 1ère année de BUT Génie Civil – Construction Durable (IUT de Nancy-Brabois), objectif ingénieur en génie civil.">
+  <meta name="theme-color" content="#F7F5F0">
+  <meta name="description" content="Portfolio de Victor Valroff Chhun - Étudiant en 1ère année de BUT Génie Civil – Construction Durable (IUT de Nancy-Brabois), objectif ingénieur en génie civil.">
   <title>Portfolio Victor Valroff Chhun</title>
+  <link rel="canonical" href="https://victor-chhun.pages.dev/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 
-  <!-- Typographies éditoriales & techniques : Bricolage Grotesque, Barlow Condensed, Plus Jakarta Sans, JetBrains Mono -->
+  <!-- Système typographique 3 polices : Bricolage Grotesque, Inter Tight, IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=36">
+  <link rel="stylesheet" href="css/style.css?v=62">
 </head>
 <body>
   <!-- Barre de progression fine en haut sur mobile (2.5px Bleu Tsunami) -->
   <div class="mobile-progress" aria-hidden="true">
     <div class="mobile-progress-fill" id="mobileProgressFill"></div>
   </div>
-  <!-- Preloader à remplissage vertical inspiré de sbwebdesign.ch -->
-  <div class="preloader" id="preloader" aria-hidden="true">
-    <div class="preloader-top mono">
-      <span>PORTFOLIO // BUT GCCD</span>
-      <span>IUT NANCY-BRABOIS</span>
-    </div>
-    <div class="preloader-center">
-      <div class="preloader-wordmark" data-text="VICTOR VALROFF CHHUN">
-        <span class="pw-base">VICTOR VALROFF CHHUN</span>
-        <span class="pw-fill" id="preloaderWordFill">VICTOR VALROFF CHHUN</span>
-      </div>
-    </div>
-    <div class="preloader-bottom mono">
-      <span>48.66°N 6.15°E · BÉTON &amp; CAO</span>
-      <span class="preloader-pct" id="preloaderPct">000%</span>
+  <!-- Preloader signature manuscrite au feutre "Valroff Chhun" (caractères serrés) -> glissement vers l'en-tête -->
+  <div class="preloader preloader-sig" id="preloader" aria-hidden="true">
+    <div class="pre-sig-stage" id="preSigStage">
+      <svg class="pre-sig-svg" id="preSigSvg" viewBox="0 0 572 144" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Signature Valroff Chhun">
+        <path class="sig-stroke" id="preSigV" d="M16,28 C23,20 28,38 41,94 C52,64 64,34 78,16" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="sig-stroke" id="preSigAlroff" d="M96,64 C82,56 68,72 72,88 C76,98 91,91 97,66 C95,79 95,92 103,94 C112,96 125,48 130,18 C133,11 124,12 120,34 C115,60 112,84 116,93 C121,99 131,86 138,64 C141,57 151,58 154,64 C152,76 151,90 158,94 C164,97 172,84 177,68 C170,78 170,94 182,95 C194,96 200,74 192,62 C185,55 176,62 180,70 C186,77 202,66 214,46 C225,28 236,14 231,13 C226,12 216,44 208,118 C206,130 214,131 220,118 C225,106 229,78 239,58 C250,34 261,14 256,13 C251,12 241,44 233,118 C231,130 239,131 245,117 C251,104 256,82 269,74 C277,69 283,68 288,68" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="sig-stroke" id="preSigChhun" d="M352,28 C341,10 314,12 302,42 C291,70 301,102 325,98 C340,96 349,82 357,66 C368,44 381,18 377,14 C373,10 364,36 359,94 C365,70 375,58 383,60 C390,62 388,78 386,90 C386,96 396,92 404,72 C415,46 429,18 425,15 C421,12 412,36 407,93 C414,69 424,58 431,61 C438,64 435,80 433,91 C433,96 443,91 451,72 C453,68 451,86 456,93 C462,98 472,84 477,64 C475,74 473,89 478,94 C483,98 491,88 497,70 C500,60 507,58 507,70 C507,80 503,90 502,94 C508,72 517,58 524,61 C531,64 527,84 530,92 C534,98 545,92 556,84" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="sig-stroke" id="preSigAccent" d="M38,122 Q295,110 546,114" stroke="#FF4D1C" stroke-width="3.2" stroke-linecap="round"/>
+      </svg>
     </div>
   </div>
 
-  <!-- Fond béton minéral issu de Téléchargements + voile éditorial -->
+  <!-- Fond blanc cassé galerie chaud (#F7F5F0) -->
   <div class="concrete-backdrop" aria-hidden="true"></div>
   <div class="concrete-veil" aria-hidden="true"></div>
 
-  <!-- Mire / réticule architectural discret (se recalibre à chaque changement de station) -->
-  <div class="reticle-layer" id="reticleLayer" aria-hidden="true">
-    <div class="reticle-corner rc-tl"></div>
-    <div class="reticle-corner rc-tr"></div>
-    <div class="reticle-corner rc-bl"></div>
-    <div class="reticle-corner rc-br"></div>
-    <div class="reticle-axis reticle-axis-h"></div>
-    <div class="reticle-axis reticle-axis-v"></div>
-    <div class="reticle-lock-pill" id="reticleStatus">LOCK // ST.00 · +00.00m</div>
-  </div>
-
-  <!-- Contrôles flottants minimalistes (sans bandeau plein largeur) -->
+  <!-- Contrôles flottants minimalistes -->
   <header class="floating-hud" role="banner">
-    <button type="button" class="hud-pill brand-btn" data-goto="0" aria-label="Retour à la station 00">
-      <span class="brand-dot" aria-hidden="true"></span>
-      <span class="brand-code">VVC <span class="brand-sub">// GCCD</span></span>
-      <span class="mobile-st-pill mono" id="mobileStationCode">ST.00</span>
+    <button type="button" class="hud-pill brand-btn brand-sig-btn" data-goto="0" aria-label="Valroff Chhun - Retour en haut de page">
+      <svg class="brand-sig-svg" id="headerSigSvg" viewBox="0 0 572 144" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M16,28 C23,20 28,38 41,94 C52,64 64,34 78,16" stroke="currentColor" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M96,64 C82,56 68,72 72,88 C76,98 91,91 97,66 C95,79 95,92 103,94 C112,96 125,48 130,18 C133,11 124,12 120,34 C115,60 112,84 116,93 C121,99 131,86 138,64 C141,57 151,58 154,64 C152,76 151,90 158,94 C164,97 172,84 177,68 C170,78 170,94 182,95 C194,96 200,74 192,62 C185,55 176,62 180,70 C186,77 202,66 214,46 C225,28 236,14 231,13 C226,12 216,44 208,118 C206,130 214,131 220,118 C225,106 229,78 239,58 C250,34 261,14 256,13 C251,12 241,44 233,118 C231,130 239,131 245,117 C251,104 256,82 269,74 C277,69 283,68 288,68" stroke="currentColor" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M352,28 C341,10 314,12 302,42 C291,70 301,102 325,98 C340,96 349,82 357,66 C368,44 381,18 377,14 C373,10 364,36 359,94 C365,70 375,58 383,60 C390,62 388,78 386,90 C386,96 396,92 404,72 C415,46 429,18 425,15 C421,12 412,36 407,93 C414,69 424,58 431,61 C438,64 435,80 433,91 C433,96 443,91 451,72 C453,68 451,86 456,93 C462,98 472,84 477,64 C475,74 473,89 478,94 C483,98 491,88 497,70 C500,60 507,58 507,70 C507,80 503,90 502,94 C508,72 517,58 524,61 C531,64 527,84 530,92 C534,98 545,92 556,84" stroke="currentColor" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M38,122 Q295,110 546,114" stroke="#FF4D1C" stroke-width="4.2" stroke-linecap="round"/>
+      </svg>
     </button>
 
     <div class="hud-pill hud-actions">
-      <button type="button" class="theme-toggle-btn mono" id="themeToggle" aria-label="Basculer mode sombre / clair" title="Mode sombre / clair">☀</button>
-
-      <span class="hud-divider" aria-hidden="true"></span>
-
       <div class="lang-switch" role="group" aria-label="Sélecteur de langue">
         <button type="button" class="lang-btn" data-lang="fr" aria-pressed="true">FR</button>
         <span class="lang-slash" aria-hidden="true">/</span>
@@ -74,12 +57,7 @@
 
       <span class="hud-divider" aria-hidden="true"></span>
 
-      <button type="button" class="hud-contact-btn mono" data-goto="6">CONTACT</button>
-
-      <button type="button" class="header-cv-btn magnetic" id="openCvHeader">
-        <span data-i18n="nav.cv">CV</span>
-        <span class="arrow" aria-hidden="true">↗</span>
-      </button>
+      <button type="button" class="hud-contact-btn mono" data-goto="5">CONTACT</button>
     </div>
   </header>
 
@@ -91,277 +69,86 @@
     </div>
     <ul class="m-drawer-list">
       <li><button type="button" data-m-goto="0"><span class="mono">00</span><strong data-i18n="st0.nav">Ouverture</strong></button></li>
-      <li><button type="button" data-m-goto="1"><span class="mono">01</span><strong data-i18n="st1.nav">Impression 3D</strong></button></li>
-      <li><button type="button" data-m-goto="2"><span class="mono">02</span><strong data-i18n="st5.nav">S1–S6 &amp; Ikigai</strong></button></li>
-      <li><button type="button" data-m-goto="3"><span class="mono">03</span><strong data-i18n="st4.nav">Manifeste CAO</strong></button></li>
-      <li><button type="button" data-m-goto="4"><span class="mono">04</span><strong data-i18n="st3.nav">Breaking &amp; Tsunami</strong></button></li>
-      <li><button type="button" data-m-goto="5"><span class="mono">05</span><strong data-i18n="st2.nav">Voyages</strong></button></li>
-      <li><button type="button" data-m-goto="6"><span class="mono">06</span><strong data-i18n="st6.nav">Contact &amp; CV</strong></button></li>
+      <li><button type="button" data-m-goto="1"><span class="mono">01</span><strong data-i18n="st5.nav">Parcours &amp; Formation</strong></button></li>
+      <li><button type="button" data-m-goto="2"><span class="mono">02</span><strong data-i18n="st4.nav">Manifeste</strong></button></li>
+      <li><button type="button" data-m-goto="3"><span class="mono">03</span><strong data-i18n="st3.nav">Mon Engagement</strong></button></li>
+      <li><button type="button" data-m-goto="4"><span class="mono">04</span><strong data-i18n="st2.nav">Ouverture &amp; Mobilité</strong></button></li>
+      <li><button type="button" data-m-goto="5"><span class="mono">05</span><strong data-i18n="st6.nav">Contact &amp; CV</strong></button></li>
     </ul>
     <div class="m-drawer-foot mono">
-      <span>BUT GCCD · NANCY</span>
+      <a href="parcours.html" class="m-drawer-legal">DOSSIER IUT &amp; IKIGAI ↗</a>
       <a href="mentions-legales.html" class="m-drawer-legal" data-i18n="st6.legal">MENTIONS LÉGALES ↗</a>
     </div>
   </nav>
 
-  <!-- Altimètre vertical latéral fixe (navigation directe + cote active en #262CE8) -->
-  <aside class="altimeter" aria-label="Altimètre de navigation par stations">
-    <div class="altimeter-readout">
-      <span class="alt-label mono" data-i18n="alt.label">COTE</span>
-      <span class="alt-value mono" id="altValue">+00.00m</span>
-    </div>
-
-    <div class="altimeter-track">
-      <div class="altimeter-rail" aria-hidden="true">
-        <div class="altimeter-progress" id="altProgress"></div>
-      </div>
-
-      <nav class="altimeter-stops" aria-label="Stations du portfolio">
-        <button type="button" class="alt-stop active" data-goto="0" aria-current="true">
-          <span class="alt-stop-name" data-i18n="st0.nav">Ouverture</span>
-          <span class="alt-stop-code mono">ST.00</span>
-          <span class="alt-stop-tick" aria-hidden="true"></span>
-        </button>
-        <button type="button" class="alt-stop" data-goto="1">
-          <span class="alt-stop-name" data-i18n="st1.nav">Impression 3D</span>
-          <span class="alt-stop-code mono">ST.01</span>
-          <span class="alt-stop-tick" aria-hidden="true"></span>
-        </button>
-        <button type="button" class="alt-stop" data-goto="2">
-          <span class="alt-stop-name" data-i18n="st5.nav">S1–S6 &amp; Ikigai</span>
-          <span class="alt-stop-code mono">ST.02</span>
-          <span class="alt-stop-tick" aria-hidden="true"></span>
-        </button>
-        <button type="button" class="alt-stop" data-goto="3">
-          <span class="alt-stop-name" data-i18n="st4.nav">Manifeste CAO</span>
-          <span class="alt-stop-code mono">ST.03</span>
-          <span class="alt-stop-tick" aria-hidden="true"></span>
-        </button>
-        <button type="button" class="alt-stop" data-goto="4">
-          <span class="alt-stop-name" data-i18n="st3.nav">Breaking &amp; Tsunami</span>
-          <span class="alt-stop-code mono">ST.04</span>
-          <span class="alt-stop-tick" aria-hidden="true"></span>
-        </button>
-        <button type="button" class="alt-stop" data-goto="5">
-          <span class="alt-stop-name" data-i18n="st2.nav">Voyages</span>
-          <span class="alt-stop-code mono">ST.05</span>
-          <span class="alt-stop-tick" aria-hidden="true"></span>
-        </button>
-        <button type="button" class="alt-stop" data-goto="6">
-          <span class="alt-stop-name" data-i18n="st6.nav">Contact &amp; CV</span>
-          <span class="alt-stop-code mono">ST.06</span>
-          <span class="alt-stop-tick" aria-hidden="true"></span>
-        </button>
-      </nav>
-    </div>
-
-    <div class="altimeter-controls">
-      <button type="button" class="nav-step-btn" id="btnPrev" aria-label="Station précédente" title="Précédent (↑)">
-        <span aria-hidden="true">↑</span>
-        <span class="sr-only" data-i18n="nav.prev">Précédent</span>
-      </button>
-      <button type="button" class="nav-step-btn" id="btnNext" aria-label="Station suivante" title="Suivant (↓)">
-        <span aria-hidden="true">↓</span>
-        <span class="sr-only" data-i18n="nav.next">Suivant</span>
-      </button>
-    </div>
-  </aside>
-
-  <!-- Scène principale 100dvh contenant les 7 stations -->
+  <!-- Scène principale -->
   <main class="stage" id="stage">
 
     <!-- ======================================================================
-         ST.00 — OUVERTURE (+00.00m) · ARTBOARD SELECTION BOX (SBWEBDESIGN)
+         ST.00 - OUVERTURE (+00.00m) · ARTBOARD SELECTION BOX (SBWEBDESIGN)
          ====================================================================== -->
-    <section class="station active" id="station-0" data-index="0" data-alt="+00.00m" data-code="ST.00" aria-label="Station 00 — Ouverture">
-      <!-- Ruban SVG animé discret en arrière-plan -->
-      <svg class="station-ribbon" viewBox="0 0 1200 700" fill="none" preserveAspectRatio="none" aria-hidden="true">
-        <path class="ribbon-path" d="M-40 540 C 260 520, 420 120, 740 240 C 980 330, 1080 140, 1260 110" stroke="#262CE8" stroke-width="2" stroke-opacity="0.22"/>
-      </svg>
-
+    <section class="station active" id="station-0" data-index="0" aria-label="Ouverture">
       <div class="station-inner st0-name-only">
-        <!-- Scène WebGL Liquid Ink (sbwebdesign.ch .is-ink) -->
+        <!-- Scène WebGL Liquid Ink -->
         <div class="hero-ink-wrap" id="heroInkWrap">
-          <!-- Curseur / bulle d'annotation flottante orange inspirée sbwebdesign.ch -->
-          <div class="atelier-cursor" id="atelierCursor" aria-hidden="true">
-            <svg width="13" height="15" viewBox="0 0 13 15" fill="none">
-              <path d="M1 1L11.5 7.2L6.2 8.4L4.2 13.5L1 1Z" fill="#FF4D1C" stroke="#EFECE6" stroke-width="1"/>
-            </svg>
-            <span class="mono" data-i18n="st0.cursorPill">BUT GCCD · NANCY</span>
-          </div>
-
           <canvas id="heroInkCanvas" aria-hidden="true"></canvas>
           <h1 class="hero-title hero-title-monumental ink-sr-fallback" id="heroTitle">VICTOR VALROFF CHHUN</h1>
         </div>
+      </div>
 
-        <p class="hero-subline mono">
-          <span data-i18n="st0.subline">BUT GÉNIE CIVIL &amp; CONSTRUCTION DURABLE</span>
-          <span class="hero-sub-sep" aria-hidden="true">·</span>
-          <span>48.66°N 6.15°E · NANCY</span>
+      <div class="hero-meta-bar mono">
+        <p class="hero-loc-label">
+          <span class="hero-loc-dot" aria-hidden="true"></span>
+          <span data-i18n="st0.subline">GÉNIE CIVIL · NANCY</span>
         </p>
 
-        <button type="button" class="scroll-cue mono magnetic" data-goto="1" aria-label="Explorer les stations">
-          <span data-i18n="st0.ctaCircle">EXPLORER</span>
-          <span class="scroll-cue-arrow" aria-hidden="true">↓</span>
+        <button type="button" class="hero-portfolio-cta mono" data-goto="1" aria-label="Accéder au portfolio">
+          <span data-i18n="st0.ctaCircle">PORTFOLIO</span>
+          <span class="hero-cta-arrow" aria-hidden="true">↓</span>
         </button>
       </div>
     </section>
 
     <!-- ======================================================================
-         ST.01 — IMPRESSION 3D (+04.20m) · 30% TEXTE / 70% FIGURE
+         PARCOURS & FORMATION
          ====================================================================== -->
-    <section class="station" id="station-1" data-index="1" data-alt="+04.20m" data-code="ST.01" aria-label="Station 01 — Impression 3D">
-      <svg class="station-ribbon" viewBox="0 0 1200 700" fill="none" preserveAspectRatio="none" aria-hidden="true">
-        <path class="ribbon-path" d="M-30 160 C 280 280, 560 600, 1240 420" stroke="#262CE8" stroke-width="2" stroke-opacity="0.22"/>
-      </svg>
-
-      <div class="station-inner st-figure-dominant">
-        <div class="st-copy-compact cote-block" data-cote="L=360mm · ÉCH 1:1">
-          <div class="st-meta-bar mono">
-            <span class="st-tag">ST.01</span>
-            <span class="st-dim">+04.20m</span>
-          </div>
-
-          <h2 class="st-title-compact" data-i18n="st1.title">Impression 3D<br><span class="accent-text">&amp; Précision.</span></h2>
-
-          <p class="st-text-compact" data-i18n="st1.p1">
-            Esquisse paramétrique sous <strong>Fusion 360</strong> et pièces utiles imprimées sur <strong>Bambu Lab</strong>. Cotation et tolérances au service d’AutoCAD.
-          </p>
-
-          <div class="spec-chips mono">
-            <span>FUSION 360</span>
-            <span>BAMBU LAB</span>
-            <span>±0.1mm</span>
-          </div>
-        </div>
-
-        <figure class="dim-frame photo-card photo-card-hero">
-          <div class="dim-top mono">
-            <span data-i18n="st1.figTitle">FIG.01 // MODÉLISATION 3D · PONT À HAUBANS</span>
-            <button type="button" class="mini-reset mono" id="resetHelmetBtn" data-i18n="st3.reset3d">RESET 360°</button>
-          </div>
-          <div class="helmet-canvas-wrap" id="helmetWrap">
-            <canvas id="helmetCanvas" aria-label="Modélisation 3D interactive d'un pont à haubans"></canvas>
-            <span class="canvas-hint mono" data-i18n="st3.dragHint">GLISSER 360° · MODÈLE CAO</span>
-          </div>
-          <figcaption class="dim-bottom mono">
-            <span data-i18n="st1.capLeft">OUVRAGE D'ART · FILAIRE CAO</span>
-            <span data-i18n="st1.capRight">L:320m · H:110m · HAUBANS</span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- Ruban typographique cinétique lié à la vitesse du scroll (mobile uniquement) -->
-    <div class="m-velocity-ribbon mono" aria-hidden="true">
-      <div class="m-ribbon-track">
-        <span>GÉNIE CIVIL &nbsp;·&nbsp; FUSION 360 &nbsp;·&nbsp; BAMBU LAB &nbsp;·&nbsp; BUT GCCD NANCY &nbsp;·&nbsp; STRUCTURES &nbsp;·&nbsp;</span>
-        <span>GÉNIE CIVIL &nbsp;·&nbsp; FUSION 360 &nbsp;·&nbsp; BAMBU LAB &nbsp;·&nbsp; BUT GCCD NANCY &nbsp;·&nbsp; STRUCTURES &nbsp;·&nbsp;</span>
-      </div>
-    </div>
-
-    <!-- ======================================================================
-         ST.02 — TRAJECTOIRE S1 → S6 & IKIGAI (+08.40m) · PARCOURS PRO EN PRIORITÉ
-         ====================================================================== -->
-    <section class="station" id="station-5" data-index="2" data-alt="+08.40m" data-code="ST.02" aria-label="Station 02 — Trajectoire S1-S6 & Ikigai">
+    <section class="station" id="station-5" data-index="1" aria-label="Parcours & Formation">
       <div class="station-inner st5-layout">
-        <!-- Bloc S1 → S6 -->
-        <div class="dim-frame st5-traj-block">
-          <div class="dim-top mono">
-            <span>ST.02A // <span data-i18n="cad.tabTrajectory">TRAJECTOIRE S1 → S6</span></span>
-            <span>BUT GCCD · ELV +08.40m</span>
+        <div class="st5-traj-block">
+          <div class="st5-section-head">
+            <h2 class="st-title-compact" data-i18n="st5.heading">Parcours <span class="accent-text">&amp; Formation.</span></h2>
           </div>
           <div class="st5-traj-wrap">
-            <svg class="traj-svg-line" viewBox="0 0 900 120" fill="none" preserveAspectRatio="none" aria-hidden="true">
-              <path class="traj-path-active" d="M 30 60 C 200 10, 320 110, 480 60" stroke="#262CE8" stroke-width="2"/>
-              <path d="M 480 60 C 640 10, 740 110, 870 60" stroke="#121212" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="5 6"/>
-            </svg>
             <div class="traj-grid">
-              <div class="traj-step hover-card">
-                <span class="mono traj-code" data-i18n="traj.s1Code">01 · S1 ACTUEL</span>
-                <h3 data-i18n="traj.s1Title">Socle GCCD</h3>
-                <p data-i18n="traj.s1Text">Plans AutoDesk, matériaux, mécanique des structures, topographie.</p>
+              <div class="traj-step">
+                <span class="mono traj-code" data-i18n="edu.c1Code">01 · 2025</span>
+                <h3 data-i18n="edu.c1Title">Baccalauréat Général Scientifique</h3>
+                <p data-i18n="edu.c1Text">Lycée Notre-Dame Saint Sigisbert, Nancy. Section Européenne, Mention Assez Bien, First Cambridge B2.</p>
               </div>
-              <div class="traj-step traj-step-accent hover-card">
-                <span class="mono traj-code" data-i18n="traj.s2Code">02 · S2 MAI–JUIN</span>
-                <h3 data-i18n="traj.s2Title">Stage 4 semaines</h3>
-                <p data-i18n="traj.s2Text">Suivi de chantier auprès d’un ingénieur travaux pour relier théorie et terrain.</p>
+              <div class="traj-step">
+                <span class="mono traj-code" data-i18n="edu.c2Code">02 · 2025</span>
+                <h3 data-i18n="edu.c2Title">CPGE PCSI (Scientifique)</h3>
+                <p data-i18n="edu.c2Text">Lycée Henri Loritz, Nancy. Socle scientifique en physique, chimie et sciences de l’ingénieur.</p>
               </div>
-              <div class="traj-step hover-card">
-                <span class="mono traj-code">03 · S3 → S6</span>
-                <h3 data-i18n="traj.s3Title">École d’Ingénieurs</h3>
-                <p data-i18n="traj.s3Text">Dimensionnement, BIM, stages longs et intégration (INSA, ESTP, ENTPE).</p>
+              <div class="traj-step traj-step-accent">
+                <span class="mono traj-code" data-i18n="edu.c3Code">03 · EN COURS · 2026–2029</span>
+                <h3 data-i18n="edu.c3Title">BUT Génie Civil - Construction Durable</h3>
+                <p data-i18n="edu.c3Text">IUT de Nancy-Brabois. Mécanique des structures, matériaux, topographie, plans AutoDesk et conduite de projet.</p>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Vrai diagramme Ikigai en 4 cercles entrelacés interactifs -->
-        <div class="dim-frame st5-iki-block">
-          <div class="dim-top mono">
-            <span>ST.02B // <span data-i18n="iki.header">IKIGAI · DIAGRAMME 4 CERCLES</span></span>
-            <span data-i18n="iki.hint">CLIC / SURVOL SUR UN CERCLE</span>
-          </div>
-          <div class="ikigai-venn-layout">
-            <svg class="ikigai-venn-svg" viewBox="0 0 420 340" role="img" aria-label="Diagramme Ikigai en 4 cercles">
-              <circle cx="210" cy="170" r="154" fill="none" stroke="rgba(18,18,18,0.12)" stroke-dasharray="3 6"/>
-              <!-- Cercle 1 : Passion (Haut) -->
-              <g class="venn-circle active" data-pole="passion" tabindex="0" role="button">
-                <circle cx="210" cy="112" r="78" fill="rgba(38,44,232,0.14)" stroke="#262CE8" stroke-width="1.6"/>
-                <text x="210" y="72" text-anchor="middle" class="venn-title" data-i18n="iki.vLove">CE QUE J'AIME</text>
-                <text x="210" y="87" text-anchor="middle" class="venn-sub" data-i18n="iki.vLoveSub">3D · PLANS</text>
-              </g>
-              <!-- Cercle 2 : Talents (Gauche) -->
-              <g class="venn-circle" data-pole="talents" tabindex="0" role="button">
-                <circle cx="148" cy="170" r="78" fill="rgba(18,18,18,0.08)" stroke="#121212" stroke-width="1.5"/>
-                <text x="108" y="166" text-anchor="middle" class="venn-title" data-i18n="iki.vTalents">TALENTS</text>
-                <text x="108" y="181" text-anchor="middle" class="venn-sub" data-i18n="iki.vTalentsSub">PCSI · CAO</text>
-              </g>
-              <!-- Cercle 3 : Mission (Droite) -->
-              <g class="venn-circle" data-pole="mission" tabindex="0" role="button">
-                <circle cx="272" cy="170" r="78" fill="rgba(255,77,28,0.14)" stroke="#FF4D1C" stroke-width="1.6"/>
-                <text x="312" y="166" text-anchor="middle" class="venn-title">MISSION</text>
-                <text x="312" y="181" text-anchor="middle" class="venn-sub" data-i18n="iki.vMissionSub">DURABLE</text>
-              </g>
-              <!-- Cercle 4 : Profession (Bas) -->
-              <g class="venn-circle" data-pole="profession" tabindex="0" role="button">
-                <circle cx="210" cy="228" r="78" fill="rgba(38,44,232,0.09)" stroke="#262CE8" stroke-width="1.5" stroke-dasharray="4 3"/>
-                <text x="210" y="264" text-anchor="middle" class="venn-title">PROFESSION</text>
-                <text x="210" y="279" text-anchor="middle" class="venn-sub" data-i18n="iki.vProfSub">INGÉNIEUR</text>
-              </g>
-              <!-- Cœur central Ikigai -->
-              <circle cx="210" cy="170" r="36" fill="#EFECE6" stroke="#121212" stroke-width="1.6"/>
-              <text x="210" y="167" text-anchor="middle" class="venn-core-title">IKIGAI</text>
-              <text x="210" y="180" text-anchor="middle" class="venn-core-sub" data-i18n="iki.vCoreSub">GÉNIE CIVIL</text>
-            </svg>
-
-            <div class="ikigai-venn-cards">
-              <div class="iki-mini-cell active hover-card" data-pole="passion">
-                <span class="mono">01 / PASSION</span>
-                <p data-i18n="iki.p1">Conception 3D, plans techniques et design fonctionnel.</p>
-              </div>
-              <div class="iki-mini-cell hover-card" data-pole="talents">
-                <span class="mono">02 / TALENTS</span>
-                <p data-i18n="iki.p2">Bases PCSI, AutoDesk, méthode et gestion de collectif.</p>
-              </div>
-              <div class="iki-mini-cell hover-card" data-pole="mission">
-                <span class="mono">03 / MISSION</span>
-                <p data-i18n="iki.p3">Bâtir durablement des ouvrages utiles et fiables.</p>
-              </div>
-              <div class="iki-mini-cell iki-mini-core hover-card" data-pole="profession">
-                <span class="mono">04 / PROFESSION</span>
-                <p data-i18n="iki.p4"><strong>Ingénieur en génie civil</strong>, ouvert à l’international.</p>
-              </div>
-            </div>
+          <div class="st5-subpage-bar">
+            <a href="parcours.html" class="st5-subpage-link mono" data-i18n="edu.detailsBtn">Voir les détails de ma formation ↗</a>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         ST.03 — MANIFESTE CAO FUSION 360 (+12.60m) · 100 % MANIFESTE
+         ST.02 - MANIFESTE CAO FUSION 360 (+08.40m) · FENÊTRE & EFFET CONSERVÉS
          ====================================================================== -->
-    <section class="station" id="station-4" data-index="3" data-alt="+12.60m" data-code="ST.03" aria-label="Station 03 — Manifeste CAO">
+    <section class="station" id="station-4" data-index="2" data-alt="+08.40m" data-code="ST.02" aria-label="Station 02 - Manifeste">
       <div class="station-inner st4-layout">
 
         <!-- Grande fenêtre Manifeste façon Fusion 360 / AutoCAD -->
@@ -448,7 +235,7 @@
 
                 <div class="cad-viewcube" aria-hidden="true">
                   <svg viewBox="0 0 64 64" fill="none">
-                    <polygon points="32,8 54,19 32,30 10,19" stroke="#262CE8" stroke-width="1.2" fill="rgba(38,44,232,0.06)"/>
+                    <polygon points="32,8 54,19 32,30 10,19" stroke="#2F00FF" stroke-width="1.2" fill="rgba(20,59,46,0.06)"/>
                     <polygon points="10,19 32,30 32,54 10,43" stroke="#121212" stroke-width="1" stroke-opacity="0.5"/>
                     <polygon points="54,19 32,30 32,54 54,43" stroke="#121212" stroke-width="1" stroke-opacity="0.75"/>
                   </svg>
@@ -462,19 +249,12 @@
                     <span class="sel-handle sh-bl" aria-hidden="true"></span>
                     <span class="sel-handle sh-br" aria-hidden="true"></span>
 
-                    <div class="cad-live-cursor" id="cadLiveCursor" aria-hidden="true">
-                      <svg width="13" height="15" viewBox="0 0 13 15" fill="none">
-                        <path d="M1 1L11.5 7.2L6.2 8.4L4.2 13.5L1 1Z" fill="#FF4D1C" stroke="#EFECE6" stroke-width="1"/>
-                      </svg>
-                      <span class="mono" id="cadCursorComment">Du plan au réel ✓</span>
-                    </div>
-
                     <div class="cad-quote-kicker mono" data-i18n="cad.quoteKicker">MANIFESTE // GÉNIE CIVIL VS ARCHITECTURE</div>
                     <blockquote class="cad-manifesto-text" id="cadManifestoText">
                       « <span class="m-seg" data-seg="design" data-i18n="cad.segDesign">Le design d’un objet est une chose très importante pour moi,</span> <span class="m-seg" data-seg="realisation" data-i18n="cad.segReal">mais sa réalisation</span> <span class="m-seg" data-seg="utilite" data-i18n="cad.segUtil">et son utilité concrète me paraissent nécessaires à son appréciation.</span> <span class="m-seg" data-seg="choix" data-i18n="cad.segChoix">C’est pourquoi j’ai préféré le génie civil à l’architecture.</span> »
                     </blockquote>
 
-                    <div class="sel-badge mono" id="cadQuoteBadge">Bricolage · 25 px · 100%</div>
+                    <div class="sel-badge mono" id="cadQuoteBadge">Bricolage · 26 px · 100%</div>
                   </div>
                 </div>
 
@@ -490,82 +270,49 @@
     </section>
 
     <!-- ======================================================================
-         ST.04 — BREAKING & ASSOCIATION TSUNAMI (+16.80m) · VISUELS DOMINANTS
+         ST.03 - MON ENGAGEMENT (+12.60m) · BREAKING & ASSOCIATION TSUNAMI
          ====================================================================== -->
-    <section class="station" id="station-3" data-index="4" data-alt="+16.80m" data-code="ST.04" aria-label="Station 04 — Breaking & Association Tsunami">
-      <svg class="station-ribbon" viewBox="0 0 1200 700" fill="none" preserveAspectRatio="none" aria-hidden="true">
-        <path class="ribbon-path" d="M-30 440 C 260 120, 620 620, 960 220 C 1080 90, 1180 180, 1250 150" stroke="#262CE8" stroke-width="2.4" stroke-opacity="0.24"/>
-      </svg>
+    <!-- ======================================================================
+         MON ENGAGEMENT · MISE EN PAGE ÉDITORIALE ASYMÉTRIQUE (GALERIE)
+         ====================================================================== -->
+    <section class="station" id="station-3" data-index="3" aria-label="Mon Engagement">
+      <div class="station-inner st3-spread">
+        <figure class="st3-lead-photo">
+          <div class="smart-photo photo-reveal" data-focal="50% 52%">
+            <img src="images/breaking-tsunami.jpg" alt="Breaking sous structure métallique de nuit" loading="lazy">
+            <div class="photo-fallback photo-fallback-cad" aria-hidden="true"></div>
+          </div>
+        </figure>
 
-      <div class="station-inner st3-editorial">
-        <!-- Bandeau texte plein écran bien lisible en haut (même rythme que Voyages) -->
-        <div class="st3-top-bar cote-block" data-cote="NANCY · 2024 · FLAMME JO" data-cote-fr="NANCY · 2024 · FLAMME JO" data-cote-en="NANCY · 2024 · OLYMPIC TORCH">
-          <div class="st3-top-left">
-            <span class="mono st2-kicker">ST.04 // <span data-i18n="st3.kicker">COLLECTIF &amp; ENGAGEMENT</span></span>
-            <h2 class="st-title-compact" data-i18n="st3.title">Breaking <span class="accent-text">&amp; Tsunami.</span></h2>
-            <p class="st-text-compact" data-i18n="st3.p1">
+        <div class="st3-right-col">
+          <div class="st3-copy-block">
+            <h2 class="st-title-compact" data-i18n="st3.title">Mon <span class="accent-text">Engagement.</span></h2>
+            <p class="st3-lead" data-i18n="st3.p1">
               Président &amp; cofondateur de l’<strong>Association Tsunami</strong> à Nancy (breaking, événements, Relais de la Flamme JO).
             </p>
-          </div>
-          <blockquote class="st3-quote" data-i18n="st3.quote">
-            « Rien ne se monte seul : que ce soit au sein de l’Association Tsunami, en session de breaking ou en déplacement, c’est l’énergie du collectif et la confiance entre amis qui donnent du relief à ce que j’entreprends. »
-          </blockquote>
-        </div>
-
-        <!-- Galerie 3 colonnes équilibrées sur toute la largeur -->
-        <div class="st3-trio">
-          <figure class="dim-frame photo-card st3-trio-photo">
-            <div class="dim-top mono">
-              <span>FIG.04A // BREAKING</span>
-              <span class="photo-ratio-readout" data-ratio-label>3:4</span>
-            </div>
-            <div class="smart-photo photo-reveal" data-focal="50% 56%">
-              <img src="images/breaking-tsunami.jpg" alt="Breaking sous structure métallique de nuit" loading="lazy">
-              <div class="photo-fallback photo-fallback-cad" aria-hidden="true"></div>
-            </div>
-          </figure>
-
-          <div class="dim-frame tsunami-compact-card st3-trio-3d">
-            <div class="dim-top mono">
-              <span>OBJ.3D // TSUNAMI</span>
-              <button type="button" class="mini-reset mono" id="resetTsunamiBtn" data-i18n="st3.reset3d">RESET 360°</button>
-            </div>
-            <div class="tsunami-canvas-wrap tsunami-compact-wrap" id="tsunamiWrap">
-              <canvas id="tsunamiCanvas" aria-label="Logo vague Tsunami en 3D interactive"></canvas>
-              <span class="canvas-hint mono" data-i18n="st3.dragHint">GLISSER 360°</span>
-            </div>
+            <blockquote class="st3-quote-clean" data-i18n="st3.quote">
+              « Rien ne se monte seul : que ce soit au sein de l’Association Tsunami, en session de breaking ou en déplacement, c’est l’énergie du collectif et la confiance entre amis qui donnent du relief à ce que j’entreprends. »
+            </blockquote>
           </div>
 
-          <figure class="dim-frame photo-card st3-trio-photo">
-            <div class="dim-top mono">
-              <span data-i18n="st3.figB">FIG.04B // COLLECTIF</span>
-              <span class="photo-ratio-readout" data-ratio-label>3:4</span>
+          <div class="st3-org-lockup">
+            <img src="images/tsunami-logo.webp" alt="Logo de l'Association Tsunami" class="st3-org-logo" loading="lazy">
+            <div class="st3-org-meta">
+              <strong class="st3-org-name">Association Tsunami</strong>
+              <span class="mono st3-org-sub" data-i18n="st3.orgSub">Nancy · Depuis 2024 · Breaking &amp; Flamme JO</span>
             </div>
-            <div class="smart-photo photo-reveal" data-focal="50% 35%">
-              <img src="images/breaking-2.jpg" alt="Scène nocturne collective Breaking & Tsunami" loading="lazy">
-              <div class="photo-fallback photo-fallback-cad" aria-hidden="true"></div>
-            </div>
-          </figure>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Second ruban cinétique à contre-sens (mobile uniquement) -->
-    <div class="m-velocity-ribbon m-ribbon-alt mono" aria-hidden="true">
-      <div class="m-ribbon-track">
-        <span>ASSOCIATION TSUNAMI &nbsp;·&nbsp; BREAKING &nbsp;·&nbsp; CAMBRIDGE B2 &nbsp;·&nbsp; INTERNATIONAL &nbsp;·&nbsp; HORIZON &nbsp;·&nbsp;</span>
-        <span>ASSOCIATION TSUNAMI &nbsp;·&nbsp; BREAKING &nbsp;·&nbsp; CAMBRIDGE B2 &nbsp;·&nbsp; INTERNATIONAL &nbsp;·&nbsp; HORIZON &nbsp;·&nbsp;</span>
-      </div>
-    </div>
-
     <!-- ======================================================================
-         ST.05 — VOYAGES (+21.00m) · CARROUSEL 3D INCURVÉ CINÉMATIQUE
+         OUVERTURE & MOBILITÉ · CARROUSEL 3D
          ====================================================================== -->
-    <section class="station" id="station-2" data-index="5" data-alt="+21.00m" data-code="ST.05" aria-label="Station 05 — Voyages">
+    <section class="station" id="station-2" data-index="4" aria-label="Ouverture & Mobilité">
       <div class="station-inner st2-sticky-layout">
-        <div class="st2-head">
+        <div class="st2-head cote-block">
           <div>
-            <span class="mono st2-kicker">ST.05 // <span data-i18n="st2.kicker">OUVERTURE &amp; MOBILITÉ</span></span>
             <h2 class="st-title-compact" data-i18n="st2.title">Voyages <span class="accent-text">&amp; Horizon.</span></h2>
           </div>
           <p class="st2-brief" data-i18n="st2.p1">
@@ -645,91 +392,51 @@
     </section>
 
     <!-- ======================================================================
-         ST.06 — CONTACT & CV COMPLET (+25.20m) · STATION DÉDIÉE TRÈS LISIBLE
+         ST.05 - CONTACT & CV (+21.00m) · LISTE ÉDITORIALE ARCHITECTURALE
          ====================================================================== -->
-    <section class="station" id="station-6" data-index="6" data-alt="+25.20m" data-code="ST.06" aria-label="Station 06 — Contact & CV">
+    <section class="station" id="station-6" data-index="5" data-alt="+21.00m" data-code="ST.05" aria-label="Station 05 - Contact & CV">
       <div class="station-inner st6-layout">
-        <div class="st6-head cote-block" data-cote="STAGE MAI–JUIN · 4 SEM." data-cote-fr="STAGE MAI–JUIN · 4 SEM." data-cote-en="INTERNSHIP MAY–JUNE · 4 WKS">
-          <div class="st-meta-bar mono">
-            <span class="st-tag">ST.06 // <span data-i18n="st6.kicker">CONTACT &amp; CURRICULUM VITAE</span></span>
-            <span class="st-dim">ELV +25.20m</span>
-          </div>
+        <div class="st6-head">
           <h2 class="st6-title" data-i18n="st6.title">Échanger <span class="accent-text">&amp; Consulter mon CV.</span></h2>
-          <p class="st6-sub" data-i18n="st0.lead">
-            19 ans · 1ère année <strong>BUT GCCD</strong> (IUT Nancy-Brabois, ex-PCSI Loritz) · Recherche un stage de 4 semaines (mai–juin) en suivi de chantier.
-          </p>
         </div>
 
-        <div class="contact-grid">
-          <button type="button" class="dim-frame contact-tile contact-tile-primary hover-card" id="openCvFooter">
-            <div class="dim-top mono">
-              <span data-i18n="st6.cvTag">DOC // CV COMPLET</span>
-              <span>A4 / PDF</span>
-            </div>
-            <div class="contact-tile-main">
-              <strong data-i18n="st4.openCv">Consulter le CV (A4)</strong>
-              <span class="contact-arrow">↗</span>
-            </div>
-            <div class="dim-bottom mono">
-              <span data-i18n="st6.cvSub1">IMPRESSION 1 PAGE A4</span>
-              <span data-i18n="st6.cvSub2">FORMAT OFFICIEL</span>
-            </div>
+        <div class="contact-ledger">
+          <button type="button" class="contact-row contact-row-primary" id="openCvFooter">
+            <span class="contact-row-index mono">01</span>
+            <span class="contact-row-label mono" data-i18n="st6.rowCv">CURRICULUM VITAE</span>
+            <strong class="contact-row-value" data-i18n="st4.openCv">Consulter le CV (A4)</strong>
+            <span class="contact-row-action mono" data-i18n="st6.actPreview">APERÇU ↗</span>
           </button>
 
-          <button type="button" class="dim-frame contact-tile hover-card" id="copyEmailBtn" data-email="victorvalroff@hotmail.com">
-            <div class="dim-top mono">
-              <span>MAIL // DIRECT</span>
-              <span class="copy-tag" id="copyEmailTag" data-i18n="st4.copy">COPIER</span>
-            </div>
-            <div class="contact-tile-main">
-              <strong id="copyEmailLabel">victorvalroff@hotmail.com</strong>
-              <span class="contact-arrow">⎘</span>
-            </div>
-            <div class="dim-bottom mono">
-              <span data-i18n="st6.mailSub1">CLIC POUR COPIER</span>
-              <span data-i18n="st6.mailSub2">RÉPONSE RAPIDE</span>
-            </div>
+          <button type="button" class="contact-row" id="copyEmailBtn" data-email="victorvalroff@hotmail.com">
+            <span class="contact-row-index mono">02</span>
+            <span class="contact-row-label mono" data-i18n="st6.rowMail">E-MAIL</span>
+            <strong class="contact-row-value" id="copyEmailLabel">victorvalroff@hotmail.com</strong>
+            <span class="contact-row-action mono" id="copyEmailTag" data-i18n="st4.copy">COPIER</span>
           </button>
 
-          <a href="https://www.linkedin.com/in/victor-valroff-chhun/" target="_blank" rel="noopener noreferrer" class="dim-frame contact-tile hover-card">
-            <div class="dim-top mono">
-              <span data-i18n="st6.liTag">RÉSEAU // PRO</span>
-              <span>LINKEDIN</span>
-            </div>
-            <div class="contact-tile-main">
-              <strong class="li-full">linkedin.com/in/victor-valroff-chhun</strong>
-              <strong class="li-mobile">LinkedIn</strong>
-              <span class="contact-arrow">↗</span>
-            </div>
-            <div class="dim-bottom mono">
-              <span data-i18n="st6.liSub1">PROFIL PROFESSIONNEL</span>
-              <span data-i18n="st6.liSub2">EXTERNE</span>
-            </div>
-          </a>
-
-          <a href="tel:+33601406962" class="dim-frame contact-tile hover-card">
-            <div class="dim-top mono">
-              <span data-i18n="st6.telTag">TÉL // MOBILE</span>
-              <span>NANCY · FR</span>
-            </div>
-            <div class="contact-tile-main">
-              <strong>06 01 40 69 62</strong>
-              <span class="contact-arrow">↗</span>
-            </div>
-            <div class="dim-bottom mono">
-              <span data-i18n="st6.telSub1">PERMIS B &amp; VÉHICULE</span>
-              <span data-i18n="st0.avail">DISPO STAGE</span>
-            </div>
+          <a href="https://www.linkedin.com/in/victor-valroff-chhun/" target="_blank" rel="noopener noreferrer" class="contact-row">
+            <span class="contact-row-index mono">03</span>
+            <span class="contact-row-label mono">LINKEDIN</span>
+            <strong class="contact-row-value">Victor Valroff Chhun</strong>
+            <span class="contact-row-action mono" data-i18n="st6.actProfile">PROFIL ↗</span>
           </a>
         </div>
 
         <div class="st6-foot mono">
           <a href="VALROFF_Victor_CV.pdf" download class="btn-outline magnetic" data-i18n="st6.downloadPdf">TÉLÉCHARGER LE CV (PDF) ↓</a>
           <div class="st6-foot-links">
+            <a href="parcours.html" class="discreet-badge" data-i18n="st6.parcoursLink">PARCOURS &amp; IKIGAI ↗</a>
             <a href="mentions-legales.html" class="discreet-badge" data-i18n="st6.legal">MENTIONS LÉGALES ↗</a>
-            <a href="https://www.16personalities.com/fr/profils/af633b606aec5" target="_blank" rel="noopener noreferrer" class="discreet-badge">INTP-A ↗</a>
+            <a href="politique-confidentialite.html" class="discreet-badge" data-i18n="st6.privacy">CONFIDENTIALITÉ ↗</a>
+            <a href="cgu.html" class="discreet-badge" data-i18n="st6.terms">CGU ↗</a>
           </div>
         </div>
+
+        <footer class="site-copyright mono">
+          <span data-i18n="footer.copy">© 2026 Victor Valroff Chhun · Tous droits réservés.</span>
+          <span>Nancy, France</span>
+        </footer>
       </div>
     </section>
   </main>
@@ -743,7 +450,7 @@
         <div>
           <span class="mono cv-kicker">CURRICULUM VITAE // A4</span>
           <h2 id="cvModalTitle">Victor Valroff Chhun</h2>
-          <p class="cv-sub mono" data-i18n="cv.sub">victorvalroff@hotmail.com · 06 01 40 69 62 · Nancy, France · Permis B</p>
+          <p class="cv-sub mono" data-i18n="cv.sub">victorvalroff@hotmail.com · Nancy, France · Permis B</p>
         </div>
         <div class="cv-modal-actions">
           <button type="button" class="btn-outline" id="printCvBtn" data-i18n="cv.print">Imprimer PDF</button>
@@ -755,25 +462,15 @@
       <div class="cv-modal-body">
         <div class="cv-profile-box">
           <strong data-i18n="cv.profileLabel">Profil :</strong>
-          <span data-i18n="cv.profileText">Étudiant en première année de BUT Génie Civil – Construction Durable, je recherche un stage de 4 semaines (mai-juin) en suivi de chantier auprès d’un ingénieur travaux. Rigoureux, impliqué et doté d’une première expérience concrète en environnement professionnel, je souhaite observer la gestion technique et opérationnelle d’un projet pour consolider mon parcours vers les écoles d’ingénieurs.</span>
+          <span data-i18n="cv.profileText">Étudiant en première année de BUT Génie Civil - Construction Durable, je recherche un stage de 4 semaines (mai–juin) en entreprise. Rigoureux, impliqué et doté d’une première expérience concrète en environnement professionnel, je souhaite observer la gestion technique et opérationnelle d’un projet pour consolider mon parcours vers les écoles d’ingénieurs.</span>
         </div>
 
         <div class="cv-grid">
           <div>
-            <h3 class="cv-sec-title mono" data-i18n="cv.expTitle">EXPÉRIENCES PROFESSIONNELLES &amp; ASSOCIATIVES</h3>
+            <h3 class="cv-sec-title mono" data-i18n="cv.expTitle">EXPÉRIENCES</h3>
 
             <article class="cv-item">
-              <div class="cv-item-title" data-i18n="cv.exp1Title">Président Associatif — Association Tsunami (Cofondateur)</div>
-              <div class="cv-item-meta mono" data-i18n="cv.exp1Meta">Nancy | Depuis 2024</div>
-              <ul>
-                <li data-i18n="cv.exp1L1">Gestion financière et organisation d’événements culturels</li>
-                <li data-i18n="cv.exp1L2">Tâches administratives et coordination d’équipe</li>
-                <li data-i18n="cv.exp1L3">Participation au Relais de la Flamme des Jeux Olympiques</li>
-              </ul>
-            </article>
-
-            <article class="cv-item">
-              <div class="cv-item-title" data-i18n="cv.exp2Title">Vendeur en Fromagerie — Les Frères Marchand</div>
+              <div class="cv-item-title" data-i18n="cv.exp2Title">Vendeur en Fromagerie - Les Frères Marchand</div>
               <div class="cv-item-meta mono" data-i18n="cv.exp2Meta">Nancy | Juin, Novembre et Décembre 2026 (CDD)</div>
               <ul>
                 <li data-i18n="cv.exp2L1">Accueil, conseil personnalisé et vente au comptoir de produits laitiers</li>
@@ -783,7 +480,7 @@
             </article>
 
             <article class="cv-item">
-              <div class="cv-item-title" data-i18n="cv.exp3Title">Préparateur de Commandes — Auchan Drive</div>
+              <div class="cv-item-title" data-i18n="cv.exp3Title">Préparateur de Commandes - Auchan Drive</div>
               <div class="cv-item-meta mono" data-i18n="cv.exp3Meta">Laxou | Février – Mai 2026</div>
               <ul>
                 <li data-i18n="cv.exp3L1">Préparation cadencée de commandes via scanneur</li>
@@ -792,20 +489,32 @@
             </article>
 
             <article class="cv-item">
-              <div class="cv-item-title" data-i18n="cv.exp4Title">Trieur — Chronopost (Intérim)</div>
-              <div class="cv-item-meta mono" data-i18n="cv.exp4Meta">Nancy | Janvier 2026</div>
+              <div class="cv-item-title" data-i18n="cv.exp1Title">Président Associatif - Association Tsunami (Cofondateur)</div>
+              <div class="cv-item-meta mono" data-i18n="cv.exp1Meta">Nancy | Depuis 2024</div>
               <ul>
-                <li data-i18n="cv.exp4L1">Déchargement de camions, utilisation de transpalettes et tri par zone</li>
-                <li data-i18n="cv.exp4L2">Respect des cadences et des procédures d’acheminement express</li>
+                <li data-i18n="cv.exp1L1">Gestion financière et organisation d’événements culturels</li>
+                <li data-i18n="cv.exp1L2">Tâches administratives</li>
+                <li data-i18n="cv.exp1L3">Participation au Relais de la Flamme des Jeux Olympiques</li>
               </ul>
             </article>
 
             <article class="cv-item">
-              <div class="cv-item-title" data-i18n="cv.exp5Title">Opérateur de Production — Elis (CDD)</div>
+              <div class="cv-item-title" data-i18n="cv.exp4Title">Trieur - Chronopost (Intérim)</div>
+              <div class="cv-item-meta mono" data-i18n="cv.exp4Meta">Nancy | Janvier 2026</div>
+              <ul>
+                <li data-i18n="cv.exp4L1">Déchargement de camions et utilisation de transpalettes</li>
+                <li data-i18n="cv.exp4L2">Tri de colis par zone géographique et scannage pour traçabilité</li>
+                <li data-i18n="cv.exp4L3">Respect des cadences et des procédures d’acheminement express</li>
+              </ul>
+            </article>
+
+            <article class="cv-item">
+              <div class="cv-item-title" data-i18n="cv.exp5Title">Opérateur de Production - Elis (CDD)</div>
               <div class="cv-item-meta mono" data-i18n="cv.exp5Meta">Nancy | Décembre 2025</div>
               <ul>
-                <li data-i18n="cv.exp5L1">Tri et contrôle de vêtements industriels dans un environnement cadencé</li>
+                <li data-i18n="cv.exp5L1">Tri et contrôle de vêtements industriels</li>
                 <li data-i18n="cv.exp5L2">Respect strict des consignes d’hygiène et de sécurité</li>
+                <li data-i18n="cv.exp5L3">Travail en équipe dans un environnement cadencé</li>
               </ul>
             </article>
           </div>
@@ -854,14 +563,13 @@
   </div>
 
   <!-- Scripts modulaires -->
-  <script src="js/i18n.js?v=14" defer></script>
-  <script src="js/hero-ink.js?v=9" defer></script>
-  <script src="js/helmet-3d.js?v=12" defer></script>
+  <script src="js/i18n.js?v=23" defer></script>
+  <script src="js/wordmark.js?v=7" defer></script>
+  <script src="js/hero-ink.js?v=18" defer></script>
   <script src="js/voyages-carousel.js?v=3" defer></script>
-  <script src="js/cad-window.js?v=10" defer></script>
-  <script src="js/tsunami-3d.js?v=8" defer></script>
-  <script src="js/main.js?v=18" defer></script>
-  <script src="js/awwwards-fx.js?v=4" defer></script>
+  <script src="js/cad-window.js?v=12" defer></script>
+  <script src="js/main.js?v=29" defer></script>
+  <script src="js/awwwards-fx.js?v=6" defer></script>
   <script src="js/mobile-awwwards.js?v=1" defer></script>
   <script src="js/favicon-3d.js?v=2" defer></script>
 </body>

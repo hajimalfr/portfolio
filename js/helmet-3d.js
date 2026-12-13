@@ -190,10 +190,10 @@
       varying float vPulse;
       uniform float uDark;
       void main() {
-        vec3 colInk    = mix(vec3(0.08, 0.09, 0.12), vec3(0.78, 0.82, 0.92), uDark);
-        vec3 colBlue   = mix(vec3(0.15, 0.17, 0.91), vec3(0.38, 0.56, 1.00), uDark);
-        vec3 colOrange = vec3(1.00, 0.32, 0.13);
-        vec3 colGrid   = mix(vec3(0.10, 0.10, 0.12), vec3(0.65, 0.72, 0.88), uDark);
+        vec3 colInk    = vec3(0.09, 0.09, 0.08);
+        vec3 colBlue   = vec3(0.078, 0.231, 0.180); // #143B2E Vert Forêt
+        vec3 colOrange = vec3(0.784, 0.353, 0.196); // #C85A32 Cuivre
+        vec3 colGrid   = vec3(0.14, 0.14, 0.13);
 
         vec3 col = colInk;
         float alpha = 0.28 + pow(vDepth, 1.2) * 0.64;

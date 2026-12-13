@@ -13,7 +13,7 @@
     strokeDurationMs: 1350,       // Durée d'une onde autonome (ms)
     pauseBetweenStrokesMs: 1150,  // Pause entre deux ondes autonomes (ms)
     idleDelayMs: 1700,            // Délai sans souris avant reprise des ondes (ms)
-    dropDecay: 0.013              // Vitesse de retour à l'état normal (plus petit = plus lent)
+    dropDecay: 0.011              // Vitesse de retour à l'état normal (plus petit = plus lent)
   };
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -106,7 +106,7 @@
           if (falloff > 0.001) {
             vec2 vel = uVels[i];
             vec2 swirl = vec2(-corr.y, corr.x) * (0.35 + n2 * 0.75);
-            disp += (vel * 1.55 + swirl * 0.14 + vec2(n1, n2) * 0.06) * falloff;
+            disp += (vel * 1.85 + swirl * 0.18 + vec2(n1, n2) * 0.075) * falloff;
             inkEnergy += falloff * (0.9 + length(vel) * 9.5);
             splashMask += smoothstep(r * 1.15, r * 0.15, dist) * d.w;
           }
@@ -123,9 +123,9 @@
         vec2 uvTrail = clamp(vUv - disp * 2.65 + vec2(n1, n2) * 0.036 * min(1.5, splashMask), 0.0, 1.0);
         float alphaTrail = texture2D(uText, uvTrail).a;
 
-        vec3 colBlue   = mix(vec3(0.149, 0.173, 0.910), vec3(0.320, 0.435, 1.000), uDark); // #262CE8 -> #526FFF en mode sombre
-        vec3 colOrange = mix(vec3(1.000, 0.302, 0.110), vec3(1.000, 0.380, 0.200), uDark); // #FF4D1C
-        vec3 colPeach  = vec3(1.000, 0.675, 0.545);
+        vec3 colBlue   = vec3(0.184, 0.000, 1.000); // #2F00FF
+        vec3 colOrange = vec3(1.000, 0.302, 0.110); // #FF4D1C Orange Signal
+        vec3 colPeach  = vec3(1.000, 0.675, 0.545); // Reflet pêche chaud
 
         float mixOrange = smoothstep(0.16, 1.0, inkEnergy + n1 * 0.25);
         float mixPeach  = smoothstep(0.62, 1.5, inkEnergy + n2 * 0.3);
@@ -184,10 +184,20 @@
     let ch = 360;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+    const wmImg = new Image();
+    let wmLoaded = false;
+    if (window.VVCWordmark) {
+      wmImg.onload = () => {
+        wmLoaded = true;
+        drawTextTexture();
+      };
+      wmImg.src = window.VVCWordmark.createDataUri('#2F00FF');
+    }
+
     function drawTextTexture() {
       const rect = wrap.getBoundingClientRect();
-      cw = Math.max(320, Math.round(rect.width));
-      ch = Math.max(220, Math.round(rect.height));
+      cw = Math.max(300, Math.round(rect.width));
+      ch = Math.max(180, Math.round(rect.height));
 
       canvas.width = Math.round(cw * dpr);
       canvas.height = Math.round(ch * dpr);
@@ -198,17 +208,22 @@
       tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       tCtx.clearRect(0, 0, cw, ch);
 
-      let fontSize = Math.min(132, Math.max(34, cw * 0.088));
-      tCtx.font = `800 ${fontSize}px "Bricolage Grotesque", "Barlow Condensed", sans-serif`;
-      const measured = tCtx.measureText(TEXT).width;
-      const targetW = cw * 0.9;
-      if (measured > 0) fontSize = fontSize * (targetW / measured);
+      if (window.VVCWordmark && wmLoaded) {
+        const box = window.VVCWordmark.getHeroBox(wrap);
+        tCtx.drawImage(wmImg, box.offsetX, box.offsetY, box.width, box.height);
+      } else {
+        let fontSize = Math.min(132, Math.max(34, cw * 0.088));
+        tCtx.font = `400 ${fontSize}px "Anton", "Barlow Condensed", sans-serif`;
+        const measured = tCtx.measureText(TEXT).width;
+        const targetW = cw * 0.9;
+        if (measured > 0) fontSize = fontSize * (targetW / measured);
 
-      tCtx.font = `800 ${fontSize.toFixed(1)}px "Bricolage Grotesque", "Barlow Condensed", sans-serif`;
-      tCtx.fillStyle = '#262CE8';
-      tCtx.textAlign = 'center';
-      tCtx.textBaseline = 'middle';
-      tCtx.fillText(TEXT, cw / 2, ch / 2);
+        tCtx.font = `400 ${fontSize.toFixed(1)}px "Anton", "Barlow Condensed", sans-serif`;
+        tCtx.fillStyle = '#2F00FF';
+        tCtx.textAlign = 'center';
+        tCtx.textBaseline = 'middle';
+        tCtx.fillText(TEXT, cw / 2, ch / 2);
+      }
 
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, textCanvas);
@@ -337,6 +352,9 @@
 
     drawTextTexture();
     window.addEventListener('resize', drawTextTexture);
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load('400 96px "Anton"').then(drawTextTexture);
+    }
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(drawTextTexture);
     }

@@ -1,0 +1,17 @@
+# Victor Valroff Chhun — Portfolio
+
+> Portfolio personnel de Victor Valroff Chhun, étudiant en 1ère année de BUT Génie Civil – Construction Durable (IUT de Nancy-Brabois, ex-CPGE PCSI Lycée Loritz), avec pour objectif de devenir ingénieur en génie civil.
+
+## Pages principales
+
+- [Accueil / Portfolio](https://victor-chhun.pages.dev/): Présentation générale, modélisation & impression 3D (Fusion 360, Bambu Lab), trajectoire S1–S6 & Ikigai, manifeste CAO, engagement associatif (Breaking & Association Tsunami), voyages, CV A4 et contact.
+- [Mentions légales](https://victor-chhun.pages.dev/mentions-legales): Informations légales (LCEN), hébergement Cloudflare Pages, propriété intellectuelle et confidentialité.
+- [CV PDF](https://victor-chhun.pages.dev/VALROFF_Victor_CV.pdf): Curriculum Vitae téléchargeable au format A4.
+
+## Profil & Recherche
+
+- **Formation** : BUT Génie Civil – Construction Durable (IUT Nancy-Brabois), ex-CPGE PCSI (Lycée Loritz, Nancy).
+- **Recherche actuelle** : Stage de 4 semaines (mai–juin) en suivi de chantier auprès d'un ingénieur travaux.
+- **Compétences** : AutoCAD / AutoDesk, Fusion 360, impression 3D Bambu Lab, Pack Office, anglais B2 (First Cambridge), Permis B.
+- **Engagement** : Président et cofondateur de l'Association Tsunami (breaking, événements culturels, Relais de la Flamme JO à Nancy).
+- **Contact** : victorvalroff@hotmail.com | https://www.linkedin.com/in/victor-valroff-chhun/
