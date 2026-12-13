@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#EFECE6">
+  <meta name="theme-color" content="#F7F5F0">
   <meta name="robots" content="noindex, follow">
   <meta name="description" content="Politique de confidentialité et gestion des données personnelles (RGPD) du portfolio de Victor Valroff Chhun.">
   <title>Politique de confidentialité | Victor Valroff Chhun</title>
@@ -14,28 +14,36 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=53">
+  <link rel="stylesheet" href="css/style.css?v=63">
 </head>
-<body class="legal-page">
+<body class="legal-page" data-legal-page="privacy">
   <div class="concrete-backdrop" aria-hidden="true"></div>
   <div class="concrete-veil" aria-hidden="true"></div>
 
   <header class="floating-hud" role="banner">
     <a href="index.html" class="hud-pill brand-btn" aria-label="Retour au portfolio">
       <span class="brand-dot" aria-hidden="true"></span>
-      <span class="brand-code">← RETOUR PORTFOLIO</span>
+      <span class="brand-code" data-legal-i18n="back">← RETOUR PORTFOLIO</span>
     </a>
+
+    <div class="hud-pill hud-actions">
+      <div class="lang-switch" role="group" aria-label="Sélecteur de langue">
+        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="true">FR</button>
+        <span class="lang-slash" aria-hidden="true">/</span>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
   </header>
 
   <main class="legal-main">
     <div class="legal-container">
       <header class="legal-header">
         <div class="st-meta-bar mono">
-          <span class="st-tag">DOC // CONFIDENTIALITÉ</span>
-          <span class="st-dim">RGPD · UE</span>
+          <span class="st-tag" data-legal-i18n="kicker">DOC // CONFIDENTIALITÉ</span>
+          <span class="st-dim" data-legal-i18n="dim">RGPD · UE</span>
         </div>
-        <h1 class="legal-title">Politique de <span class="accent-text">confidentialité.</span></h1>
-        <p class="legal-lead">
+        <h1 class="legal-title" data-legal-i18n="title">Politique de <span class="accent-text">confidentialité.</span></h1>
+        <p class="legal-lead" data-legal-i18n="lead">
           Ce portfolio personnel respecte le Règlement Général sur la Protection des Données (RGPD). Aucune donnée personnelle n’est collectée, vendue ou cédée à des tiers.
         </p>
       </header>
@@ -44,10 +52,10 @@
         <article class="legal-card">
           <div class="legal-card-head mono">
             <span>01 //</span>
-            <span>COLLECTE DES DONNÉES</span>
+            <span data-legal-i18n="s1Tag">COLLECTE DES DONNÉES</span>
           </div>
-          <h2>Aucun formulaire ni traqueur</h2>
-          <p>
+          <h2 data-legal-i18n="s1Title">Aucun formulaire ni traceur</h2>
+          <p data-legal-i18n="s1Text">
             Le site <strong>victor-chhun.pages.dev</strong> est un site statique sans compte utilisateur, sans formulaire de collecte et sans outil de suivi publicitaire ou analytique tiers.
           </p>
         </article>
@@ -55,29 +63,38 @@
         <article class="legal-card">
           <div class="legal-card-head mono">
             <span>02 //</span>
-            <span>STOCKAGE LOCAL</span>
+            <span data-legal-i18n="s2Tag">STOCKAGE LOCAL</span>
           </div>
-          <h2>Préférences d’affichage uniquement</h2>
-          <p>
-            Seules vos préférences locales (thème clair/sombre et langue FR/EN) peuvent être mémorisées dans le <code>localStorage</code> de votre navigateur. Aucune de ces valeurs n’est envoyée à un serveur.
+          <h2 data-legal-i18n="s2Title">Préférence de langue uniquement</h2>
+          <p data-legal-i18n="s2Text">
+            Seule votre préférence de langue (<code>FR/EN</code>) peut être mémorisée dans le <code>localStorage</code> de votre navigateur. Aucune donnée n’est envoyée à un serveur.
           </p>
         </article>
 
         <article class="legal-card">
           <div class="legal-card-head mono">
             <span>03 //</span>
-            <span>CONTACT DIRECT &amp; DROITS</span>
+            <span data-legal-i18n="s3Tag">CONTACT DIRECT &amp; DROITS</span>
           </div>
-          <h2>Exercer vos droits</h2>
-          <p>
+          <h2 data-legal-i18n="s3Title">Exercer vos droits</h2>
+          <p data-legal-i18n="s3Text">
             Si vous me contactez directement par e-mail, vos coordonnées ne servent qu’à vous répondre dans le cadre d’un échange professionnel ou d’une recherche de stage.
           </p>
           <p class="legal-meta mono">
-            Contact : <a href="mailto:victorvalroff@hotmail.com">victorvalroff@hotmail.com</a>
+            <span data-legal-i18n="s3Contact">Contact :</span>
+            <a href="mailto:victorvalroff@hotmail.com">victorvalroff@hotmail.com</a>
           </p>
         </article>
       </div>
+
+      <footer class="legal-footer mono">
+        <span data-legal-i18n="updated">DERNIÈRE MISE À JOUR · 2026</span>
+        <a href="index.html" class="btn-outline" data-legal-i18n="backBtn">← RETOUR AU PORTFOLIO</a>
+      </footer>
     </div>
   </main>
+
+  <script src="js/legal.js?v=3" defer></script>
+  <script src="js/favicon-3d.js?v=3" defer></script>
 </body>
 </html>

@@ -18,7 +18,8 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return;
+    const isCoarseTouch = window.matchMedia('(pointer: coarse)').matches;
+    if (reducedMotion || isCoarseTouch) return;
 
     let link = document.querySelector('link[rel="icon"]');
     if (!link) {

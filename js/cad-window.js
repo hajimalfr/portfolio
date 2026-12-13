@@ -224,11 +224,9 @@
     const st4El = document.getElementById('station-4');
 
     function syncFromScroll() {
-      if (!stageEl || !st4El) return;
+      if (!stageEl || !st4El || window.innerWidth <= 640) return;
       const track = Math.max(1, st4El.offsetHeight - stageEl.clientHeight);
       const scrolled = stageEl.scrollTop - st4El.offsetTop;
-      // L'arche zoom + dézoom complet (100% -> 195% -> 100%) se termine à 78% de la piste sticky :
-      // les 22% restants maintiennent la fenêtre posée à 100% avant de quitter le Manifeste
       const rawP = clamp(scrolled / track, 0, 1);
       const nextP = clamp(rawP / 0.78, 0, 1);
       if (Math.abs(nextP - targetProgress) > 0.002) {
@@ -295,7 +293,6 @@
     document.querySelectorAll('.cad-node').forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-highlight');
-        switchCadTab('manifesto');
         if (stepProgressMap[key] !== undefined) {
           targetProgress = stepProgressMap[key];
           if (targetProgress === 0 || targetProgress === 1) {
@@ -310,24 +307,6 @@
 
     document.addEventListener('portfolio:langchange', () => {
       applyStep(activeStepKey);
-    });
-
-    /* Onglets dans le ruban CAO */
-    function switchCadTab(tabName) {
-      document.querySelectorAll('.cad-tab').forEach((tab) => {
-        const match = tab.getAttribute('data-cad-tab') === tabName;
-        tab.classList.toggle('active', match);
-        tab.setAttribute('aria-selected', String(match));
-      });
-      document.querySelectorAll('.cad-panel').forEach((panel) => {
-        panel.classList.toggle('active', panel.id === `cadPanel-${tabName}`);
-      });
-    }
-
-    document.querySelectorAll('.cad-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        switchCadTab(tab.getAttribute('data-cad-tab'));
-      });
     });
 
     manifestoText.style.fontSize = `${BASE_FONT_PX}px`;

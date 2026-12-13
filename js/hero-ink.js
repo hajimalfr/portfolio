@@ -236,6 +236,17 @@
     let lastX = null;
     let lastY = null;
     let lastPointerTime = 0;
+    let isHeroVisible = true;
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      const heroObs = new IntersectionObserver(
+        (entries) => {
+          isHeroVisible = entries.some((e) => e.isIntersecting);
+        },
+        { threshold: 0.01 }
+      );
+      heroObs.observe(wrap);
+    }
 
     function addDrop(nx, ny, vx, vy) {
       const d = drops[dropHead];
@@ -252,6 +263,7 @@
 
     if (!reducedMotion) {
       wrap.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
         lastPointerTime = performance.now();
         const rect = wrap.getBoundingClientRect();
         const nx = (e.clientX - rect.left) / rect.width;
@@ -290,6 +302,11 @@
     const startTime = performance.now();
 
     function render(now) {
+      if (document.hidden || !isHeroVisible) {
+        requestAnimationFrame(render);
+        return;
+      }
+
       const t = (now - startTime) * 0.001;
 
       // Exécution fluide du pinceau virtuel quand la souris est inactive

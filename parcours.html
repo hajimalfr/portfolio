@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=62">
+  <link rel="stylesheet" href="css/style.css?v=63">
 </head>
 <body class="legal-page">
   <div class="concrete-backdrop" aria-hidden="true"></div>
@@ -30,50 +30,54 @@
     </a>
 
     <div class="hud-pill hud-actions">
-      <a href="index.html" class="hud-contact-btn mono">← PORTFOLIO</a>
+      <div class="lang-switch" role="group" aria-label="Sélecteur de langue">
+        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="true">FR</button>
+        <span class="lang-slash" aria-hidden="true">/</span>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <span class="hud-divider" aria-hidden="true"></span>
+      <a href="index.html" class="hud-contact-btn mono" data-p-i18n="back">← PORTFOLIO</a>
     </div>
   </header>
 
   <main class="legal-main">
     <div class="legal-container">
       <header class="legal-header">
-        <h1 class="legal-title">Détails de <span class="accent-text">ma formation.</span></h1>
-        <p class="legal-lead">
+        <h1 class="legal-title" data-p-i18n="title">Détails de <span class="accent-text">ma formation.</span></h1>
+        <p class="legal-lead" data-p-i18n="lead">
           Progression semestrielle en BUT Génie Civil - Construction Durable (IUT de Nancy-Brabois), poursuite en école d’ingénieurs et démarche Ikigai.
         </p>
       </header>
 
-      <!-- Progression S1 -> Après le BUT (sans boîtes) -->
       <section class="parcours-section">
         <div class="traj-grid traj-grid-4">
           <div class="traj-step traj-step-accent">
-            <span class="mono traj-code">01 · S1 ACTUEL</span>
-            <h3>Socle GCCD</h3>
-            <p>Plans AutoDesk, matériaux, mécanique des structures, topographie et méthodes d’ingénierie.</p>
+            <span class="mono traj-code" data-p-i18n="s1Code">01 · S1 ACTUEL</span>
+            <h3 data-p-i18n="s1Title">Socle GCCD</h3>
+            <p data-p-i18n="s1Text">Plans AutoDesk, matériaux, mécanique des structures, topographie et méthodes d’ingénierie.</p>
           </div>
           <div class="traj-step">
-            <span class="mono traj-code">02 · S2 MAI–JUIN</span>
-            <h3>Stage 4 semaines</h3>
-            <p>Immersion professionnelle de 4 semaines en entreprise pour relier théorie académique et réalité opérationnelle.</p>
+            <span class="mono traj-code" data-p-i18n="s2Code">02 · S2 MAI–JUIN</span>
+            <h3 data-p-i18n="s2Title">Stage 4 semaines</h3>
+            <p data-p-i18n="s2Text">Immersion professionnelle de 4 semaines en entreprise pour relier théorie académique et réalité opérationnelle.</p>
           </div>
           <div class="traj-step">
-            <span class="mono traj-code">03 · S3 → S6</span>
-            <h3>Approfondissement BUT</h3>
-            <p>Dimensionnement d’ouvrages, BIM, conduite de projet, économie de la construction et stages longs.</p>
+            <span class="mono traj-code" data-p-i18n="s3Code">03 · S3 → S6</span>
+            <h3 data-p-i18n="s3Title">Approfondissement BUT</h3>
+            <p data-p-i18n="s3Text">Dimensionnement d’ouvrages, BIM, conduite de projet, économie de la construction et stages longs.</p>
           </div>
           <div class="traj-step">
-            <span class="mono traj-code">04 · APRÈS LE BUT</span>
-            <h3>École d’Ingénieurs</h3>
-            <p>Poursuite en cycle ingénieur après le BUT (INSA, ESTP, ENTPE), avec ouverture vers la finance de projet et l’international.</p>
+            <span class="mono traj-code" data-p-i18n="s4Code">04 · APRÈS LE BUT</span>
+            <h3 data-p-i18n="s4Title">École d’Ingénieurs</h3>
+            <p data-p-i18n="s4Text">Poursuite en cycle ingénieur après le BUT (INSA, ESTP, ENTPE), avec ouverture vers la finance de projet et l’international.</p>
           </div>
         </div>
       </section>
 
-      <!-- Démarche Ikigai (sans boîtes, style galerie) -->
       <section class="parcours-section parcours-ikigai">
         <div class="parcours-subhead">
-          <h2 class="parcours-h2">Démarche <span class="accent-text">Ikigai.</span></h2>
-          <span class="mono parcours-hint">Cliquer ou survoler un cercle</span>
+          <h2 class="parcours-h2" data-p-i18n="ikiTitle">Démarche <span class="accent-text">Ikigai.</span></h2>
+          <span class="mono parcours-hint" data-p-i18n="ikiHint">Cliquer ou survoler un cercle</span>
         </div>
 
         <div class="ikigai-venn-layout">
@@ -81,27 +85,27 @@
             <circle cx="210" cy="170" r="154" fill="none" stroke="rgba(22,22,21,0.10)" stroke-dasharray="3 6"/>
             <g class="venn-circle active" data-pole="passion" tabindex="0" role="button">
               <circle cx="210" cy="112" r="78" fill="rgba(47,0,255,0.10)" stroke="#2F00FF" stroke-width="1.5"/>
-              <text x="210" y="72" text-anchor="middle" class="venn-title">CE QUE J'AIME</text>
-              <text x="210" y="87" text-anchor="middle" class="venn-sub">CONCEPTION · PLANS</text>
+              <text x="210" y="72" text-anchor="middle" class="venn-title" data-p-i18n="vLove">CE QUE J'AIME</text>
+              <text x="210" y="87" text-anchor="middle" class="venn-sub" data-p-i18n="vLoveSub">CONCEPTION · PLANS</text>
             </g>
             <g class="venn-circle" data-pole="talents" tabindex="0" role="button">
               <circle cx="148" cy="170" r="78" fill="rgba(22,22,21,0.06)" stroke="#161615" stroke-width="1.4"/>
-              <text x="108" y="166" text-anchor="middle" class="venn-title">TALENTS</text>
-              <text x="108" y="181" text-anchor="middle" class="venn-sub">PCSI · CAO</text>
+              <text x="108" y="166" text-anchor="middle" class="venn-title" data-p-i18n="vTalents">TALENTS</text>
+              <text x="108" y="181" text-anchor="middle" class="venn-sub" data-p-i18n="vTalentsSub">PCSI · CAO</text>
             </g>
             <g class="venn-circle" data-pole="mission" tabindex="0" role="button">
               <circle cx="272" cy="170" r="78" fill="rgba(255,77,28,0.12)" stroke="#FF4D1C" stroke-width="1.5"/>
               <text x="312" y="166" text-anchor="middle" class="venn-title">MISSION</text>
-              <text x="312" y="181" text-anchor="middle" class="venn-sub">DURABLE</text>
+              <text x="312" y="181" text-anchor="middle" class="venn-sub" data-p-i18n="vMissionSub">DURABLE</text>
             </g>
             <g class="venn-circle" data-pole="profession" tabindex="0" role="button">
               <circle cx="210" cy="228" r="78" fill="rgba(47,0,255,0.06)" stroke="#2F00FF" stroke-width="1.4" stroke-dasharray="4 3"/>
               <text x="210" y="264" text-anchor="middle" class="venn-title">PROFESSION</text>
-              <text x="210" y="279" text-anchor="middle" class="venn-sub">INGÉNIEUR</text>
+              <text x="210" y="279" text-anchor="middle" class="venn-sub" data-p-i18n="vProfSub">INGÉNIEUR</text>
             </g>
             <circle cx="210" cy="170" r="36" fill="#F7F5F0" stroke="#161615" stroke-width="1.5"/>
             <text x="210" y="167" text-anchor="middle" class="venn-core-title">IKIGAI</text>
-            <text x="210" y="180" text-anchor="middle" class="venn-core-sub">GÉNIE CIVIL</text>
+            <text x="210" y="180" text-anchor="middle" class="venn-core-sub" data-p-i18n="vCoreSub">GÉNIE CIVIL</text>
           </svg>
 
           <div class="ikigai-clean-list">
@@ -109,36 +113,42 @@
               <span class="mono iki-clean-num">01</span>
               <div>
                 <strong>Passion</strong>
-                <p>Conception, plans techniques, structuration et design fonctionnel.</p>
+                <p data-p-i18n="r1Text">Conception, plans techniques, structuration et design fonctionnel.</p>
               </div>
             </div>
             <div class="iki-clean-row" data-pole="talents" tabindex="0" role="button">
               <span class="mono iki-clean-num">02</span>
               <div>
-                <strong>Talents</strong>
-                <p>Bases PCSI, AutoDesk, méthode analytique et gestion de collectif.</p>
+                <strong data-p-i18n="r2Title">Talents</strong>
+                <p data-p-i18n="r2Text">Bases PCSI, AutoDesk, méthode analytique et gestion de collectif.</p>
               </div>
             </div>
             <div class="iki-clean-row" data-pole="mission" tabindex="0" role="button">
               <span class="mono iki-clean-num">03</span>
               <div>
                 <strong>Mission</strong>
-                <p>Bâtir et financer durablement des ouvrages utiles et fiables.</p>
+                <p data-p-i18n="r3Text">Bâtir et financer durablement des ouvrages utiles et fiables.</p>
               </div>
             </div>
             <div class="iki-clean-row" data-pole="profession" tabindex="0" role="button">
               <span class="mono iki-clean-num">04</span>
               <div>
-                <strong>Profession</strong>
-                <p>Ingénieur en génie civil, ouvert à la finance de projet et à l’international.</p>
+                <strong data-p-i18n="r4Title">Profession</strong>
+                <p data-p-i18n="r4Text">Ingénieur en génie civil, ouvert à la finance de projet et à l’international.</p>
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      <footer class="legal-footer mono">
+        <span>© 2026 Victor Valroff Chhun</span>
+        <a href="index.html" class="btn-outline" data-p-i18n="backBtn">← RETOUR AU PORTFOLIO</a>
+      </footer>
     </div>
   </main>
 
-  <script src="js/parcours.js?v=1" defer></script>
+  <script src="js/parcours.js?v=2" defer></script>
+  <script src="js/favicon-3d.js?v=3" defer></script>
 </body>
 </html>

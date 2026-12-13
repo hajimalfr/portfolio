@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#EFECE6">
+  <meta name="theme-color" content="#F7F5F0">
   <meta name="robots" content="noindex, follow">
-  <meta name="description" content="Page introuvable (404) | Portfolio de Victor Valroff Chhun, étudiant en BUT Génie Civil – Construction Durable.">
+  <meta name="description" content="Page introuvable (404) | Portfolio de Victor Valroff Chhun.">
   <title>404 | Page introuvable | Victor Valroff Chhun</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
 
@@ -13,36 +13,46 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="/css/style.css?v=53">
+  <link rel="stylesheet" href="/css/style.css?v=63">
 </head>
-<body class="legal-page">
+<body class="legal-page" data-legal-page="404">
   <div class="concrete-backdrop" aria-hidden="true"></div>
   <div class="concrete-veil" aria-hidden="true"></div>
 
   <header class="floating-hud" role="banner">
     <a href="/" class="hud-pill brand-btn" aria-label="Retour au portfolio">
       <span class="brand-dot" aria-hidden="true"></span>
-      <span class="brand-code">← RETOUR PORTFOLIO</span>
+      <span class="brand-code" data-legal-i18n="back">← RETOUR PORTFOLIO</span>
     </a>
+
+    <div class="hud-pill hud-actions">
+      <div class="lang-switch" role="group" aria-label="Sélecteur de langue">
+        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="true">FR</button>
+        <span class="lang-slash" aria-hidden="true">/</span>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
   </header>
 
   <main class="legal-main">
     <div class="legal-container">
       <header class="legal-header">
         <div class="st-meta-bar mono">
-          <span class="st-tag">ERR // 404</span>
-          <span class="st-dim">HORS PLAN · ELV --.--m</span>
+          <span class="st-tag" data-legal-i18n="kicker">ERR // 404</span>
+          <span class="st-dim" data-legal-i18n="dim">PAGE INTROUVABLE</span>
         </div>
-        <h1 class="legal-title">Page <span class="accent-text">introuvable.</span></h1>
-        <p class="legal-lead">
+        <h1 class="legal-title" data-legal-i18n="title">Page <span class="accent-text">introuvable.</span></h1>
+        <p class="legal-lead" data-legal-i18n="lead">
           La page que vous recherchez n’existe pas ou a été déplacée. Vous pouvez revenir à l’accueil du portfolio ou consulter les mentions légales.
         </p>
-        <div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px;">
-          <a href="/" class="btn-solid">Retour à l’accueil ↗</a>
-          <a href="/mentions-legales" class="btn-outline">Mentions légales</a>
+        <div class="legal-404-actions">
+          <a href="/" class="btn-solid" data-legal-i18n="homeBtn">Retour à l’accueil ↗</a>
+          <a href="/mentions-legales" class="btn-outline" data-legal-i18n="legalBtn">Mentions légales</a>
         </div>
       </header>
     </div>
   </main>
+
+  <script src="/js/legal.js?v=3" defer></script>
 </body>
 </html>

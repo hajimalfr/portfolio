@@ -210,11 +210,13 @@
       if (!rafId) rafId = requestAnimationFrame(animate);
     }
 
-    // Synchronisation au scroll vertical de #stage (s'arrête net à la dernière photo => zéro blocage)
+    // Synchronisation au scroll vertical de #stage sur PC uniquement
+    // Sur mobile (<= 640px), le carrousel se pilote par swipe horizontal ou flèches (zéro blocage de scroll vertical)
     let settleTimer = null;
+    const isMobile = () => window.innerWidth <= 640;
 
     function syncFromScroll() {
-      if (!stageEl) return;
+      if (!stageEl || isMobile()) return;
       const track = Math.max(1, st2El.offsetHeight - stageEl.clientHeight);
       const scrolled = stageEl.scrollTop - st2El.offsetTop;
       const p = clamp(scrolled / track, 0, 1);
@@ -239,17 +241,36 @@
       }
     }
 
-    // Aller directement sur une photo précise (clic carte, point ou flèche)
+    // Aller directement sur une photo précise (clic carte, point, flèche ou swipe mobile)
     function scrollToSlide(idx) {
       const clamped = clamp(idx, 0, total - 1);
-      if (stageEl) {
+      if (stageEl && !isMobile()) {
         const track = Math.max(1, st2El.offsetHeight - stageEl.clientHeight);
         const destY = st2El.offsetTop + (clamped / Math.max(1, total - 1)) * track;
         stageEl.scrollTo({ top: destY, behavior: 'smooth' });
       }
+      isSettling = true;
       targetPos = clamped;
       kick();
     }
+
+    // Swipe tactile horizontal fluide sur mobile (ne bloque jamais le scroll vertical)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    viewport.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    viewport.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        scrollToSlide(activeIdx + (dx < 0 ? 1 : -1));
+      }
+    }, { passive: true });
 
     cards.forEach((card, i) => {
       card.addEventListener('click', () => scrollToSlide(i));
