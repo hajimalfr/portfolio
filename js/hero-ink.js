@@ -184,16 +184,6 @@
     let ch = 360;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const wmImg = new Image();
-    let wmLoaded = false;
-    if (window.VVCWordmark) {
-      wmImg.onload = () => {
-        wmLoaded = true;
-        drawTextTexture();
-      };
-      wmImg.src = window.VVCWordmark.createDataUri('#2F00FF');
-    }
-
     function drawTextTexture() {
       const rect = wrap.getBoundingClientRect();
       cw = Math.max(300, Math.round(rect.width));
@@ -208,25 +198,40 @@
       tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       tCtx.clearRect(0, 0, cw, ch);
 
-      if (window.VVCWordmark && wmLoaded) {
-        const box = window.VVCWordmark.getHeroBox(wrap);
-        tCtx.drawImage(wmImg, box.offsetX, box.offsetY, box.width, box.height);
-      } else {
-        let fontSize = Math.min(132, Math.max(34, cw * 0.088));
-        tCtx.font = `400 ${fontSize}px "Anton", "Barlow Condensed", sans-serif`;
-        const measured = tCtx.measureText(TEXT).width;
-        const targetW = cw * 0.9;
-        if (measured > 0) fontSize = fontSize * (targetW / measured);
+      const fontFamily = '"Syne", "Bricolage Grotesque", sans-serif';
+      tCtx.fillStyle = '#2F00FF';
+      tCtx.textAlign = 'center';
+      tCtx.textBaseline = 'middle';
 
-        tCtx.font = `400 ${fontSize.toFixed(1)}px "Anton", "Barlow Condensed", sans-serif`;
-        tCtx.fillStyle = '#2F00FF';
-        tCtx.textAlign = 'center';
-        tCtx.textBaseline = 'middle';
+      if (cw <= 640) {
+        // Sur mobile : 2 lignes monumentales bien lisibles et agréables au toucher
+        const lines = ['VICTOR', 'VALROFF CHHUN'];
+        let fontSize = Math.min(72, Math.max(32, cw * 0.14));
+        tCtx.font = `800 ${fontSize}px ${fontFamily}`;
+        const maxW = Math.max(...lines.map((l) => tCtx.measureText(l).width));
+        const targetW = cw * 0.88;
+        if (maxW > 0) fontSize = Math.min(84, fontSize * (targetW / maxW));
+        tCtx.font = `800 ${fontSize.toFixed(1)}px ${fontFamily}`;
+        const lineGap = fontSize * 1.12;
+        tCtx.fillText(lines[0], cw / 2, ch / 2 - lineGap * 0.5);
+        tCtx.fillText(lines[1], cw / 2, ch / 2 + lineGap * 0.5);
+      } else {
+        // Sur PC / tablette : grande ligne architecturale Syne ExtraBold
+        let fontSize = Math.min(136, Math.max(36, cw * 0.088));
+        tCtx.font = `800 ${fontSize}px ${fontFamily}`;
+        const measured = tCtx.measureText(TEXT).width;
+        const targetW = cw * 0.90;
+        if (measured > 0) fontSize = Math.min(148, fontSize * (targetW / measured));
+        tCtx.font = `800 ${fontSize.toFixed(1)}px ${fontFamily}`;
         tCtx.fillText(TEXT, cw / 2, ch / 2);
       }
 
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, textCanvas);
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => drawTextTexture());
     }
 
     const drops = Array.from({ length: MAX_DROPS }, () => ({
@@ -262,23 +267,46 @@
     }
 
     if (!reducedMotion) {
-      wrap.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'touch') return;
+      function pushPointerInk(clientX, clientY) {
         lastPointerTime = performance.now();
         const rect = wrap.getBoundingClientRect();
-        const nx = (e.clientX - rect.left) / rect.width;
-        const ny = (e.clientY - rect.top) / rect.height;
-        const vx = lastX === null ? 0.015 : nx - lastX;
-        const vy = lastY === null ? 0.0 : ny - lastY;
+        if (!rect.width || !rect.height) return;
+        const nx = (clientX - rect.left) / rect.width;
+        const ny = (clientY - rect.top) / rect.height;
+        const vx = lastX === null ? 0.022 : nx - lastX;
+        const vy = lastY === null ? 0.012 : ny - lastY;
         lastX = nx;
         lastY = ny;
         addDrop(nx, ny, vx, vy);
+      }
+
+      wrap.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        pushPointerInk(e.clientX, e.clientY);
       });
 
       wrap.addEventListener('pointerleave', () => {
         lastX = null;
         lastY = null;
       });
+
+      // Interaction tactile fluide sur téléphone / tablette (passive: true => ne bloque jamais le scroll vertical)
+      wrap.addEventListener('touchstart', (e) => {
+        if (!e.touches.length) return;
+        lastX = null;
+        lastY = null;
+        pushPointerInk(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      wrap.addEventListener('touchmove', (e) => {
+        if (!e.touches.length) return;
+        pushPointerInk(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      wrap.addEventListener('touchend', () => {
+        lastX = null;
+        lastY = null;
+      }, { passive: true });
     }
 
     // Pinceau virtuel autonome (identique au survol souris, venant de partout)

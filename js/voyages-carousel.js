@@ -146,7 +146,7 @@
         const opacity = clamp(0.24 + focus * 0.76, 0.24, 1);
 
         // Profondeur de champ optique (DOF) : net et lumineux au centre, doux et feutré hors-champ
-        const blurPx = isMobile ? 0 : Math.max(0, (1 - focus) * 2.4);
+        const blurPx = Math.max(0, (1 - focus) * (isMobile ? 1.5 : 2.4));
         const brightness = 0.8 + focus * 0.24;
         const saturate = 0.76 + focus * 0.3;
 
@@ -210,16 +210,25 @@
       if (!rafId) rafId = requestAnimationFrame(animate);
     }
 
-    // Synchronisation au scroll vertical de #stage sur PC uniquement
-    // Sur mobile (<= 640px), le carrousel se pilote par swipe horizontal ou flèches (zéro blocage de scroll vertical)
+    // Synchronisation au scroll vertical (#stage sur PC, window sur mobile)
+    // Sur mobile, le swipe horizontal et les flèches fonctionnent aussi en douceur
     let settleTimer = null;
     const isMobile = () => window.innerWidth <= 640;
 
     function syncFromScroll() {
-      if (!stageEl || isMobile()) return;
-      const track = Math.max(1, st2El.offsetHeight - stageEl.clientHeight);
-      const scrolled = stageEl.scrollTop - st2El.offsetTop;
-      const p = clamp(scrolled / track, 0, 1);
+      let p = 0;
+      if (isMobile()) {
+        const track = Math.max(1, st2El.offsetHeight - window.innerHeight);
+        const scrolled = -st2El.getBoundingClientRect().top;
+        p = clamp(scrolled / track, 0, 1);
+      } else if (stageEl) {
+        const track = Math.max(1, st2El.offsetHeight - stageEl.clientHeight);
+        const scrolled = stageEl.scrollTop - st2El.offsetTop;
+        p = clamp(scrolled / track, 0, 1);
+      } else {
+        return;
+      }
+
       const nextPos = p * (total - 1);
       if (Math.abs(nextPos - targetPos) > 0.002) {
         isSettling = false;
@@ -244,7 +253,12 @@
     // Aller directement sur une photo précise (clic carte, point, flèche ou swipe mobile)
     function scrollToSlide(idx) {
       const clamped = clamp(idx, 0, total - 1);
-      if (stageEl && !isMobile()) {
+      if (isMobile()) {
+        const track = Math.max(1, st2El.offsetHeight - window.innerHeight);
+        const stTop = st2El.getBoundingClientRect().top + window.scrollY;
+        const destY = stTop + (clamped / Math.max(1, total - 1)) * track;
+        window.scrollTo({ top: destY, behavior: 'smooth' });
+      } else if (stageEl) {
         const track = Math.max(1, st2El.offsetHeight - stageEl.clientHeight);
         const destY = st2El.offsetTop + (clamped / Math.max(1, total - 1)) * track;
         stageEl.scrollTo({ top: destY, behavior: 'smooth' });
@@ -286,6 +300,7 @@
     if (stageEl) {
       stageEl.addEventListener('scroll', syncFromScroll, { passive: true });
     }
+    window.addEventListener('scroll', syncFromScroll, { passive: true });
     window.addEventListener('resize', () => layoutCards(currentPos));
     document.addEventListener('portfolio:langchange', () => updateCaption(activeIdx));
 

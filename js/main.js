@@ -56,22 +56,24 @@
         s.el.style.strokeDashoffset = `${len}`;
       });
 
-      function computeSigFlip() {
+      function computeSigEndTransform() {
         const rect = headerSig.getBoundingClientRect();
-        const w = Math.max(rect.width, 1);
-        const h = Math.max(rect.height, 1);
-        preStage.style.left = `${rect.left}px`;
-        preStage.style.top = `${rect.top}px`;
-        preStage.style.width = `${w}px`;
-        preStage.style.height = `${h}px`;
-
+        const headerW = Math.max(rect.width, 1);
+        const headerH = Math.max(rect.height, 1);
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        const startW = Math.min(vw * (vw <= CONFIG.mobileBreakpoint ? 0.84 : 0.50), 580);
-        const startScale = Math.max(1.4, startW / w);
-        const dx = vw / 2 - (rect.left + w / 2);
-        const dy = vh / 2 - (rect.top + h / 2);
-        return `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${startScale.toFixed(4)})`;
+        // Dimensionne le SVG directement à sa grande taille finale (scale 1 = vecteur natif 100 % net, zéro pixellisation)
+        const bigW = Math.min(vw * (vw <= CONFIG.mobileBreakpoint ? 0.84 : 0.50), 580);
+        const bigH = bigW * (headerH / headerW);
+        preStage.style.left = `${((vw - bigW) / 2).toFixed(2)}px`;
+        preStage.style.top = `${((vh - bigH) / 2).toFixed(2)}px`;
+        preStage.style.width = `${bigW.toFixed(2)}px`;
+        preStage.style.height = `${bigH.toFixed(2)}px`;
+
+        const endScale = headerW / bigW;
+        const dx = (rect.left + headerW / 2) - vw / 2;
+        const dy = (rect.top + headerH / 2) - vh / 2;
+        return `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${endScale.toFixed(4)})`;
       }
 
       function cleanupListeners() {
@@ -98,9 +100,9 @@
       window.addEventListener('keydown', skipPreloader, { once: true });
       window.addEventListener('wheel', skipPreloader, { once: true, passive: true });
 
-      // Positionne la signature au centre AVANT de la rendre visible (zéro flash en haut à gauche)
-      let startTransform = computeSigFlip();
-      preStage.style.transform = startTransform;
+      // Positionne la signature au centre à scale(1) AVANT de la rendre visible (vecteur pur, zéro pixellisation)
+      let endTransform = computeSigEndTransform();
+      preStage.style.transform = 'translate3d(0, 0, 0) scale(1)';
 
       requestAnimationFrame(() => {
         if (skipped) return;
@@ -119,7 +121,7 @@
           if (skipped) return;
           setTimeout(() => {
             if (skipped) return;
-            startTransform = computeSigFlip();
+            endTransform = computeSigEndTransform();
 
             const bgFade = preloader.animate(
               [{ backgroundColor: '#F7F5F0' }, { backgroundColor: 'rgba(247, 245, 240, 0)' }],
@@ -133,8 +135,8 @@
 
             const glide = preStage.animate(
               [
-                { transform: startTransform },
-                { transform: 'translate3d(0, 0, 0) scale(1)' }
+                { transform: 'translate3d(0, 0, 0) scale(1)' },
+                { transform: endTransform }
               ],
               { duration: 640, easing: EASE_FLIP, fill: 'forwards' }
             );
@@ -275,17 +277,11 @@
       });
     }
 
-    const mobileProgFill = document.getElementById('mobileProgressFill');
     let scrollRaf = null;
     const scheduleScrollUi = () => {
       if (!scrollRaf) {
         scrollRaf = requestAnimationFrame(() => {
           updateDesktopTransitions();
-          if (mobileProgFill && isMobileScroll()) {
-            const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-            const pct = Math.min(100, Math.max(0, (window.scrollY / docH) * 100));
-            mobileProgFill.style.width = `${pct.toFixed(2)}%`;
-          }
           scrollRaf = null;
         });
       }

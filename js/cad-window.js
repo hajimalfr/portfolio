@@ -218,17 +218,25 @@
       kickAnim();
     }
 
-    /* Scrollytelling sticky synchronisé sur le défilement continu de #stage (PC & mobile)
+    /* Scrollytelling sticky synchronisé sur le défilement continu (PC #stage & mobile window)
        => Zoom 100 % -> pic -> retour 100 % au fil du scroll, zéro blocage possible */
     const stageEl = document.getElementById('stage');
     const st4El = document.getElementById('station-4');
 
     function syncFromScroll() {
-      if (!stageEl || !st4El || window.innerWidth <= 640) return;
-      const track = Math.max(1, st4El.offsetHeight - stageEl.clientHeight);
-      const scrolled = stageEl.scrollTop - st4El.offsetTop;
-      const rawP = clamp(scrolled / track, 0, 1);
-      const nextP = clamp(rawP / 0.78, 0, 1);
+      if (!st4El) return;
+      const mobile = window.innerWidth <= 640;
+      let rawP = 0;
+      if (mobile) {
+        const track = Math.max(1, st4El.offsetHeight - window.innerHeight);
+        const scrolled = -st4El.getBoundingClientRect().top;
+        rawP = clamp(scrolled / track, 0, 1);
+      } else if (stageEl) {
+        const track = Math.max(1, st4El.offsetHeight - stageEl.clientHeight);
+        const scrolled = stageEl.scrollTop - st4El.offsetTop;
+        rawP = clamp(scrolled / track, 0, 1);
+      }
+      const nextP = clamp(rawP / 0.82, 0, 1);
       if (Math.abs(nextP - targetProgress) > 0.002) {
         targetProgress = nextP;
         if (targetProgress <= 0.05 || targetProgress >= 0.95) {
@@ -241,8 +249,9 @@
 
     if (stageEl) {
       stageEl.addEventListener('scroll', syncFromScroll, { passive: true });
-      window.addEventListener('resize', syncFromScroll);
     }
+    window.addEventListener('scroll', syncFromScroll, { passive: true });
+    window.addEventListener('resize', syncFromScroll);
 
     window.CadManifestoController = {
       syncFromScroll

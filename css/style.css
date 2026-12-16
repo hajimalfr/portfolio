@@ -127,22 +127,45 @@ body {
   overflow: visible;
 }
 
-/* Signature manuscrite dans l'en-tête */
+/* Signature manuscrite nette dans l'en-tête (police Caveat + léger flou d'arrière-plan) */
 .brand-sig-btn {
-  padding: 5px 14px !important;
-  background: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  padding: 5px 14px 7px !important;
+  text-decoration: none;
+  background: rgba(247, 245, 240, 0.78) !important;
+  backdrop-filter: blur(14px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+  border: 1px solid rgba(22, 22, 21, 0.10) !important;
+  box-shadow: 0 2px 12px rgba(22, 22, 21, 0.05) !important;
 }
 
-.brand-sig-svg {
-  height: 32px;
-  width: auto;
-  display: block;
+.brand-wordmark {
+  position: relative;
+  display: inline-block;
+  font-family: "Caveat", cursive;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
   color: var(--ink);
-  transition: transform 0.25s var(--ease-expo), color 0.2s ease;
+  white-space: nowrap;
+  padding-bottom: 3px;
+  transition: color 0.2s ease;
+}
+
+.brand-wordmark::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tsunami);
+  transform: rotate(-1.2deg);
+}
+
+.brand-sig-btn:hover .brand-wordmark {
+  color: var(--tsunami);
 }
 
 .brand-sig-btn:hover .brand-sig-svg {
@@ -3642,10 +3665,6 @@ html[data-theme="dark"] .ikigai-venn-svg g[data-pole="talents"] circle {
    12. REFONTE MOBILE AWWWARDS — MOTION DESIGN & ÉDITORIAL (<= 640px UNIQUEMENT)
    Placé en fin de feuille : desktop (> 640px) 100 % intact, priorité nette.
    ========================================================================== */
-.mobile-progress {
-  display: none;
-}
-
 @media (max-width: 640px) {
   :root { --altimeter-w: 0px; --header-h: 0px; }
 
@@ -3668,27 +3687,7 @@ html[data-theme="dark"] .ikigai-venn-svg g[data-pole="talents"] circle {
     overflow: visible;
   }
 
-  /* 1. Barre de progression fine 2.5px tout en haut */
-  .mobile-progress {
-    display: block;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2.5px;
-    z-index: 70;
-    background: rgba(22, 22, 21, 0.08);
-    pointer-events: none;
-  }
-
-  .mobile-progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--tsunami), var(--orange));
-    will-change: width;
-  }
-
-  /* 2. HUD flottant minimaliste */
+  /* 1. HUD flottant minimaliste */
   .floating-hud {
     top: max(10px, env(safe-area-inset-top));
     left: 12px;
@@ -3702,11 +3701,12 @@ html[data-theme="dark"] .ikigai-venn-svg g[data-pole="talents"] circle {
   }
 
   .brand-sig-btn {
-    padding: 4px 6px !important;
+    padding: 4px 10px 6px !important;
   }
 
-  .brand-sig-svg {
-    height: 24px;
+  .brand-wordmark {
+    font-size: 20px;
+    letter-spacing: 0.01em;
   }
 
   .hud-contact-btn,
@@ -3793,20 +3793,23 @@ html[data-theme="dark"] .ikigai-venn-svg g[data-pole="talents"] circle {
     line-height: 1.5;
   }
 
-  /* 6. Manifeste CAO en flux naturel (zéro blocage sticky sur mobile) */
+  /* 6. Manifeste CAO sticky au scroll sur mobile (même animation que sur PC) */
   #station-4 {
     overflow: visible;
-    min-height: auto;
+    min-height: 205svh;
     margin-top: 0;
-    padding: 24px 14px 40px;
+    padding: 0 12px;
+    align-items: flex-start;
   }
 
   #station-4 .st4-layout {
-    position: static;
-    top: auto;
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
     height: auto;
-    min-height: 0;
-    padding: 0;
+    display: flex;
+    align-items: center;
+    padding: 58px 0 18px;
   }
 
   .cad-window {
@@ -3878,18 +3881,24 @@ html[data-theme="dark"] .ikigai-venn-svg g[data-pole="talents"] circle {
     gap: 24px;
   }
 
-  /* 8. Voyages & Horizon — Flux naturel + swipe horizontal tactile */
+  /* 8. Voyages & Horizon — Carrousel 3D animé au scroll vertical + swipe tactile */
   #station-2 {
-    overflow-x: clip;
-    min-height: auto;
-    padding: 52px 18px 48px;
+    overflow: visible;
+    min-height: 280svh;
+    padding: 0 18px;
+    align-items: flex-start;
   }
 
   .st2-sticky-layout {
-    position: static;
-    top: auto;
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
     height: auto;
-    gap: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 56px 0 20px;
+    gap: 12px;
   }
 
   .st2-head {
@@ -4311,6 +4320,35 @@ a.cert-row-link:hover .cert-name {
   line-height: 1.16;
   letter-spacing: -0.02em;
   color: var(--ink);
+}
+
+.workshop-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 2px 0;
+}
+
+.workshop-photo {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 2px;
+  border: 1px solid rgba(22, 22, 21, 0.14);
+  background: rgba(22, 22, 21, 0.04);
+}
+
+.workshop-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  display: block;
+  transition: transform 0.35s var(--ease-expo);
+}
+
+.workshop-photo:hover img {
+  transform: scale(1.04);
 }
 
 .workshop-text {
