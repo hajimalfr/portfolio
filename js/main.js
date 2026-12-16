@@ -20,60 +20,38 @@
     try { localStorage.removeItem('portfolio_theme'); } catch (_) {}
 
     /* ----------------------------------------------------------------------
-       0. PRELOADER SIGNATURE AU FEUTRE ("Valroff Chhun") -> GLISSEMENT EN-TÊTE
-       - #preSigStage démarre masqué en CSS (opacity: 0; visibility: hidden)
-         pour éviter tout flash en haut à gauche avant le placement JS.
-       - #headerSigSvg reste masqué jusqu'au raccord exact en fin de glissement.
+       0. PRELOADER SIGNATURE UNIFIÉE (Caveat 600 + soulignement bleu) -> FLIP HEADER
+       Même police, même graisse et même soulignement du début à la fin : zéro saut.
        ---------------------------------------------------------------------- */
     const preloader = document.getElementById('preloader');
     const preStage = document.getElementById('preSigStage');
-    const preSigV = document.getElementById('preSigV');
-    const preSigAlroff = document.getElementById('preSigAlroff');
-    const preSigChhun = document.getElementById('preSigChhun');
-    const preAccent = document.getElementById('preSigAccent');
+    const preText = document.getElementById('preSigText');
+    const preLine = document.getElementById('preSigLine');
     const headerSig = document.getElementById('headerSigSvg');
 
-    if (preloader && !reducedMotion && preStage && preSigV && preSigAlroff && preSigChhun && preAccent && headerSig) {
+    if (preloader && !reducedMotion && preStage && preText && preLine && headerSig) {
       let skipped = false;
       const runningAnims = [];
-      const EASE_PEN = 'cubic-bezier(0.36, 0.04, 0.24, 1)';
+      const EASE_PEN = 'cubic-bezier(0.32, 0.04, 0.22, 1)';
       const EASE_FLIP = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
       document.body.classList.add('is-preloading');
       headerSig.style.opacity = '0';
 
-      const strokes = [
-        { el: preSigV, duration: 220, delay: 90, ease: 'cubic-bezier(0.32, 0, 0.22, 1)' },
-        { el: preSigAlroff, duration: 740, delay: 310, ease: EASE_PEN },
-        { el: preSigChhun, duration: 740, delay: 1090, ease: EASE_PEN },
-        { el: preAccent, duration: 250, delay: 1870, ease: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-      ];
-
-      strokes.forEach((s) => {
-        const len = s.el.getTotalLength();
-        s.len = len;
-        s.el.style.strokeDasharray = `${len}`;
-        s.el.style.strokeDashoffset = `${len}`;
-      });
-
       function computeSigEndTransform() {
-        const rect = headerSig.getBoundingClientRect();
-        const headerW = Math.max(rect.width, 1);
-        const headerH = Math.max(rect.height, 1);
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        // Dimensionne le SVG directement à sa grande taille finale (scale 1 = vecteur natif 100 % net, zéro pixellisation)
-        const bigW = Math.min(vw * (vw <= CONFIG.mobileBreakpoint ? 0.84 : 0.50), 580);
-        const bigH = bigW * (headerH / headerW);
-        preStage.style.left = `${((vw - bigW) / 2).toFixed(2)}px`;
-        preStage.style.top = `${((vh - bigH) / 2).toFixed(2)}px`;
-        preStage.style.width = `${bigW.toFixed(2)}px`;
-        preStage.style.height = `${bigH.toFixed(2)}px`;
+        // Centre le stage exactement au milieu du viewport à scale(1)
+        preStage.style.left = '50%';
+        preStage.style.top = '50%';
+        preStage.style.transform = 'translate3d(-50%, -50%, 0) scale(1)';
 
-        const endScale = headerW / bigW;
-        const dx = (rect.left + headerW / 2) - vw / 2;
-        const dy = (rect.top + headerH / 2) - vh / 2;
-        return `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${endScale.toFixed(4)})`;
+        const bigRect = preStage.getBoundingClientRect();
+        const headRect = headerSig.getBoundingClientRect();
+        const endScale = Math.max(0.15, headRect.width / Math.max(bigRect.width, 1));
+        const dx = (headRect.left + headRect.width / 2) - (vw / 2);
+        const dy = (headRect.top + headRect.height / 2) - (vh / 2);
+        return `translate3d(calc(-50% + ${dx.toFixed(2)}px), calc(-50% + ${dy.toFixed(2)}px), 0) scale(${endScale.toFixed(4)})`;
       }
 
       function cleanupListeners() {
@@ -100,24 +78,25 @@
       window.addEventListener('keydown', skipPreloader, { once: true });
       window.addEventListener('wheel', skipPreloader, { once: true, passive: true });
 
-      // Positionne la signature au centre à scale(1) AVANT de la rendre visible (vecteur pur, zéro pixellisation)
-      let endTransform = computeSigEndTransform();
-      preStage.style.transform = 'translate3d(0, 0, 0) scale(1)';
-
-      requestAnimationFrame(() => {
+      const startPreloader = () => {
         if (skipped) return;
+        let endTransform = computeSigEndTransform();
         preStage.classList.add('is-ready');
 
-        let lastAnim = null;
-        strokes.forEach((s) => {
-          lastAnim = s.el.animate(
-            [{ strokeDashoffset: s.len }, { strokeDashoffset: 0 }],
-            { duration: s.duration, delay: s.delay, easing: s.ease, fill: 'forwards' }
-          );
-          runningAnims.push(lastAnim);
-        });
+        const writeAnim = preText.animate(
+          [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }],
+          { duration: 920, delay: 90, easing: EASE_PEN, fill: 'forwards' }
+        );
+        const lineAnim = preLine.animate(
+          [
+            { transform: 'rotate(-1.2deg) scaleX(0)' },
+            { transform: 'rotate(-1.2deg) scaleX(1)' }
+          ],
+          { duration: 300, delay: 920, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        );
+        runningAnims.push(writeAnim, lineAnim);
 
-        lastAnim.onfinish = () => {
+        lineAnim.onfinish = () => {
           if (skipped) return;
           setTimeout(() => {
             if (skipped) return;
@@ -125,7 +104,7 @@
 
             const bgFade = preloader.animate(
               [{ backgroundColor: '#F7F5F0' }, { backgroundColor: 'rgba(247, 245, 240, 0)' }],
-              { duration: 480, delay: 80, easing: 'ease', fill: 'forwards' }
+              { duration: 460, delay: 70, easing: 'ease', fill: 'forwards' }
             );
             runningAnims.push(bgFade);
 
@@ -135,10 +114,10 @@
 
             const glide = preStage.animate(
               [
-                { transform: 'translate3d(0, 0, 0) scale(1)' },
+                { transform: 'translate3d(-50%, -50%, 0) scale(1)' },
                 { transform: endTransform }
               ],
-              { duration: 640, easing: EASE_FLIP, fill: 'forwards' }
+              { duration: 600, easing: EASE_FLIP, fill: 'forwards' }
             );
             runningAnims.push(glide);
 
@@ -150,9 +129,15 @@
                 preloader.classList.add('done');
               });
             };
-          }, 150);
+          }, 140);
         };
-      });
+      };
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => requestAnimationFrame(startPreloader));
+      } else {
+        requestAnimationFrame(startPreloader);
+      }
     } else if (preloader) {
       preloader.classList.add('done');
       if (headerSig) headerSig.style.opacity = '';

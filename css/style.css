@@ -22,9 +22,9 @@
   --orange: #FF4D1C;
   --orange-soft: rgba(255, 77, 28, 0.14);
 
-  --font-display: 'Bricolage Grotesque', -apple-system, sans-serif;
-  --font-condensed: 'Bricolage Grotesque', -apple-system, sans-serif;
-  --font-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Archivo', -apple-system, sans-serif;
+  --font-condensed: 'Archivo', -apple-system, sans-serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
   --header-h: 0px;
@@ -109,6 +109,9 @@ body {
   position: fixed;
   z-index: 2;
   pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transform-origin: center center;
   will-change: transform;
   opacity: 0;
@@ -120,22 +123,46 @@ body {
   visibility: visible;
 }
 
-.pre-sig-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+.pre-sig-text-wrap {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 6px;
 }
 
-/* Signature manuscrite nette dans l'en-tête (police Caveat + léger flou d'arrière-plan) */
+.pre-sig-text {
+  display: inline-block;
+  font-family: "Caveat", cursive;
+  font-size: clamp(54px, 9.5vw, 96px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+}
+
+.pre-sig-line {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  height: 4px;
+  border-radius: 3px;
+  background: var(--tsunami);
+  transform-origin: left center;
+  transform: rotate(-1.2deg) scaleX(0);
+}
+
+/* Signature manuscrite sans cadre dans le header (flou d'arrière-plan uniquement) */
 .brand-sig-btn {
-  padding: 5px 14px 7px !important;
+  padding: 5px 12px 7px !important;
   text-decoration: none;
-  background: rgba(247, 245, 240, 0.78) !important;
-  backdrop-filter: blur(14px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
-  border: 1px solid rgba(22, 22, 21, 0.10) !important;
-  box-shadow: 0 2px 12px rgba(22, 22, 21, 0.05) !important;
+  background: rgba(247, 245, 240, 0.56) !important;
+  backdrop-filter: blur(14px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(135%) !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 6px !important;
 }
 
 .brand-wordmark {
@@ -143,7 +170,7 @@ body {
   display: inline-block;
   font-family: "Caveat", cursive;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1;
   color: var(--ink);
@@ -158,7 +185,7 @@ body {
   left: 2px;
   right: 2px;
   bottom: 0;
-  height: 2px;
+  height: 1.5px;
   border-radius: 2px;
   background: var(--tsunami);
   transform: rotate(-1.2deg);
@@ -300,17 +327,17 @@ body.is-preloading .hud-actions {
   align-items: center;
   gap: 8px;
   padding: 5px 10px;
-  border-radius: 3px;
-  border: 1px solid rgba(18, 18, 18, 0.14);
-  background: rgba(239, 236, 230, 0.78);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 6px 20px -6px rgba(18, 18, 18, 0.12);
+  border-radius: 6px;
+  border: none;
+  background: rgba(247, 245, 240, 0.56);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  box-shadow: none;
 }
 
 .hud-actions {
-  padding: 4px 5px 4px 10px;
-  gap: 8px;
+  padding: 5px 10px;
+  gap: 10px;
 }
 
 .hud-divider {
@@ -354,6 +381,26 @@ body.is-preloading .hud-actions {
   display: inline-flex;
   align-items: center;
   gap: 3px;
+}
+
+.lang-switch::before,
+.lang-switch::after {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  line-height: 1;
+  user-select: none;
+}
+
+.lang-switch::before {
+  content: "[";
+  margin-right: 2px;
+}
+
+.lang-switch::after {
+  content: "]";
+  margin-left: 2px;
 }
 
 .lang-btn {
@@ -1129,19 +1176,16 @@ body.is-preloading .hero-meta-bar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 3px;
-  background: var(--orange);
-  color: #F7F5F0;
-  font-size: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
   line-height: 1;
-  transition: transform 0.25s var(--ease-expo), background-color 0.2s ease;
+  transition: transform 0.25s var(--ease-expo), color 0.2s ease;
 }
 
 .hero-portfolio-cta:hover .hero-cta-arrow {
   transform: translateY(3px);
-  background: var(--tsunami);
+  color: var(--tsunami);
 }
 
 @media (max-width: 600px) {
@@ -3668,13 +3712,17 @@ html[data-theme="dark"] .ikigai-venn-svg g[data-pole="talents"] circle {
 @media (max-width: 640px) {
   :root { --altimeter-w: 0px; --header-h: 0px; }
 
-  /* Scroll natif document 100 % fluide (zéro blocage iOS/Android ni saut de barre d'adresse) */
-  html,
+  /* Scroll natif document (overflow: visible sur body pour que position: sticky fonctionne sur iOS Safari & Android) */
+  html {
+    height: auto;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
   body {
     height: auto;
     min-height: 100svh;
-    overflow-x: clip;
-    overflow-y: auto;
+    overflow: visible;
   }
 
   .stage {
@@ -3793,23 +3841,25 @@ html[data-theme="dark"] .ikigai-venn-svg g[data-pole="talents"] circle {
     line-height: 1.5;
   }
 
-  /* 6. Manifeste CAO sticky au scroll sur mobile (même animation que sur PC) */
+  /* 6. Manifeste CAO — piste sticky verrouillée dans le viewport pendant toute l'animation */
   #station-4 {
+    display: block;
     overflow: visible;
-    min-height: 205svh;
+    height: 245svh;
+    min-height: 245svh;
     margin-top: 0;
     padding: 0 12px;
-    align-items: flex-start;
   }
 
   #station-4 .st4-layout {
+    position: -webkit-sticky;
     position: sticky;
     top: 0;
+    height: 100svh;
     min-height: 100svh;
-    height: auto;
     display: flex;
     align-items: center;
-    padding: 58px 0 18px;
+    padding: 56px 0 16px;
   }
 
   .cad-window {
@@ -3881,19 +3931,21 @@ html[data-theme="dark"] .ikigai-venn-svg g[data-pole="talents"] circle {
     gap: 24px;
   }
 
-  /* 8. Voyages & Horizon — Carrousel 3D animé au scroll vertical + swipe tactile */
+  /* 8. Voyages & Horizon — piste sticky verrouillée (8 slides fluides sans blocage) */
   #station-2 {
+    display: block;
     overflow: visible;
-    min-height: 280svh;
+    height: 420svh;
+    min-height: 420svh;
     padding: 0 18px;
-    align-items: flex-start;
   }
 
   .st2-sticky-layout {
+    position: -webkit-sticky;
     position: sticky;
     top: 0;
+    height: 100svh;
     min-height: 100svh;
-    height: auto;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -3902,12 +3954,14 @@ html[data-theme="dark"] .ikigai-venn-svg g[data-pole="talents"] circle {
   }
 
   .st2-head {
-    gap: 6px;
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 10px;
   }
 
   .st2-head .st-title-compact {
-    font-size: 32px;
-    margin-bottom: 2px;
+    font-size: 30px;
+    margin-bottom: 0;
   }
 
   .st2-brief {
@@ -3922,8 +3976,8 @@ html[data-theme="dark"] .ikigai-venn-svg g[data-pole="talents"] circle {
   }
 
   .voyages-carousel {
-    min-height: 280px;
-    height: min(360px, 46svh);
+    min-height: 240px;
+    height: min(300px, 38svh);
     margin: 0 -18px;
     width: calc(100% + 36px);
     overflow: hidden;
@@ -3932,12 +3986,12 @@ html[data-theme="dark"] .ikigai-venn-svg g[data-pole="talents"] circle {
 
   .v-card {
     width: 72vw;
-    height: min(310px, 40svh);
+    height: min(260px, 34svh);
   }
 
   .voyages-viewfinder {
     width: 76vw;
-    height: min(326px, 42svh);
+    height: min(276px, 36svh);
   }
 
   .voyages-caption-title {

@@ -162,7 +162,7 @@
 
       if (zoomReadout) zoomReadout.textContent = `${pct}%`;
       if (metricScale) metricScale.textContent = `${pct}%`;
-      if (quoteBadge) quoteBadge.textContent = `Bricolage · ${px} px · ${pct}%`;
+      if (quoteBadge) quoteBadge.textContent = `Archivo · ${px} px · ${pct}%`;
 
       if (coordsReadout) {
         const xStr = panX.toFixed(1).padStart(6, ' ');
@@ -236,7 +236,7 @@
         const scrolled = stageEl.scrollTop - st4El.offsetTop;
         rawP = clamp(scrolled / track, 0, 1);
       }
-      const nextP = clamp(rawP / 0.82, 0, 1);
+      const nextP = clamp(rawP / (mobile ? 0.92 : 0.82), 0, 1);
       if (Math.abs(nextP - targetProgress) > 0.002) {
         targetProgress = nextP;
         if (targetProgress <= 0.05 || targetProgress >= 0.95) {

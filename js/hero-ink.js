@@ -198,7 +198,7 @@
       tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       tCtx.clearRect(0, 0, cw, ch);
 
-      const fontFamily = '"Syne", "Bricolage Grotesque", sans-serif';
+      const fontFamily = '"Archivo", -apple-system, sans-serif';
       tCtx.fillStyle = '#2F00FF';
       tCtx.textAlign = 'center';
       tCtx.textBaseline = 'middle';
