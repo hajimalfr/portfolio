@@ -1900,16 +1900,31 @@ document.addEventListener('DOMContentLoaded', () => {
   let renderer = null;
   let threeCtx = null;
 
-  const isCompactUI = () => window.innerWidth <= SPATIAL_BREAKPOINT;
-  const isPortrait = () => (window.innerWidth / Math.max(1, window.innerHeight)) < 0.85;
-  const getPortraitStrength = () => clamp((1.12 - window.innerWidth / Math.max(1, window.innerHeight)) / 0.66, 0, 1);
+  // Boîte réelle rendue du canvas (gère 100lvh / safe-area / barre dynamique Safari iOS sans décalage)
+  const getViewportSize = () => {
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width || window.innerWidth));
+    const h = Math.max(1, Math.round(rect.height || window.innerHeight));
+    return { w, h };
+  };
+  const isCompactUI = () => getViewportSize().w <= SPATIAL_BREAKPOINT;
+  const isPortrait = () => {
+    const { w, h } = getViewportSize();
+    return (w / h) < 0.85;
+  };
+  const getPortraitStrength = () => {
+    const { w, h } = getViewportSize();
+    return clamp((1.12 - w / h) / 0.66, 0, 1);
+  };
   // Ch. 12 Règle 3 : Cadrage photographe (FOV serré 38° desktop / 58° portrait) + compensation exacte des distances de lecture
   const computeLegacyFov = () => {
-    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    const { w, h } = getViewportSize();
+    const aspect = w / h;
     return aspect >= 1.1 ? 50 : clamp(50 + (1.1 - aspect) * 28, 50, 68);
   };
   const computeResponsiveFov = () => {
-    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    const { w, h } = getViewportSize();
+    const aspect = w / h;
     return aspect >= 1.1 ? 38 : clamp(38 + (1.1 - aspect) * 32, 38, 58);
   };
   const getFovComp = () => {
@@ -1961,8 +1976,9 @@ document.addEventListener('DOMContentLoaded', () => {
         alpha: false,
         powerPreference: isLowEnd ? 'low-power' : 'high-performance'
       });
+      const initVp = getViewportSize();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getMaxDpr()));
-      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.setSize(initVp.w, initVp.h, false);
       // AgX Tone Mapping (Ch. 07) : préserve le vrai bleu électrique #2F00FF et le béton minéral gris-bleu
       renderer.toneMapping = THREE.AgXToneMapping !== undefined ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.06;
@@ -1985,6 +2001,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
       threeCtx.camera.fov = computeResponsiveFov();
+      threeCtx.camera.aspect = initVp.w / initVp.h;
       threeCtx.camera.updateProjectionMatrix();
       window.__WAREHOUSE_STATS__ = () => ({
         calls: renderer.info.render.calls,
@@ -2037,8 +2054,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const hitEntry = threeCtx.hitPlanes.find((h) => h.spec.index === currentIndex);
     if (!hitEntry) return null;
 
-    rayNdc.x = (clientX / window.innerWidth) * 2 - 1;
-    rayNdc.y = -(clientY / window.innerHeight) * 2 + 1;
+    const rect = canvas.getBoundingClientRect();
+    const rw = Math.max(1, rect.width || window.innerWidth);
+    const rh = Math.max(1, rect.height || window.innerHeight);
+    rayNdc.x = ((clientX - rect.left) / rw) * 2 - 1;
+    rayNdc.y = -((clientY - rect.top) / rh) * 2 + 1;
     raycaster.setFromCamera(rayNdc, threeCtx.camera);
     const hits = raycaster.intersectObject(hitEntry.mesh, false);
     if (!hits.length || !hits[0].uv) return null;
@@ -2175,7 +2195,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.addEventListener('resize', () => {
       if (!renderer || !threeCtx) return;
-      const w = window.innerWidth, h = window.innerHeight;
+      const { w, h } = getViewportSize();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w <= SPATIAL_BREAKPOINT ? 1.5 : 2));
       renderer.setSize(w, h, false);
       threeCtx.camera.aspect = w / h; threeCtx.camera.updateProjectionMatrix();
@@ -2188,9 +2208,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // MOTEUR CSS3D WORLD-SPACE — INTERACTIVITÉ 100 % FIABLE
   // --------------------------------------------------------------------------
   const cssScene = new THREE.Scene();
-  const cssCamera = new THREE.PerspectiveCamera(computeResponsiveFov(), window.innerWidth / window.innerHeight, 0.1 * CSS_SCALE_DESKTOP, 120 * CSS_SCALE_DESKTOP);
+  const cssInitVp = getViewportSize();
+  const cssCamera = new THREE.PerspectiveCamera(computeResponsiveFov(), cssInitVp.w / cssInitVp.h, 0.1 * CSS_SCALE_DESKTOP, 120 * CSS_SCALE_DESKTOP);
   const cssRenderer = new CSS3DRenderer();
-  cssRenderer.setSize(window.innerWidth, window.innerHeight);
+  cssRenderer.setSize(cssInitVp.w, cssInitVp.h);
   cssRenderer.domElement.id = 'warehouseCss3d';
   cssRenderer.domElement.className = 'wh-css3d-layer';
   cssRenderer.domElement.style.overflow = 'clip';
@@ -2778,7 +2799,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function handleResize() {
     syncCss3dMount();
-    const w = window.innerWidth, h = window.innerHeight;
+    const { w, h } = getViewportSize();
     const fov = computeResponsiveFov();
     if (renderer && threeCtx) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getMaxDpr()));
@@ -2814,10 +2835,18 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
   });
-  window.addEventListener('resize', handleResize, { passive: true });
-  window.addEventListener('orientationchange', () => setTimeout(handleResize, 120), { passive: true });
+  let vpRaf = 0;
+  const scheduleResize = () => {
+    if (vpRaf) return;
+    vpRaf = requestAnimationFrame(() => { vpRaf = 0; handleResize(); });
+  };
+  window.addEventListener('resize', scheduleResize, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(handleResize, 160), { passive: true });
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', handleResize, { passive: true });
+    window.visualViewport.addEventListener('resize', scheduleResize, { passive: true });
+    window.visualViewport.addEventListener('scroll', scheduleResize, { passive: true });
   }
+  // Recalibrage post-mount iOS Safari (100lvh stabilise parfois 1 frame après DOMContentLoaded)
+  requestAnimationFrame(handleResize);
   requestAnimationFrame(tick);
 });

@@ -7,12 +7,16 @@
    - parcours.html     : Dossier technique A3 harmonisé sur le même loft 3D.
    ========================================================================== */
 
-/* Canvas WebGL 3D plein écran */
+/* Canvas WebGL 3D plein écran full-bleed (y compris derrière Dynamic Island & Liquid Glass Safari iOS) */
 #warehouseCanvas {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100lvh;
   display: block;
   z-index: 0;
   pointer-events: none;
@@ -22,7 +26,13 @@
 /* Grain photographique minéral ultra-fin (tue l'aspect lisse CGI à 0 ms GPU) */
 .wh-film-grain {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: 2;
   pointer-events: none;
   opacity: 0.036;
@@ -110,11 +120,16 @@ body.warehouse-overview .wh-edge-scrim {
   color: var(--ink);
 }
 
-/* Couche CSS3DRenderer verrouillée à la caméra WebGL (overflow: clip interdit
-   tout scroll involontaire au mousedown/focus -> 100 % des boutons cliquables !) */
+/* Couche CSS3DRenderer verrouillée à la caméra WebGL (même hauteur 100lvh que #warehouseCanvas sur Safari iOS) */
 #warehouseCss3d {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: 15;
   overflow: hidden;
   overflow: clip !important;
@@ -273,6 +288,9 @@ body.warehouse-mode {
   overscroll-behavior: none;
   width: 100%;
   height: 100%;
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
+  background: #8a8985 !important;
 }
 
 #warehouseCanvas {
@@ -281,7 +299,11 @@ body.warehouse-mode {
 
 body.warehouse-mode .stage {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100dvh;
+  min-height: -webkit-fill-available;
   z-index: 3;
   overflow: clip;
   pointer-events: none;
@@ -1695,11 +1717,33 @@ body.wh-portrait-3d .wh-surface-card .site-copyright {
 }
 
 @media (max-width: 768px) {
+  /* Safari iOS (Liquid Glass & Dynamic Island) : libérer html/body d'overflow:hidden + height:100dvh
+     permet au canvas WebGL 100lvh de passer réellement derrière la barre d'heure ET la capsule Safari */
+  html,
+  html.warehouse-html-lock,
+  body.warehouse-mode {
+    height: auto !important;
+    min-height: 100lvh !important;
+    overflow: visible !important;
+    overscroll-behavior: none;
+    background: transparent !important;
+  }
+
+  body.warehouse-mode {
+    touch-action: none;
+  }
+
+  /* Supprime tout voile laiteux en haut/bas sur iPhone pour un vrai plein écran bord à bord */
+  .wh-edge-scrim-top,
+  .wh-edge-scrim-bottom {
+    display: none !important;
+  }
+
   /* En-tête mobile aligné sans aucune bande ni boîte */
   .floating-hud {
-    top: max(12px, env(safe-area-inset-top, 12px)) !important;
-    left: 14px !important;
-    right: 14px !important;
+    top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+    left: max(14px, env(safe-area-inset-left, 14px)) !important;
+    right: max(14px, env(safe-area-inset-right, 14px)) !important;
     height: auto !important;
     padding: 0 !important;
     background: transparent !important;
@@ -1740,11 +1784,11 @@ body.wh-portrait-3d .wh-surface-card .site-copyright {
     font-size: 12px !important;
   }
 
-  /* Bas de page mobile : ligne unique alignée sans bande */
+  /* Bas de page mobile : ligne unique alignée sans bande, calée au-dessus de la barre Safari iOS */
   .wh-dock {
-    left: 14px;
-    right: 14px;
-    bottom: max(14px, env(safe-area-inset-bottom, 14px));
+    left: max(14px, env(safe-area-inset-left, 14px));
+    right: max(14px, env(safe-area-inset-right, 14px));
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
     height: 28px;
     padding: 0;
     background: transparent;
@@ -1787,14 +1831,15 @@ body.wh-portrait-3d .wh-surface-card .site-copyright {
     max-height: 70dvh;
   }
 
-  /* Hero mobile : Liquid Ink bien centré dans la nef */
+  /* Hero mobile : Liquid Ink centré sur tout le viewport dynamique iOS (100dvh, zéro bande svh) */
   #station-0 {
-    min-height: 100svh !important;
-    padding-top: 48px !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
   }
 
   body.warehouse-mode #station-0 .st0-name-only {
-    padding-bottom: 52px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 36px);
   }
 
   /* Fallback 2D UNIQUEMENT si WebGL est indisponible (n'impacte jamais les surfaces 3D actives !) */
