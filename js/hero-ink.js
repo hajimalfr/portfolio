@@ -123,24 +123,38 @@
         vec2 uvTrail = clamp(vUv - disp * 2.65 + vec2(n1, n2) * 0.036 * min(1.5, splashMask), 0.0, 1.0);
         float alphaTrail = texture2D(uText, uvTrail).a;
 
+        // Légère ombre portée architecturale (incruste le lettrage liquide dans le volume 3D béton)
+        vec2 uvShadow = clamp(vUv - disp * 0.85 - vec2(0.0, 0.011), 0.0, 1.0);
+        float alphaShadow = texture2D(uText, uvShadow).a * 0.24;
+
         vec3 colBlue   = vec3(0.184, 0.000, 1.000); // #2F00FF
+        vec3 colCobalt = vec3(0.320, 0.220, 1.000); // léger reflet zénithal frais
         vec3 colOrange = vec3(1.000, 0.302, 0.110); // #FF4D1C Orange Signal
         vec3 colPeach  = vec3(1.000, 0.675, 0.545); // Reflet pêche chaud
+        vec3 colShadow = vec3(0.075, 0.095, 0.140); // Ombre ardoise froide
+
+        // Subtile modulation zénithale verticale pour l'ancrage lumineux dans le hall
+        float zenith = smoothstep(0.68, 0.26, vUv.y) * 0.22;
+        vec3 baseInk = mix(colBlue, colCobalt, zenith);
 
         float mixOrange = smoothstep(0.16, 1.0, inkEnergy + n1 * 0.25);
         float mixPeach  = smoothstep(0.62, 1.5, inkEnergy + n2 * 0.3);
 
-        vec3 mainColor = mix(colBlue, colOrange, mixOrange);
+        vec3 mainColor = mix(baseInk, colOrange, mixOrange);
         mainColor = mix(mainColor, colPeach, mixPeach * 0.68);
 
         float orangeBack = max(alphaOrange * smoothstep(0.05, 0.32, inkEnergy), alphaTrail * smoothstep(0.26, 0.88, splashMask));
-        vec3 finalRgb = colOrange;
-        float finalAlpha = orangeBack;
+
+        vec3 finalRgb = colShadow;
+        float finalAlpha = alphaShadow;
+
+        finalRgb = mix(finalRgb, colOrange, orangeBack);
+        finalAlpha = max(finalAlpha, orangeBack);
 
         finalRgb = mix(finalRgb, mainColor, alphaMain);
         finalAlpha = max(finalAlpha, alphaMain);
 
-        // Premultiplied alpha strict : garantit vec4(0,0,0,0) sur fond transparent (zéro rectangle orange sur mobile)
+        // Premultiplied alpha strict : garantit vec4(0,0,0,0) sur fond transparent
         gl_FragColor = vec4(finalRgb * finalAlpha, finalAlpha);
       }
     `;
@@ -204,24 +218,24 @@
       tCtx.textBaseline = 'middle';
 
       if (cw <= 640) {
-        // Sur mobile : 2 lignes monumentales bien lisibles et agréables au toucher
+        // Sur mobile : 2 lignes monumentales bien centrées dans l'ouverture du hall
         const lines = ['VICTOR', 'VALROFF CHHUN'];
-        let fontSize = Math.min(72, Math.max(32, cw * 0.14));
+        let fontSize = Math.min(68, Math.max(30, cw * 0.132));
         tCtx.font = `800 ${fontSize}px ${fontFamily}`;
         const maxW = Math.max(...lines.map((l) => tCtx.measureText(l).width));
-        const targetW = cw * 0.88;
-        if (maxW > 0) fontSize = Math.min(84, fontSize * (targetW / maxW));
+        const targetW = cw * 0.84;
+        if (maxW > 0) fontSize = Math.min(78, fontSize * (targetW / maxW));
         tCtx.font = `800 ${fontSize.toFixed(1)}px ${fontFamily}`;
         const lineGap = fontSize * 1.12;
         tCtx.fillText(lines[0], cw / 2, ch / 2 - lineGap * 0.5);
         tCtx.fillText(lines[1], cw / 2, ch / 2 + lineGap * 0.5);
       } else {
-        // Sur PC / tablette : grande ligne architecturale Syne ExtraBold
-        let fontSize = Math.min(136, Math.max(36, cw * 0.088));
+        // Sur PC / tablette : cadrage respirant dans la travée centrale entre les arbres
+        let fontSize = Math.min(118, Math.max(36, cw * 0.074));
         tCtx.font = `800 ${fontSize}px ${fontFamily}`;
         const measured = tCtx.measureText(TEXT).width;
-        const targetW = cw * 0.90;
-        if (measured > 0) fontSize = Math.min(148, fontSize * (targetW / measured));
+        const targetW = cw * 0.74;
+        if (measured > 0) fontSize = Math.min(126, fontSize * (targetW / measured));
         tCtx.font = `800 ${fontSize.toFixed(1)}px ${fontFamily}`;
         tCtx.fillText(TEXT, cw / 2, ch / 2);
       }

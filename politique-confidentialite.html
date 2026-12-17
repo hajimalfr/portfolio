@@ -15,12 +15,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css?v=86">
-  <link rel="stylesheet" href="css/warehouse.css?v=21">
+  <link rel="stylesheet" href="css/warehouse.css?v=24">
 </head>
 <body class="legal-page parcours-warehouse legal-doc-subpage" data-legal-page="privacy">
   <div class="concrete-backdrop" aria-hidden="true"></div>
   <div class="concrete-veil" aria-hidden="true"></div>
-  <canvas id="warehouseCanvas" role="img" aria-label="Atelier architectural 3D de Victor Valroff Chhun"></canvas>
+  <canvas id="warehouseCanvas" role="img" aria-label="Studio architectural 3D de Victor Valroff Chhun"></canvas>
+  <div class="wh-edge-scrim wh-edge-scrim-top" aria-hidden="true"></div>
 
   <header class="floating-hud" role="banner">
     <a href="index.html#contact" data-back-portfolio="contact" class="hud-pill brand-btn brand-sig-btn" aria-label="Valroff Chhun - Retour au portfolio">
@@ -32,71 +33,55 @@
         <button type="button" class="lang-btn" data-lang="fr" aria-pressed="true">fr</button>
         <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">en</button>
       </div>
-      <a href="index.html#contact" data-back-portfolio="contact" class="hud-contact-btn mono" data-legal-i18n="back">portfolio</a>
+      <a href="index.html#contact" data-back-portfolio="contact" class="hud-contact-btn" data-legal-i18n="back">portfolio</a>
     </div>
   </header>
 
   <main class="legal-main">
     <div class="legal-container">
       <header class="legal-header">
-        <div class="st-meta-bar mono">
-          <span class="st-tag" data-legal-i18n="kicker">DOC // CONFIDENTIALITÉ</span>
-          <span class="st-dim" data-legal-i18n="dim">RGPD · UE</span>
-        </div>
         <h1 class="legal-title" data-legal-i18n="title">Politique de <span class="accent-text">confidentialité.</span></h1>
         <p class="legal-lead" data-legal-i18n="lead">
-          Ce portfolio personnel respecte le Règlement Général sur la Protection des Données (RGPD). Aucune donnée personnelle n’est collectée, vendue ou cédée à des tiers.
+          Ce portfolio respecte le Règlement Général sur la Protection des Données (RGPD). Aucune donnée n’est suivie à des fins publicitaires, vendue ou cédée à des tiers.
         </p>
       </header>
 
-      <div class="legal-grid">
-        <article class="legal-card">
-          <div class="legal-card-head mono">
-            <span>01 //</span>
-            <span data-legal-i18n="s1Tag">COLLECTE DES DONNÉES</span>
-          </div>
-          <h2 data-legal-i18n="s1Title">Aucun formulaire ni traceur</h2>
+      <div class="legal-grid-clean">
+        <section class="legal-section">
+          <h2 data-legal-i18n="s1Title">Formulaire de contact</h2>
           <p data-legal-i18n="s1Text">
-            Le site <strong>victor-chhun.pages.dev</strong> est un site statique sans compte utilisateur, sans formulaire de collecte et sans outil de suivi publicitaire ou analytique tiers.
+            Lorsque vous envoyez un message depuis la section Contact, les informations saisies volontairement (nom, adresse e-mail, message) sont acheminées par le service <strong>FormSubmit</strong> directement vers ma boîte de réception. Elles servent exclusivement à vous répondre et ne sont stockées dans aucune base de données commerciale.
           </p>
-        </article>
+        </section>
 
-        <article class="legal-card">
-          <div class="legal-card-head mono">
-            <span>02 //</span>
-            <span data-legal-i18n="s2Tag">STOCKAGE LOCAL</span>
-          </div>
-          <h2 data-legal-i18n="s2Title">Préférence de langue uniquement</h2>
+        <section class="legal-section">
+          <h2 data-legal-i18n="s2Title">Stockage local et zéro cookie</h2>
           <p data-legal-i18n="s2Text">
-            Seule votre préférence de langue (<code>FR/EN</code>) peut être mémorisée dans le <code>localStorage</code> de votre navigateur. Aucune donnée n’est envoyée à un serveur.
+            Aucun cookie de suivi, pixel publicitaire ni outil d’analyse comportementale n’est déployé sur ce site. Seules la langue choisie (<code>localStorage</code>) et la position de navigation dans le studio 3D (<code>sessionStorage</code>) restent en mémoire locale de votre navigateur.
           </p>
-        </article>
+        </section>
 
-        <article class="legal-card">
-          <div class="legal-card-head mono">
-            <span>03 //</span>
-            <span data-legal-i18n="s3Tag">CONTACT DIRECT &amp; DROITS</span>
-          </div>
-          <h2 data-legal-i18n="s3Title">Exercer vos droits</h2>
+        <section class="legal-section">
+          <h2 data-legal-i18n="s3Title">Vos droits</h2>
           <p data-legal-i18n="s3Text">
-            Si vous me contactez directement par e-mail, vos coordonnées ne servent qu’à vous répondre dans le cadre d’un échange professionnel ou d’une recherche de stage.
+            Conformément au RGPD, vous pouvez demander l’accès, la rectification ou la suppression de tout échange transmis par formulaire ou par courriel en écrivant directement à l’adresse ci-dessous.
           </p>
-          <p class="legal-meta mono">
+          <p>
             <span data-legal-i18n="s3Contact">Contact :</span>
             <a href="mailto:victorvalroff@hotmail.com">victorvalroff@hotmail.com</a>
           </p>
-        </article>
+        </section>
       </div>
 
-      <footer class="legal-footer mono">
-        <span data-legal-i18n="updated">DERNIÈRE MISE À JOUR · 2026</span>
-        <a href="index.html#contact" data-back-portfolio="contact" class="btn-outline" data-legal-i18n="backBtn">RETOUR AU PORTFOLIO</a>
+      <footer class="legal-footer">
+        <span data-legal-i18n="updated">Mise à jour en décembre 2026</span>
+        <a href="index.html#contact" data-back-portfolio="contact" class="btn-outline" data-legal-i18n="backBtn">Retour au portfolio</a>
       </footer>
     </div>
   </main>
 
-  <script src="js/legal.js?v=4" defer></script>
-  <script type="module" src="js/warehouse-3d.js?v=21"></script>
+  <script src="js/legal.js?v=6" defer></script>
+  <script type="module" src="js/warehouse-3d.js?v=27"></script>
   <script src="js/favicon-3d.js?v=3" defer></script>
 </body>
 </html>

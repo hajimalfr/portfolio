@@ -17,6 +17,9 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 import { RGBELoader } from './vendor/three/RGBELoader.js';
+import { GLTFLoader } from './vendor/three/GLTFLoader.js';
+import { DRACOLoader } from './vendor/three/DRACOLoader.js';
+import { mergeGeometries } from './vendor/three/BufferGeometryUtils.js';
 import { CSS3DRenderer, CSS3DObject } from './vendor/three/CSS3DRenderer.js';
 
 const SPATIAL_BREAKPOINT = 768;
@@ -30,14 +33,10 @@ const ROOMS = [
   {
     index: 0,
     id: 'station-0',
-    code: 'HALL 00',
-    axis: 'Z',
     labelFr: 'hall',
     labelEn: 'hall',
-    titleFr: 'Hall sous verrière',
-    titleEn: 'Skylight Hall',
-    descFr: 'Entrée de la nef · Liquid Ink & vue sur la table',
-    descEn: 'Nave entrance · Liquid Ink & view of the loft',
+    titleFr: 'Hall',
+    titleEn: 'Hall',
     tStart: 0,
     tEnd: 8,
     tSnap: 0
@@ -45,14 +44,10 @@ const ROOMS = [
   {
     index: 1,
     id: 'station-5',
-    code: 'TABLE 01',
-    axis: 'Z',
     labelFr: 'parcours',
     labelEn: 'path',
-    titleFr: 'Parcours — Sur la table',
-    titleEn: 'Path — On the Table',
-    descFr: 'Feuille centrée sur le plateau bois de la grande nef',
-    descEn: 'Architectural sheet centered on the timber table',
+    titleFr: 'Parcours & Formation',
+    titleEn: 'Education & Path',
     tStart: 16,
     tEnd: 26,
     tSnap: 21
@@ -60,14 +55,10 @@ const ROOMS = [
   {
     index: 2,
     id: 'station-cert',
-    code: 'MUR 02',
-    axis: 'X',
     labelFr: 'terrain',
     labelEn: 'field',
-    titleFr: 'Certifications — Panneau métal',
-    titleEn: 'Certifications — Metal Board',
-    descFr: 'Panneau acier brossé boulonné sur mur béton & appliques ambre',
-    descEn: 'Bolted brushed-steel board mounted on warm concrete wall',
+    titleFr: 'Certifications & Terrain',
+    titleEn: 'Certifications & Field',
     tStart: 34,
     tEnd: 44,
     tSnap: 39
@@ -75,14 +66,10 @@ const ROOMS = [
   {
     index: 3,
     id: 'station-4',
-    code: 'POSTE 03',
-    axis: 'Y',
     labelFr: 'manifeste',
     labelEn: 'manifesto',
-    titleFr: 'Manifeste — Sur l’ordinateur',
-    titleEn: 'Manifesto — On the Monitor',
-    descFr: 'Écran du poste de travail sur le bureau en mezzanine',
-    descEn: 'Live CAD workstation monitor on the mezzanine desk',
+    titleFr: 'Manifeste',
+    titleEn: 'Manifesto',
     tStart: 52,
     tEnd: 76,
     tSnap: 53
@@ -90,14 +77,10 @@ const ROOMS = [
   {
     index: 4,
     id: 'station-3',
-    code: 'SALON 04',
-    axis: 'XYZ',
     labelFr: 'tsunami',
     labelEn: 'tsunami',
-    titleFr: 'Tsunami — Chevalet Salon',
-    titleEn: 'Tsunami — Lounge Easel',
-    descFr: 'Panneau acier sur l’estrade près des canapés velours #2F00FF',
-    descEn: 'Steel gallery display beside the #2F00FF velvet sofas',
+    titleFr: 'Association Tsunami',
+    titleEn: 'Tsunami Association',
     tStart: 84,
     tEnd: 94,
     tSnap: 89
@@ -105,14 +88,10 @@ const ROOMS = [
   {
     index: 5,
     id: 'station-2',
-    code: 'CADRE 05',
-    axis: 'XZ',
     labelFr: 'voyages',
     labelEn: 'travels',
-    titleFr: 'Voyages — Sur le tableau',
-    titleEn: 'Travels — In the Painting',
-    descFr: 'Carrousel 8 escales intégré dans le grand tableau mural Nord',
-    descEn: '8-stop carousel mounted inside the North wall painting',
+    titleFr: 'Voyages & Horizon',
+    titleEn: 'Travels & Horizon',
     tStart: 102,
     tEnd: 122,
     tSnap: 102
@@ -120,32 +99,27 @@ const ROOMS = [
   {
     index: 6,
     id: 'station-6',
-    code: 'CARTE 06',
-    axis: 'YZ',
     labelFr: 'contact',
     labelEn: 'contact',
-    titleFr: 'Contact — Carte sur bureau',
-    titleEn: 'Contact — Desk Card',
-    descFr: 'Carte de visite coton posée sur la console passerelle Nord',
-    descEn: 'Letterpress card resting on the North bridge console',
+    titleFr: 'Contact & CV',
+    titleEn: 'Contact & Resume',
     tStart: 128,
     tEnd: 136,
     tSnap: 132
   }
 ];
 
-// Emplacements 3D RÉELS (en mètres) des 6 surfaces CSS3D + résolutions Desktop (cssW/H) et Portrait Mobile (pW/H)
-// Même ratio H/W exact => ajustement millimétré sur chaque objet 3D sur PC comme sur téléphone !
+// Emplacements 3D RÉELS (en mètres) calibrés au millimètre sur chaque support physique
 const SURFACE_SPECS = [
   {
     index: 1,
     id: 'station-5',
     kind: 'sheet',
     cssW: 1080,
-    cssH: 640,
-    pW: 510,
-    pH: 302,
-    worldW: 1.54,
+    cssH: 650,
+    pW: 540,
+    pH: 325,
+    worldW: 1.56,
     pos: [-0.35, 0.878, -5.75],
     rot: [-Math.PI / 2 + 0.045, 0.0, 0],
     order: 'YXZ',
@@ -176,11 +150,13 @@ const SURFACE_SPECS = [
     pW: 520,
     pH: 325,
     worldW: 1.74,
-    pos: [9.71, 5.96, -15.5],
+    pos: [9.714, 5.96, -15.5],
     rot: [0, -Math.PI / 2, 0],
     order: 'YXZ',
     allowOverview: false,
-    isVisible: (t, cam) => t >= 49.0 && t <= 80.0 && cam.y > 4.45
+    // Ne s'allume qu'à l'arrivée effective face à l'écran (évite l'allumage prématuré sur téléphone)
+    isVisible: (t, cam) => t >= 51.0 && t <= 77.2 && cam.y > 5.20,
+    fadeAlpha: (t) => smoothstep(51.0, 52.3, t) * (1 - smoothstep(75.8, 77.2, t))
   },
   {
     index: 4,
@@ -191,7 +167,7 @@ const SURFACE_SPECS = [
     pW: 500,
     pH: 278,
     worldW: 2.56,
-    pos: [-10.072, 1.98, -19.758],
+    pos: [-10.068, 1.98, -19.750],
     rot: [0, 0.58, 0],
     order: 'YXZ',
     allowOverview: true,
@@ -210,18 +186,19 @@ const SURFACE_SPECS = [
     rot: [0, 0, 0],
     order: 'YXZ',
     allowOverview: true,
-    isVisible: (t, cam) => (t <= 12.0 || (t >= 98.0 && t <= 125.0)) && cam.y < 3.90
+    // Masqué dans le Hall (t < 98) pour laisser un fond béton sobre derrière le Liquid Ink
+    isVisible: (t, cam) => t >= 98.0 && t <= 125.0 && cam.y < 3.90
   },
   {
     index: 6,
     id: 'station-6',
     kind: 'card',
     cssW: 980,
-    cssH: 590,
-    pW: 500,
-    pH: 301,
-    worldW: 1.54,
-    pos: [0.0, 5.66, -26.39],
+    cssH: 630,
+    pW: 520,
+    pH: 334,
+    worldW: 1.58,
+    pos: [0.0, 5.708, -26.385],
     rot: [-0.34, Math.PI, 0],
     order: 'YXZ',
     allowOverview: false,
@@ -264,9 +241,9 @@ const CAM_KEYFRAMES = [
   { t: 122, pos: [ 0.95, 2.15, -28.45], look: [ 0.0,  2.16, -33.83], dwell: true, pMul: 1.48 },
   // Transition YZ — Montée sur la passerelle Nord
   { t: 125, pos: [ 1.4,  5.35, -23.0],  look: [ 0.0,  5.20, -26.35], pMul: 1.12 },
-  // CARTE 06 (Contact & CV) — Carte sur la console noyer + panorama du loft
-  { t: 128, pos: [ 0.0,  6.24, -27.98], look: [ 0.0,  5.62, -26.35], dwell: true, pMul: 1.44 },
-  { t: 136, pos: [ 0.0,  6.20, -28.06], look: [ 0.0,  5.58, -26.35], dwell: true, pMul: 1.44 }
+  // CARTE 06 (Contact & CV sur MacBook Pro 3D) — Cadre l'écran interactif + le clavier aluminium en dessous
+  { t: 128, pos: [ 0.0,  6.44, -28.34], look: [ 0.0,  5.58, -26.42], dwell: true, pMul: 1.52 },
+  { t: 136, pos: [ 0.0,  6.40, -28.40], look: [ 0.0,  5.54, -26.42], dwell: true, pMul: 1.52 }
 ];
 
 const PARCOURS_KEYFRAMES = [
@@ -295,7 +272,7 @@ function lerp(a, b, t) {
   return a + (b - a) * t;
 }
 
-function sampleKeyframes(frames, t, outPos, outLook, portraitStrength = 0) {
+function sampleKeyframes(frames, t, outPos, outLook, portraitStrength = 0, fovComp = 1.0) {
   const n = frames.length;
   let mul = 1.0;
 
@@ -343,11 +320,15 @@ function sampleKeyframes(frames, t, outPos, outLook, portraitStrength = 0) {
     }
   }
 
-  // Recul caméra le long de l'axe de visée en mode portrait pour cadrer 100 % de l'objet 3D sans rognage
-  if (mul > 1.001) {
-    outPos.x = outLook.x + (outPos.x - outLook.x) * mul;
-    outPos.y = outLook.y + (outPos.y - outLook.y) * mul;
-    outPos.z = outLook.z + (outPos.z - outLook.z) * mul;
+  // Compensation FOV photo (38° desktop / 58° portrait) sur les 6 supports de lecture sans toucher au Hall
+  const stationWeight = smoothstep(8.5, 14.0, t);
+  const totalMul = mul * lerp(1.0, fovComp, stationWeight);
+
+  // Recul caméra le long de l'axe de visée pour cadrer 100 % de l'objet 3D sans rognage
+  if (totalMul > 1.001) {
+    outPos.x = outLook.x + (outPos.x - outLook.x) * totalMul;
+    outPos.y = outLook.y + (outPos.y - outLook.y) * totalMul;
+    outPos.z = outLook.z + (outPos.z - outLook.z) * totalMul;
   }
 }
 
@@ -366,178 +347,458 @@ function createMetricBoxGeo(w, h, d, tileSize = 3.2) {
 }
 
 // ============================================================================
-// TEXTURES PROCÉDURALES BOTANIQUES & ARCHITECTURALES
+// TEXTURES PROCÉDURALES BOTANIQUES & BÉTON BRUT GRIS-BLEU ARCHITECTURAL
 // ============================================================================
+// Rameaux d'olivier / ficus d'intérieur aux feuilles effilées et teintes sauge-ardoise naturelles
 function createBotanicalBranchTexture() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512;
   const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 512, 512);
-  ctx.strokeStyle = '#3a2d21'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(256, 488); ctx.quadraticCurveTo(252, 300, 260, 74); ctx.stroke();
-  ctx.lineWidth = 3;
-  [[255,400,130,310],[255,380,385,295],[256,290,110,185],[257,265,405,175],[258,175,165,92],[259,160,355,88]]
-    .forEach(([x0,y0,x1,y1]) => { ctx.beginPath(); ctx.moveTo(x0,y0); ctx.quadraticCurveTo((x0+x1)*0.5,y0-20,x1,y1); ctx.stroke(); });
 
-  function drawLeaf(cx, cy, ang, len, wid, tone) {
+  let seed = 137;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  // Fines ramilles sombres courbées
+  ctx.strokeStyle = 'rgba(54, 48, 44, 0.85)';
+  ctx.lineCap = 'round';
+  const twigs = [
+    [256, 470, 248, 300, 264, 72, 3.4],
+    [254, 385, 190, 325, 118, 255, 2.2],
+    [256, 360, 326, 305, 396, 232, 2.2],
+    [254, 275, 178, 215, 108, 148, 1.9],
+    [258, 250, 334, 192, 404, 132, 1.9],
+    [260, 172, 206, 124, 162, 74, 1.5],
+    [262, 162, 314, 116, 358, 68, 1.5]
+  ];
+  twigs.forEach(([x0, y0, cx, cy, x1, y1, w]) => {
+    ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x1, y1); ctx.stroke();
+  });
+
+  // Feuilles d'olivier / ficus lancéolées réalistes (teintes minérales sauge / vert-gris désaturé)
+  const palette = [
+    ['#29382e', '#3c4f41', '#536857'],
+    ['#314237', '#495c4d', '#677a69'],
+    ['#3b4c42', '#55685a', '#788a7b'],
+    ['#233028', '#334538', '#465a4b']
+  ];
+
+  function drawSlenderLeaf(cx, cy, ang, len, wid, pIdx) {
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+    const cols = palette[pIdx % palette.length];
     const grad = ctx.createLinearGradient(0, 0, len, 0);
-    if (tone === 0) { grad.addColorStop(0,'#1c331e'); grad.addColorStop(0.6,'#2d4d2c'); grad.addColorStop(1,'#3d6338'); }
-    else if (tone === 1) { grad.addColorStop(0,'#243c23'); grad.addColorStop(0.55,'#375832'); grad.addColorStop(1,'#4c6d40'); }
-    else { grad.addColorStop(0,'#2b3d24'); grad.addColorStop(0.6,'#485b35'); grad.addColorStop(1,'#687447'); }
+    grad.addColorStop(0, cols[0]);
+    grad.addColorStop(0.55, cols[1]);
+    grad.addColorStop(1, cols[2]);
     ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.moveTo(0,0);
-    ctx.bezierCurveTo(len*0.28,-wid,len*0.72,-wid*0.82,len,0);
-    ctx.bezierCurveTo(len*0.72,wid*0.82,len*0.28,wid,0,0);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(185,205,145,0.24)'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(4,0); ctx.lineTo(len*0.88,0); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(len * 0.25, -wid, len * 0.72, -wid * 0.72, len, 0);
+    ctx.bezierCurveTo(len * 0.72, wid * 0.72, len * 0.25, wid, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(205, 218, 202, 0.16)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(3, 0); ctx.lineTo(len * 0.86, 0); ctx.stroke();
     ctx.restore();
   }
-  let seed = 42;
-  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  [[130,310],[175,345],[215,372],[385,295],[335,332],[295,355],[110,185],[160,222],[208,258],[405,175],[350,212],[302,244],[165,92],[212,130],[355,88],[308,126],[260,74],[256,155],[256,225],[255,310],[148,252],[362,248],[190,170],[326,168]]
-    .forEach(([ax,ay], idx) => {
-      for (let k = 0; k < 3; k++) drawLeaf(ax+(rand()-0.5)*32, ay+(rand()-0.5)*28, -Math.PI+rand()*Math.PI*2, 46+rand()*44, 16+rand()*14, (idx+k)%3);
-    });
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+
+  twigs.forEach(([x0, y0, cx, cy, x1, y1], ti) => {
+    const steps = ti === 0 ? 18 : 11;
+    for (let s = 1; s <= steps; s++) {
+      const t = s / (steps + 0.6);
+      const mt = 1 - t;
+      const px = mt * mt * x0 + 2 * mt * t * cx + t * t * x1;
+      const py = mt * mt * y0 + 2 * mt * t * cy + t * t * y1;
+      const baseAng = Math.atan2(y1 - y0, x1 - x0);
+      [-1, 1].forEach((side) => {
+        const len = (32 + rand() * 30) * (1 - t * 0.22);
+        const wid = 7.5 + rand() * 5.2;
+        const spread = side * (0.42 + rand() * 0.52);
+        drawSlenderLeaf(
+          px + (rand() - 0.5) * 10,
+          py + (rand() - 0.5) * 10,
+          baseAng + spread,
+          len,
+          wid,
+          Math.floor(rand() * palette.length)
+        );
+      });
+    }
+  });
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
-function createPalmFrondTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 512;
-  const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 256, 512);
-  ctx.strokeStyle = '#3c5432'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(128, 504); ctx.quadraticCurveTo(132, 256, 128, 18); ctx.stroke();
-  for (let i = 0; i < 16; i++) {
-    const f = i / 15, y = lerp(455, 42, f), span = Math.sin(Math.pow(f, 0.72) * Math.PI) * 116 + 18;
-    [-1, 1].forEach((side) => {
-      ctx.fillStyle = i % 2 === 0 ? '#2b4a2a' : '#395d34';
-      ctx.beginPath(); ctx.moveTo(128, y);
-      ctx.quadraticCurveTo(128 + side * span * 0.55, y - 18, 128 + side * span, y - 34);
-      ctx.quadraticCurveTo(128 + side * span * 0.52, y - 6, 128, y + 7);
-      ctx.closePath(); ctx.fill();
-    });
-  }
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
-}
-
-function createKilimRugTexture(palette = 'indigo') {
+// Tapis photoréalistes inspirés des références loft : velours bleu indigo brossé (Hall) & sauge vintage patiné (Salon)
+function createPlushRugTexture(palette = 'indigo') {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = palette === 'indigo' ? '#252630' : '#3a322d'; ctx.fillRect(0, 0, 512, 512);
-  const borders = palette === 'indigo' ? ['#c8bba6','#1c1f40','#2F00FF','#8b7b66','#21222a'] : ['#d1c2ab','#2e2938','#2538a8','#7c624a','#2c2623'];
-  let inset = 14;
-  borders.forEach((col, idx) => { ctx.strokeStyle = col; ctx.lineWidth = idx === 2 ? 12 : 8; ctx.strokeRect(inset, inset, 512 - inset * 2, 512 - inset * 2); inset += idx === 2 ? 16 : 12; });
-  ctx.save(); ctx.beginPath(); ctx.rect(86, 86, 340, 340); ctx.clip();
-  const cols = palette === 'indigo' ? ['#c9bda8','#2F00FF','#627098','#8a7a68','#1b1d28'] : ['#cfc0a7','#3542b8','#987c60','#5a4c42','#23202a'];
-  for (let gy = 96; gy <= 416; gy += 64) {
-    for (let gx = 96; gx <= 416; gx += 64) {
-      ctx.fillStyle = cols[((gx + gy) / 64) % cols.length | 0];
-      ctx.beginPath(); ctx.moveTo(gx, gy-26); ctx.lineTo(gx+26, gy); ctx.lineTo(gx, gy+26); ctx.lineTo(gx-26, gy); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#ddd3c2';
-      ctx.beginPath(); ctx.moveTo(gx, gy-10); ctx.lineTo(gx+10, gy); ctx.lineTo(gx, gy+10); ctx.lineTo(gx-10, gy); ctx.closePath(); ctx.fill();
+  let seed = palette === 'indigo' ? 7731 : 4493;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  if (palette === 'indigo') {
+    // Tapis velours bleu indigo profond brossé à reflets soyeux (réf. Photo 1)
+    const bg = ctx.createLinearGradient(0, 0, 512, 512);
+    bg.addColorStop(0.0, '#1e324b');
+    bg.addColorStop(0.45, '#2b4768');
+    bg.addColorStop(1.0, '#182a42');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 512);
+
+    // Reflets organiques de velours couché (nuances bleu pétrole / ardoise / givré)
+    for (let i = 0; i < 65; i++) {
+      const cx = rand() * 512, cy = rand() * 512;
+      const rx = 55 + rand() * 140, ry = 14 + rand() * 34;
+      const light = rand() > 0.45;
+      const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
+      g.addColorStop(0, light ? 'rgba(130, 166, 206, 0.16)' : 'rgba(12, 22, 38, 0.22)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(1, ry / rx);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    // Fines stries de tissage horizontal + micro-grain fibre
+    for (let y = 0; y < 512; y += 2) {
+      const a = 0.03 + rand() * 0.07;
+      ctx.fillStyle = rand() > 0.5 ? `rgba(180, 208, 238, ${a})` : `rgba(8, 16, 28, ${a * 1.4})`;
+      ctx.fillRect(0, y, 512, 1);
+    }
+    // Bordure surjetée discrète
+    ctx.strokeStyle = 'rgba(195, 212, 232, 0.26)'; ctx.lineWidth = 4;
+    ctx.strokeRect(4, 4, 504, 504);
+    ctx.strokeStyle = 'rgba(10, 18, 30, 0.45)'; ctx.lineWidth = 2;
+    ctx.strokeRect(9, 9, 494, 494);
+  } else {
+    // Tapis persan vintage sauge délavé & pierre (réf. Photo 2)
+    ctx.fillStyle = '#5c6b53'; ctx.fillRect(0, 0, 512, 512);
+    // Usure patinée pierre / lin
+    for (let i = 0; i < 90; i++) {
+      const cx = rand() * 512, cy = rand() * 512, r = 18 + rand() * 64;
+      const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, r);
+      const tone = rand();
+      g.addColorStop(0, tone < 0.45 ? 'rgba(198, 201, 188, 0.24)' : (tone < 0.8 ? 'rgba(54, 68, 48, 0.26)' : 'rgba(154, 164, 144, 0.20)'));
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
+    // Motifs damassés vintage très patinés
+    ctx.strokeStyle = 'rgba(218, 220, 208, 0.28)'; ctx.lineWidth = 5;
+    ctx.strokeRect(18, 18, 476, 476);
+    ctx.strokeStyle = 'rgba(42, 54, 38, 0.34)'; ctx.lineWidth = 3;
+    ctx.strokeRect(32, 32, 448, 448);
+    ctx.strokeStyle = 'rgba(214, 216, 204, 0.22)'; ctx.lineWidth = 2;
+    for (let gy = 72; gy <= 440; gy += 62) {
+      for (let gx = 72; gx <= 440; gx += 62) {
+        ctx.beginPath(); ctx.arc(gx, gy, 18, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(gx - 12, gy); ctx.lineTo(gx, gy - 12); ctx.lineTo(gx + 12, gy); ctx.lineTo(gx, gy + 12); ctx.closePath(); ctx.stroke();
+      }
+    }
+    // Grain de trame tissée
+    for (let y = 0; y < 512; y += 3) {
+      ctx.fillStyle = y % 6 === 0 ? 'rgba(230, 232, 220, 0.06)' : 'rgba(28, 36, 26, 0.09)';
+      ctx.fillRect(0, y, 512, 1);
     }
   }
-  ctx.restore();
-  ctx.fillStyle = 'rgba(240,232,220,0.06)'; for (let y = 0; y < 512; y += 3) ctx.fillRect(0, y, 512, 1);
-  ctx.fillStyle = 'rgba(15,14,14,0.08)'; for (let x = 0; x < 512; x += 4) ctx.fillRect(x, 0, 1, 512);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
 }
 
-function createGalleryArtworkTexture(variant) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 640;
+// Clavier rétroéclairé + Trackpad Force Touch + grilles haut-parleurs (MacBook Pro Space Silver)
+function createMacBookDeckTexture() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 700;
   const ctx = c.getContext('2d');
-  if (variant === 0) {
-    ctx.fillStyle = '#e7e4de'; ctx.fillRect(0, 0, 512, 640);
-    ctx.fillStyle = '#18181b'; ctx.fillRect(46, 54, 240, 380);
-    ctx.fillStyle = '#2F00FF'; ctx.beginPath(); ctx.arc(330, 260, 118, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#18181b'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(46, 488); ctx.lineTo(466, 488); ctx.moveTo(46, 516); ctx.lineTo(310, 516); ctx.stroke();
-  } else if (variant === 1) {
-    ctx.fillStyle = '#1b1a19'; ctx.fillRect(0, 0, 512, 640);
-    ctx.fillStyle = '#d9d4cb'; ctx.fillRect(40, 44, 432, 310);
-    ctx.fillStyle = '#151517';
-    ctx.beginPath(); ctx.arc(256, 200, 112, Math.PI, 0); ctx.lineTo(368, 354); ctx.lineTo(144, 354); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#2F00FF'; ctx.fillRect(40, 392, 165, 204);
-    ctx.fillStyle = '#d9d4cb'; ctx.fillRect(228, 392, 244, 18); ctx.fillRect(228, 428, 190, 18); ctx.fillRect(228, 464, 220, 18);
-  } else {
-    ctx.fillStyle = '#222120'; ctx.fillRect(0, 0, 512, 640);
-    ctx.strokeStyle = '#e5e0d6'; ctx.lineWidth = 3;
-    for (let r = 48; r <= 192; r += 36) { ctx.beginPath(); ctx.arc(256, 360, r, Math.PI, 0); ctx.stroke(); }
-    ctx.strokeStyle = '#2F00FF'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(64, 360); ctx.lineTo(448, 360); ctx.moveTo(256, 90); ctx.lineTo(256, 560); ctx.stroke();
+  // Aluminium anodisé Space Silver
+  const bg = ctx.createLinearGradient(0, 0, 0, 700);
+  bg.addColorStop(0, '#cfd4dc'); bg.addColorStop(0.5, '#c6ccd5'); bg.addColorStop(1, '#bcc3cd');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1024, 700);
+
+  // Grilles haut-parleurs latérales perforées
+  ctx.fillStyle = 'rgba(32, 36, 44, 0.55)';
+  [54, 924].forEach((sx) => {
+    for (let y = 78; y < 380; y += 9) {
+      for (let x = sx; x < sx + 44; x += 7) {
+        ctx.fillRect(x, y, 2.2, 2.2);
+      }
+    }
+  });
+
+  // Puits clavier noir anodisé
+  ctx.fillStyle = '#15171c';
+  ctx.beginPath(); ctx.roundRect(118, 62, 788, 344, 14); ctx.fill();
+
+  // 6 rangées de touches noires mates rétroéclairées subtiles
+  const rows = [
+    { y: 76,  h: 36, keys: 14 },
+    { y: 122, h: 48, keys: 14 },
+    { y: 180, h: 48, keys: 14 },
+    { y: 238, h: 48, keys: 13 },
+    { y: 296, h: 48, keys: 12 },
+    { y: 354, h: 42, keys: 9  }
+  ];
+  rows.forEach((r, ri) => {
+    const padX = 132, totalW = 760, gap = 7;
+    if (ri === 5) {
+      // Barre espace centrale + touches de commande
+      const widths = [58, 58, 58, 72, 250, 72, 58, 58, 58];
+      let x = padX;
+      widths.forEach((kw) => {
+        ctx.fillStyle = '#20232b';
+        ctx.beginPath(); ctx.roundRect(x, r.y, kw - gap, r.h, 5); ctx.fill();
+        ctx.strokeStyle = 'rgba(215, 224, 240, 0.22)'; ctx.lineWidth = 1;
+        ctx.strokeRect(x + 2, r.y + 2, kw - gap - 4, r.h - 4);
+        x += kw;
+      });
+    } else {
+      const kw = (totalW - gap * (r.keys - 1)) / r.keys;
+      for (let k = 0; k < r.keys; k++) {
+        const kx = padX + k * (kw + gap);
+        ctx.fillStyle = '#1f222a';
+        ctx.beginPath(); ctx.roundRect(kx, r.y, kw, r.h, 5); ctx.fill();
+        ctx.strokeStyle = 'rgba(215, 226, 244, 0.18)'; ctx.lineWidth = 1;
+        ctx.strokeRect(kx + 2, r.y + 2, kw - 4, r.h - 4);
+      }
+    }
+  });
+
+  // Grand Trackpad Force Touch en verre gravé
+  ctx.fillStyle = '#b9c0ca';
+  ctx.beginPath(); ctx.roundRect(334, 434, 356, 228, 14); ctx.fill();
+  ctx.strokeStyle = 'rgba(42, 48, 58, 0.36)'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(334, 434, 356, 228, 14); ctx.stroke();
+
+  // Encoche d'ouverture en façade
+  ctx.fillStyle = 'rgba(54, 60, 70, 0.38)';
+  ctx.beginPath(); ctx.roundRect(442, 686, 140, 14, 7); ctx.fill();
+
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+}
+
+// Clavier sans fil compact aluminium pour le poste Mezzanine (Studio Display)
+function createMagicKeyboardTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 192;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#d3d7de'; ctx.fillRect(0, 0, 512, 192);
+  ctx.fillStyle = '#1d2028';
+  for (let row = 0; row < 5; row++) {
+    const cols = row === 4 ? 7 : 13;
+    const kw = (476 - (cols - 1) * 5) / cols;
+    for (let col = 0; col < cols; col++) {
+      ctx.beginPath(); ctx.roundRect(18 + col * (kw + 5), 16 + row * 33, kw, 27, 4); ctx.fill();
+    }
   }
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
 }
 
+// Faisceau lumineux volumétrique doux pour les lampes allumées (zéro coût post-processing)
+function createLightConeTexture() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0.0, 'rgba(255, 222, 168, 0.52)');
+  g.addColorStop(0.32, 'rgba(255, 212, 152, 0.22)');
+  g.addColorStop(0.75, 'rgba(255, 206, 144, 0.06)');
+  g.addColorStop(1.0, 'rgba(255, 200, 136, 0.0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 256);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+}
+
+// Forme rectangulaire arrondie extrudée avec chanfrein (châssis MacBook Pro, Studio Display, OLED TV)
+function createRoundedBoxGeo(w, h, d, r = 0.04, bevel = 0.008) {
+  const s = new THREE.Shape();
+  const hw = w * 0.5 - bevel, hh = h * 0.5 - bevel;
+  const rad = Math.min(r, hw * 0.45, hh * 0.45);
+  s.moveTo(-hw + rad, -hh);
+  s.lineTo(hw - rad, -hh); s.quadraticCurveTo(hw, -hh, hw, -hh + rad);
+  s.lineTo(hw, hh - rad); s.quadraticCurveTo(hw, hh, hw - rad, hh);
+  s.lineTo(-hw + rad, hh); s.quadraticCurveTo(-hw, hh, -hw, hh - rad);
+  s.lineTo(-hw, -hh + rad); s.quadraticCurveTo(-hw, -hh, -hw + rad, -hh);
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: Math.max(0.006, d - bevel * 2),
+    bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: bevel, bevelThickness: bevel, curveSegments: 8
+  });
+  geo.center();
+  return geo;
+}
+
+// Œuvres de musée réelles 100 % Domaine Public (Wikimedia Commons, droits expirés > 70 ans post-mortem)
+const GALLERY_ARTWORKS = [
+  'images/artworks/hokusai_wave.jpg',      // 0: Katsushika Hokusai, La Grande Vague de Kanagawa (c. 1831)
+  'images/artworks/mondrian_comp.jpg',     // 1: Piet Mondrian, Composition II en rouge, bleu et jaune (1930)
+  'images/artworks/kandinsky_comp8.jpg',   // 2: Wassily Kandinsky, Composition VIII (1923)
+  'images/artworks/malevich_suprem.jpg',   // 3: Kazimir Malevich, Composition suprématiste (1916)
+  'images/artworks/hilma_swan.jpg',        // 4: Hilma af Klint, Le Cygne, n° 17 (1915)
+  'images/artworks/van_gogh_starry.jpg'    // 5: Vincent van Gogh, La Nuit étoilée (1889)
+];
+
+// Lumière du jour architecturale neutre blanche (exact ton photo référence #9D9D9B / #AEADA8)
 function createSkyBackdropTexture() {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
   const ctx = c.getContext('2d');
-  // Ciel fin d'après-midi dorée + horizon urbain architectural (zéro vide blanc !)
   const g = ctx.createLinearGradient(0, 0, 0, 512);
-  g.addColorStop(0.0, '#3a4b5e');
-  g.addColorStop(0.32, '#62768b');
-  g.addColorStop(0.58, '#b99b7c');
-  g.addColorStop(0.78, '#dfb78c');
-  g.addColorStop(1.0, '#6a5b4f');
+  g.addColorStop(0.0, '#b0b0ad');
+  g.addColorStop(0.34, '#d0d0cd');
+  g.addColorStop(0.68, '#ecece9');
+  g.addColorStop(0.86, '#f8f8f6');
+  g.addColorStop(1.0, '#b8b7b3');
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
 
-  // Nuages chauds rétroéclairés
-  for (let i = 0; i < 20; i++) {
-    const cx = (i * 113) % 1024, cy = 48 + ((i * 47) % 190), rx = 95 + (i % 4) * 52;
+  // Voiles nuageux neutres diffus
+  for (let i = 0; i < 18; i++) {
+    const cx = (i * 117) % 1024, cy = 44 + ((i * 53) % 190), rx = 110 + (i % 4) * 56;
     const rg = ctx.createRadialGradient(cx, cy, 8, cx, cy, rx);
-    rg.addColorStop(0, 'rgba(255,224,186,0.28)');
-    rg.addColorStop(1, 'rgba(255,224,186,0)');
-    ctx.fillStyle = rg; ctx.fillRect(cx - rx, cy - rx * 0.42, rx * 2, rx * 0.85);
+    rg.addColorStop(0, 'rgba(255, 255, 253, 0.36)');
+    rg.addColorStop(1, 'rgba(255, 255, 253, 0)');
+    ctx.fillStyle = rg; ctx.fillRect(cx - rx, cy - rx * 0.40, rx * 2, rx * 0.80);
   }
 
-  // Silhouettes architecturales industrielles au loin (profondeur extérieure crédible)
-  ctx.fillStyle = 'rgba(42, 46, 54, 0.72)';
+  // Silhouettes architecturales gris pierre neutre au loin
+  ctx.fillStyle = 'rgba(84, 83, 79, 0.46)';
   const bldgs = [
-    [0, 295, 110, 217], [105, 250, 92, 262], [190, 315, 130, 197], [312, 225, 105, 287],
-    [410, 275, 140, 237], [542, 238, 88, 274], [622, 290, 132, 222], [748, 215, 118, 297],
-    [858, 270, 166, 242]
+    [0, 315, 110, 197], [105, 278, 92, 234], [190, 330, 130, 182], [312, 255, 105, 257],
+    [410, 298, 140, 214], [542, 266, 88, 246], [622, 312, 132, 200], [748, 248, 118, 264],
+    [858, 292, 166, 220]
   ];
-  bldgs.forEach(([bx, by, bw, bh]) => {
-    ctx.fillRect(bx, by, bw, bh);
-    // Fenêtres chaudes discrètes dans les immeubles d'en face
-    ctx.fillStyle = 'rgba(255, 210, 148, 0.24)';
-    for (let wy = by + 18; wy < 460; wy += 24) {
-      for (let wx = bx + 12; wx < bx + bw - 14; wx += 18) {
-        if ((wx + wy) % 3 !== 0) ctx.fillRect(wx, wy, 7, 11);
-      }
-    }
-    ctx.fillStyle = 'rgba(42, 46, 54, 0.72)';
-  });
-
-  // Ligne d'arbres en contre-jour dans la cour extérieure
-  ctx.fillStyle = 'rgba(28, 34, 30, 0.84)';
-  for (let tx = 20; tx < 1020; tx += 62) {
-    const r = 34 + (tx % 28);
-    ctx.beginPath(); ctx.arc(tx, 435 - (tx % 22), r, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.fillRect(0, 445, 1024, 67);
+  bldgs.forEach(([bx, by, bw, bh]) => ctx.fillRect(bx, by, bw, bh));
 
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+}
+
+// Étalonnage exact béton brut Portland de la référence photo (#9D9D9B / #AEADA8 / #605E58 — neutre, zéro bleu, zéro jaune)
+function gradeCoolMineralConcrete(ctx, w, h, seedStart, strength) {
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+  let s = seedStart;
+  for (let i = 0; i < d.length; i += 4) {
+    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    s = (s * 1664525 + 1013904223) >>> 0;
+    const grain = (((s >>> 24) & 255) / 255 - 0.5) * strength;
+    const base = clamp(lum * 1.03 + grain, 0, 255);
+    // Ratio exact mesuré sur la référence photo (R: 1.000, G: 0.994, B: 0.972)
+    d[i]     = clamp(base * 1.002 + 6, 0, 255);
+    d[i + 1] = clamp(base * 0.996 + 6, 0, 255);
+    d[i + 2] = clamp(base * 0.974 + 5, 0, 255);
+  }
+  ctx.putImageData(imgData, 0, 0);
 }
 
 function createJointedFloorTexture(baseImg) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
   const ctx = c.getContext('2d'); ctx.drawImage(baseImg, 0, 0, 1024, 1024);
-  ctx.fillStyle = 'rgba(130,128,124,0.14)'; ctx.fillRect(0, 0, 1024, 1024);
-  ctx.strokeStyle = 'rgba(22,20,19,0.28)'; ctx.lineWidth = 2.5;
+  gradeCoolMineralConcrete(ctx, 1024, 1024, 918273, 24);
+  // Nuances organiques de talochage béton gris neutre (#AEADA8)
+  for (let i = 0; i < 22; i++) {
+    const x = ((i * 193) % 1024), y = ((i * 317) % 1024), r = 110 + (i % 4) * 58;
+    const g = ctx.createRadialGradient(x, y, 8, x, y, r);
+    g.addColorStop(0, i % 2 === 0 ? 'rgba(232, 231, 227, 0.12)' : 'rgba(72, 71, 66, 0.12)');
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  // Joints de dilatation fins gris pierre
+  ctx.strokeStyle = 'rgba(54, 53, 49, 0.30)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(0, 512); ctx.lineTo(1024, 512); ctx.moveTo(512, 0); ctx.lineTo(512, 1024); ctx.stroke();
+  ctx.strokeStyle = 'rgba(238, 237, 233, 0.16)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, 514); ctx.lineTo(1024, 514); ctx.moveTo(514, 0); ctx.lineTo(514, 1024); ctx.stroke();
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; return tex;
 }
 
 function createBoardFormedConcreteOverlay(baseImg) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
   const ctx = c.getContext('2d'); ctx.drawImage(baseImg, 0, 0, 1024, 1024);
-  ctx.strokeStyle = 'rgba(26,24,22,0.24)'; ctx.lineWidth = 3;
-  for (let y = 128; y < 1024; y += 256) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke(); }
-  ctx.fillStyle = 'rgba(22,20,18,0.44)';
-  for (let y = 64; y < 1024; y += 256) {
-    for (let x = 128; x < 1024; x += 256) { ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2); ctx.fill(); }
+  gradeCoolMineralConcrete(ctx, 1024, 1024, 441923, 30);
+
+  // Variations subtiles entre panneaux banchés (gris ciment neutre pur)
+  const panelAlphas = [-0.055, 0.045, -0.035, 0.05, 0.025, -0.045, 0.035, -0.025];
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 2; col++) {
+      const a = panelAlphas[(row * 2 + col) % panelAlphas.length];
+      ctx.fillStyle = a > 0 ? `rgba(236, 235, 231, ${a})` : `rgba(42, 41, 38, ${-a})`;
+      ctx.fillRect(col * 512, row * 256, 512, 256);
+    }
+  }
+
+  // Coulures minérales très discrètes sous les joints horizontaux
+  for (let y = 0; y < 1024; y += 256) {
+    const sg = ctx.createLinearGradient(0, y, 0, y + 58);
+    sg.addColorStop(0, 'rgba(42, 41, 38, 0.18)');
+    sg.addColorStop(1, 'rgba(42, 41, 38, 0)');
+    ctx.fillStyle = sg; ctx.fillRect(0, y, 1024, 58);
+  }
+
+  // Joints de banches horizontaux & verticaux nets + micro-chanfrein lumineux
+  ctx.strokeStyle = 'rgba(42, 41, 38, 0.44)'; ctx.lineWidth = 2.4;
+  for (let y = 0; y < 1024; y += 256) { ctx.beginPath(); ctx.moveTo(0, y + 1); ctx.lineTo(1024, y + 1); ctx.stroke(); }
+  for (let x = 0; x < 1024; x += 512) { ctx.beginPath(); ctx.moveTo(x + 1, 0); ctx.lineTo(x + 1, 1024); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(240, 239, 235, 0.16)'; ctx.lineWidth = 1.2;
+  for (let y = 0; y < 1024; y += 256) { ctx.beginPath(); ctx.moveTo(0, y + 3.5); ctx.lineTo(1024, y + 3.5); ctx.stroke(); }
+
+  // Trous de banches coniques réalistes (tiges filetées de coffrage)
+  for (let y = 64; y < 1024; y += 128) {
+    for (let x = 128; x < 1024; x += 256) {
+      const hg = ctx.createRadialGradient(x, y, 1.5, x, y, 10);
+      hg.addColorStop(0, 'rgba(28, 27, 25, 0.74)');
+      hg.addColorStop(0.55, 'rgba(46, 45, 41, 0.36)');
+      hg.addColorStop(1, 'rgba(46, 45, 41, 0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(24, 23, 21, 0.86)';
+      ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2); ctx.fill();
+    }
   }
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; return tex;
+}
+
+// Plateau bois/pierre chanfreiné (supprime les arêtes dures "Minecraft")
+function createBeveledSlabGeo(w, h, d, bevel = 0.018) {
+  const s = new THREE.Shape();
+  const hw = Math.max(0.02, w * 0.5 - bevel);
+  const hd = Math.max(0.02, d * 0.5 - bevel);
+  s.moveTo(-hw, -hd); s.lineTo(hw, -hd); s.lineTo(hw, hd); s.lineTo(-hw, hd); s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: Math.max(0.01, h - bevel * 2),
+    bevelEnabled: true,
+    bevelSegments: 2,
+    steps: 1,
+    bevelSize: bevel,
+    bevelThickness: bevel
+  });
+  geo.rotateX(-Math.PI / 2);
+  geo.center();
+  const uv = geo.attributes.uv;
+  if (uv) {
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 1.8, uv.getY(i) / 1.8);
+    uv.needsUpdate = true;
+  }
+  return geo;
+}
+
+// Profil sculptural de pot en béton/acier tourné (LatheGeometry)
+function createArchitecturalPlanterGeo(topR, botR, height) {
+  const pts = [
+    new THREE.Vector2(0.001, 0),
+    new THREE.Vector2(botR, 0),
+    new THREE.Vector2(botR * 1.06, height * 0.14),
+    new THREE.Vector2(lerp(botR, topR, 0.55), height * 0.56),
+    new THREE.Vector2(topR * 1.02, height * 0.92),
+    new THREE.Vector2(topR, height),
+    new THREE.Vector2(topR * 0.90, height),
+    new THREE.Vector2(topR * 0.88, height * 0.90)
+  ];
+  return new THREE.LatheGeometry(pts, 20);
+}
+
+// Lame végétale architecturale courbée en 3D (remplace les palmes plates triangulaires)
+function createCurvedBladeGeo(width, length, arch = 0.42, segs = 7) {
+  const geo = new THREE.PlaneGeometry(width, length, 1, segs);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const yNorm = (pos.getY(i) + length * 0.5) / length; // 0 base -> 1 pointe
+    const taper = Math.sin(Math.pow(yNorm, 0.65) * Math.PI * 0.96) * 0.92 + 0.08 * (1 - yNorm);
+    const x = pos.getX(i) * taper;
+    const bendZ = Math.pow(yNorm, 1.85) * length * arch;
+    const dropY = yNorm * length - Math.pow(yNorm, 2.6) * length * arch * 0.38;
+    pos.setXYZ(i, x, dropY, bendZ);
+  }
+  geo.computeVertexNormals();
+  return geo;
 }
 
 // Ombre de contact douce (blob shadow — Ch. 07 : ancre le mobilier au sol à coût GPU quasi nul)
@@ -556,14 +817,14 @@ function createContactShadowTexture() {
   return tex;
 }
 
-// Plage de lumière zénithale douce projetée sur le béton brut
+// Plage de lumière zénithale blanche neutre projetée sur le sol béton (#AEADA8)
 function createLightPoolTexture() {
   const c = document.createElement('canvas'); c.width = 128; c.height = 128;
   const ctx = c.getContext('2d');
   const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
-  g.addColorStop(0.0, 'rgba(255, 232, 198, 0.95)');
-  g.addColorStop(0.45, 'rgba(255, 218, 174, 0.42)');
-  g.addColorStop(1.0, 'rgba(255, 210, 160, 0.0)');
+  g.addColorStop(0.0, 'rgba(248, 248, 245, 0.94)');
+  g.addColorStop(0.48, 'rgba(232, 231, 226, 0.38)');
+  g.addColorStop(1.0, 'rgba(220, 219, 214, 0.0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
   const tex = new THREE.CanvasTexture(c);
@@ -583,11 +844,12 @@ function hasWebGL() {
 // ============================================================================
 // CONSTRUCTION ARCHITECTURALE DU "WAREHOUSE HOME" + SUPPORTS PHYSIQUES 3D
 // ============================================================================
-function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
+function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgress: null, onAssetsLoaded: null }) {
   const isLowEnd = !!perf.isLowEnd;
+  const reportProgress = (p, stage) => { if (perf.onProgress) perf.onProgress(p, stage); };
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x1e1c1a);
-  scene.fog = new THREE.Fog(0x211e1b, 26, 74);
+  scene.background = new THREE.Color(0x3a3936);
+  scene.fog = new THREE.Fog(0x9a9996, 30, 82);
 
   const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 120);
 
@@ -595,16 +857,39 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
   pmrem.compileEquirectangularShader();
   const fallbackEnv = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = fallbackEnv;
-  scene.environmentIntensity = isLowEnd ? 0.68 : 0.60;
+  scene.environmentIntensity = isLowEnd ? 0.74 : 0.66;
 
-  // Sur appareils modestes : garde RoomEnvironment instantané (zéro téléchargement HDR 1,6 Mo)
+  // LoadingManager réel pour piloter la jauge du preloader Awwwards (0 -> 100%)
+  const loadManager = new THREE.LoadingManager();
+  let texturesDone = false;
+  let concreteOverlaysPending = 2;
+  const maybeNotifyAssetsReady = () => {
+    if (texturesDone && concreteOverlaysPending <= 0 && perf.onAssetsLoaded) {
+      perf.onAssetsLoaded();
+      perf.onAssetsLoaded = null;
+    }
+  };
+  loadManager.onProgress = (_url, loaded, total) => {
+    const ratio = total > 0 ? loaded / total : 1;
+    reportProgress(0.18 + ratio * 0.72, ratio < 0.75 ? 'textures' : 'lighting');
+  };
+  loadManager.onLoad = () => {
+    texturesDone = true;
+    reportProgress(0.92, 'lighting');
+    maybeNotifyAssetsReady();
+  };
+  loadManager.onError = () => {
+    texturesDone = true;
+    maybeNotifyAssetsReady();
+  };
+
   if (!isLowEnd) {
-    new RGBELoader().load(
+    new RGBELoader(loadManager).load(
       'images/pbr/loft_env_1k.hdr',
       (hdrTex) => {
         const envRT = pmrem.fromEquirectangular(hdrTex);
         scene.environment = envRT.texture;
-        scene.environmentIntensity = 0.86;
+        scene.environmentIntensity = 0.78;
         hdrTex.dispose(); fallbackEnv.dispose();
       },
       undefined,
@@ -612,8 +897,8 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
     );
   }
 
-  const maxAniso = isLowEnd ? 2 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  const texLoader = new THREE.TextureLoader();
+  const maxAniso = isLowEnd ? 4 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const texLoader = new THREE.TextureLoader(loadManager);
   function loadTex(url, rx = 1, ry = 1, isColor = false) {
     const t = texLoader.load(url);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = maxAniso;
@@ -621,45 +906,83 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
     return t;
   }
 
+  // Béton brut Portland neutre fidèle à la photo de référence (#9D9D9B / #AEADA8 / #605E58)
   const matFloor = new THREE.MeshStandardMaterial({
     map: loadTex('images/pbr/floor_diff.jpg', 1, 1, true),
     normalMap: loadTex('images/pbr/floor_nor.jpg', 1, 1, false),
-    normalScale: new THREE.Vector2(0.55, 0.55),
+    normalScale: new THREE.Vector2(0.85, 0.85),
     roughnessMap: loadTex('images/pbr/floor_rough.jpg', 1, 1, false),
-    color: new THREE.Color(0xa9a59e), roughness: 0.58, metalness: 0.10
+    color: new THREE.Color(0xb6b5b0), roughness: 0.56, metalness: 0.08
   });
   const floorImg = new Image();
-  floorImg.onload = () => { const jfTex = createJointedFloorTexture(floorImg); jfTex.anisotropy = maxAniso; matFloor.map = jfTex; matFloor.needsUpdate = true; };
+  floorImg.onload = () => {
+    const jfTex = createJointedFloorTexture(floorImg);
+    jfTex.anisotropy = maxAniso;
+    matFloor.map = jfTex;
+    matFloor.color.setHex(0xd6d5d0);
+    matFloor.needsUpdate = true;
+    concreteOverlaysPending--;
+    maybeNotifyAssetsReady();
+  };
+  floorImg.onerror = () => { concreteOverlaysPending--; maybeNotifyAssetsReady(); };
   floorImg.src = 'images/pbr/floor_diff.jpg';
 
   const wallDiff = loadTex('images/pbr/wall_diff.jpg', 1, 1, true);
   const wallNor = loadTex('images/pbr/wall_nor.jpg', 1, 1, false);
   const wallRough = loadTex('images/pbr/wall_rough.jpg', 1, 1, false);
 
-  const matWall = new THREE.MeshStandardMaterial({ map: wallDiff, normalMap: wallNor, normalScale: new THREE.Vector2(0.85, 0.85), roughnessMap: wallRough, color: 0xbbb6ae, roughness: 0.88, metalness: 0.03 });
-  const matConcreteStruct = new THREE.MeshStandardMaterial({ map: wallDiff, normalMap: wallNor, normalScale: new THREE.Vector2(0.90, 0.90), roughnessMap: wallRough, color: 0xc5c0b8, roughness: 0.86, metalness: 0.04 });
-  const matMezzConcrete = new THREE.MeshStandardMaterial({ map: wallDiff, normalMap: wallNor, normalScale: new THREE.Vector2(0.85, 0.85), roughnessMap: wallRough, color: 0xc7c2ba, roughness: 0.85, metalness: 0.04 });
+  const matWall = new THREE.MeshStandardMaterial({
+    map: wallDiff, normalMap: wallNor, normalScale: new THREE.Vector2(1.25, 1.25),
+    roughnessMap: wallRough, color: 0xb4b3ae, roughness: 0.88, metalness: 0.03
+  });
+  const matConcreteStruct = new THREE.MeshStandardMaterial({
+    map: wallDiff, normalMap: wallNor, normalScale: new THREE.Vector2(1.30, 1.30),
+    roughnessMap: wallRough, color: 0xbcbab5, roughness: 0.86, metalness: 0.03
+  });
+  const matMezzConcrete = new THREE.MeshStandardMaterial({
+    map: wallDiff, normalMap: wallNor, normalScale: new THREE.Vector2(1.25, 1.25),
+    roughnessMap: wallRough, color: 0xc0bfba, roughness: 0.85, metalness: 0.03
+  });
   const boardImg = new Image();
-  boardImg.onload = () => { const bfTex = createBoardFormedConcreteOverlay(boardImg); bfTex.anisotropy = maxAniso; matMezzConcrete.map = bfTex; matMezzConcrete.needsUpdate = true; };
+  boardImg.onload = () => {
+    const bfTex = createBoardFormedConcreteOverlay(boardImg);
+    bfTex.anisotropy = maxAniso;
+    [matWall, matConcreteStruct, matMezzConcrete].forEach((m) => {
+      m.map = bfTex;
+      m.color.setHex(0xd2d1cc);
+      m.needsUpdate = true;
+    });
+    concreteOverlaysPending--;
+    maybeNotifyAssetsReady();
+  };
+  boardImg.onerror = () => { concreteOverlaysPending--; maybeNotifyAssetsReady(); };
   boardImg.src = 'images/pbr/wall_diff.jpg';
 
+  // Bois fumé / frêne minéral sobre (s'accorde au béton gris-bleu sans jaunir la scène)
   const matDarkWood = new THREE.MeshStandardMaterial({
     map: loadTex('images/pbr/wood_diff.jpg', 1, 1, true), normalMap: loadTex('images/pbr/wood_nor.jpg', 1, 1, false),
-    normalScale: new THREE.Vector2(0.85, 0.85), roughnessMap: loadTex('images/pbr/wood_rough.jpg', 1, 1, false),
-    color: 0x7c5c43, roughness: 0.60, metalness: 0.04
+    normalScale: new THREE.Vector2(0.95, 0.95), roughnessMap: loadTex('images/pbr/wood_rough.jpg', 1, 1, false),
+    color: 0x524c48, roughness: 0.62, metalness: 0.04
   });
   const matWarmWalnut = new THREE.MeshStandardMaterial({
     map: loadTex('images/pbr/wood_diff.jpg', 1, 1, true), normalMap: loadTex('images/pbr/wood_nor.jpg', 1, 1, false),
-    roughnessMap: loadTex('images/pbr/wood_rough.jpg', 1, 1, false), color: 0xa0754f, roughness: 0.54, metalness: 0.04
+    roughnessMap: loadTex('images/pbr/wood_rough.jpg', 1, 1, false), color: 0x6c635c, roughness: 0.56, metalness: 0.04
   });
 
-  // Matériaux PBR calibrés selon la fiche matériaux du guide (Ch. 07) : contraste métal/velours/verre
-  const matBlackSteel = new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.34, metalness: 0.90 });
-  const matBrushedAlu = new THREE.MeshStandardMaterial({ color: 0xc0c4ca, roughness: 0.20, metalness: 0.94 });
-  const matBrass = new THREE.MeshStandardMaterial({ color: 0xcfa75e, roughness: 0.18, metalness: 0.94 });
-  const matPatinaSteel = new THREE.MeshStandardMaterial({ color: 0x2b3231, roughness: 0.46, metalness: 0.72 });
-  const matPendantOuter = new THREE.MeshStandardMaterial({ color: 0x36322e, roughness: 0.58, metalness: 0.64, side: THREE.FrontSide });
-  const matPendantInner = new THREE.MeshStandardMaterial({ color: 0xe2b278, emissive: 0xff9234, emissiveIntensity: 0.72, roughness: 0.45, metalness: 0.25, side: THREE.BackSide });
+  // Matériaux PBR calibrés (Ch. 07)
+  const matBlackSteel = new THREE.MeshStandardMaterial({ color: 0x1a1e24, roughness: 0.34, metalness: 0.90 });
+  const matBrushedAlu = new THREE.MeshStandardMaterial({ color: 0xc8ced6, roughness: 0.22, metalness: 0.92 });
+  const matSpaceSilver = new THREE.MeshStandardMaterial({ color: 0xd6dbe3, roughness: 0.20, metalness: 0.92 });
+  const matChromeStand = new THREE.MeshStandardMaterial({ color: 0xe4e8ee, roughness: 0.14, metalness: 0.96 });
+  const matBrass = new THREE.MeshStandardMaterial({ color: 0xc2a878, roughness: 0.22, metalness: 0.92 });
+  const matPatinaSteel = new THREE.MeshStandardMaterial({ color: 0x2a313a, roughness: 0.44, metalness: 0.76 });
+  const matPendantOuter = new THREE.MeshStandardMaterial({ color: 0x2d323a, roughness: 0.52, metalness: 0.70, side: THREE.FrontSide });
+  const matPendantInner = new THREE.MeshStandardMaterial({ color: 0xffe4b8, emissive: 0xffb866, emissiveIntensity: 1.4, roughness: 0.42, metalness: 0.15, side: THREE.BackSide });
+  const matDarkScreen = new THREE.MeshPhysicalMaterial({ color: 0x0b0e14, roughness: 0.12, metalness: 0.18, clearcoat: 0.72, clearcoatRoughness: 0.14 });
+  const matSlateBack = new THREE.MeshStandardMaterial({ color: 0x262c35, roughness: 0.82, metalness: 0.08 });
+  const matTravertine = new THREE.MeshStandardMaterial({ map: wallDiff, normalMap: wallNor, color: 0xd0cec6, roughness: 0.78, metalness: 0.02 });
+  const matMacBookDeck = new THREE.MeshStandardMaterial({ map: createMacBookDeckTexture(), roughness: 0.34, metalness: 0.62 });
+  const matMagicKb = new THREE.MeshStandardMaterial({ map: createMagicKeyboardTexture(), roughness: 0.38, metalness: 0.48 });
 
   const fabricNor = loadTex('images/pbr/fabric_nor.jpg', 5.0, 5.0, false);
   const fabricRough = loadTex('images/pbr/fabric_rough.jpg', 5.0, 5.0, false);
@@ -668,44 +991,75 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
     color: 0x2806e8, normalMap: fabricNor, normalScale: new THREE.Vector2(0.75, 0.75),
     roughnessMap: fabricRough, roughness: 0.86, metalness: 0.0, sheen: 1.0, sheenRoughness: 0.48, sheenColor: 0x7060ff
   });
+  // Velours côtelé indigo profond (type Ligne Roset Togo, réf. Photo 2)
+  const matTogoIndigo = new THREE.MeshPhysicalMaterial({
+    color: 0x243b67, normalMap: fabricNor, normalScale: new THREE.Vector2(0.85, 0.85),
+    roughnessMap: fabricRough, roughness: 0.88, metalness: 0.0, sheen: 1.0, sheenRoughness: 0.45, sheenColor: 0x6c90d4
+  });
   const matBlueLeather = new THREE.MeshPhysicalMaterial({
     color: 0x2408d4, normalMap: fabricNor, normalScale: new THREE.Vector2(0.30, 0.30),
     roughness: 0.38, metalness: 0.05, clearcoat: 0.35, clearcoatRoughness: 0.40
   });
-  const matPillowCharcoal = new THREE.MeshStandardMaterial({ color: 0x28282d, normalMap: fabricNor, roughness: 0.90 });
-  const matPillowLinen = new THREE.MeshStandardMaterial({ color: 0xd5cab8, normalMap: fabricNor, roughness: 0.92 });
-  const matArchivalPaper = new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.92, metalness: 0.0 });
-  const matGlass = new THREE.MeshPhysicalMaterial({ color: 0xdce6ee, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.22, depthWrite: false });
+  const matPillowCharcoal = new THREE.MeshStandardMaterial({ color: 0x252a33, normalMap: fabricNor, roughness: 0.90 });
+  const matPillowLinen = new THREE.MeshStandardMaterial({ color: 0xdad7cf, normalMap: fabricNor, roughness: 0.92 });
+  const matArchivalPaper = new THREE.MeshStandardMaterial({ color: 0xf5f5f3, roughness: 0.92, metalness: 0.0 });
+  const matGlass = new THREE.MeshPhysicalMaterial({ color: 0xeaeae7, roughness: 0.08, metalness: 0.10, transparent: true, opacity: 0.18, depthWrite: false });
   const skyTex = createSkyBackdropTexture();
-  const matSkylightGlow = new THREE.MeshBasicMaterial({ map: skyTex, color: 0xaab9c8, fog: false });
-  const matWarmBulb = new THREE.MeshBasicMaterial({ color: 0xffd79e, fog: false });
+  const matSkylightGlow = new THREE.MeshBasicMaterial({ map: skyTex, color: 0xf4f4f1, fog: false });
+  // Ampoules et abat-jour réellement ALLUMÉS (lueur chaude filament + faisceaux volumétriques)
+  const matWarmBulb = new THREE.MeshStandardMaterial({ color: 0xfff5e0, emissive: 0xffd18a, emissiveIntensity: 3.2, roughness: 0.2, toneMapped: false });
+  const matAmberShade = new THREE.MeshStandardMaterial({ color: 0xf7d8a8, emissive: 0xffa84c, emissiveIntensity: 1.45, roughness: 0.72, side: THREE.DoubleSide });
+  const matPaperOrb = new THREE.MeshStandardMaterial({ color: 0xfaf6ee, emissive: 0xffe2b8, emissiveIntensity: 1.15, roughness: 0.86 });
+  const matLightCone = new THREE.MeshBasicMaterial({
+    map: createLightConeTexture(), transparent: true, opacity: 0.20, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+  });
 
-  const matBark = new THREE.MeshStandardMaterial({ map: loadTex('images/pbr/wood_diff.jpg', 1, 2, true), color: 0x524133, roughness: 0.94 });
-  const matFicusBranch = new THREE.MeshStandardMaterial({ map: createBotanicalBranchTexture(), alphaTest: 0.36, roughness: 0.68, metalness: 0.02, side: THREE.DoubleSide });
-  const matPalmFrond = new THREE.MeshStandardMaterial({ map: createPalmFrondTexture(), alphaTest: 0.32, roughness: 0.64, metalness: 0.02, side: THREE.DoubleSide });
-  const matTerracotta = new THREE.MeshStandardMaterial({ color: 0x7c5642, roughness: 0.88 });
-  const matStonePot = new THREE.MeshStandardMaterial({ map: wallDiff, normalMap: wallNor, color: 0x8e8980, roughness: 0.92 });
-  const matSoil = new THREE.MeshStandardMaterial({ color: 0x261f1a, roughness: 0.96 });
+  const matBark = new THREE.MeshStandardMaterial({ map: loadTex('images/pbr/wood_diff.jpg', 1, 3, true), color: 0x524c47, roughness: 0.94 });
+  const matFicusBranch = new THREE.MeshStandardMaterial({ map: createBotanicalBranchTexture(), alphaTest: 0.34, roughness: 0.72, metalness: 0.0, side: THREE.DoubleSide });
+  const matBladeLeaf = new THREE.MeshStandardMaterial({ color: 0x3b4d40, roughness: 0.62, metalness: 0.04, side: THREE.DoubleSide });
+  const matTerracotta = new THREE.MeshStandardMaterial({ map: wallDiff, normalMap: wallNor, color: 0x5c5b57, roughness: 0.88, metalness: 0.05 });
+  const matStonePot = new THREE.MeshStandardMaterial({ map: wallDiff, normalMap: wallNor, color: 0x868580, roughness: 0.90, metalness: 0.04 });
+  const matSoil = new THREE.MeshStandardMaterial({ color: 0x23262b, roughness: 0.96 });
   const matContactShadow = new THREE.MeshBasicMaterial({
-    map: createContactShadowTexture(), transparent: true, opacity: 0.88, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
+    map: createContactShadowTexture(), transparent: true, opacity: 0.84, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
   });
   const matLightPool = new THREE.MeshBasicMaterial({
-    map: createLightPoolTexture(), transparent: true, opacity: 0.085, depthWrite: false, blending: THREE.AdditiveBlending
+    map: createLightPoolTexture(), transparent: true, opacity: 0.11, depthWrite: false, blending: THREE.AdditiveBlending
   });
 
-  // Batching InstancedMesh (Ch. 10 : divise les draw calls par ~4 pour tourner à 60 fps même sur appareils modestes)
+  // Batching InstancedMesh (boîtes uniformes, ombres de contact) + mergeGeometries (architecture béton/bois -> < 80 draw calls)
   const BATCHABLE_MATS = new Set([
     matBlackSteel, matPatinaSteel, matBrushedAlu, matBrass, matWarmBulb,
     matPillowCharcoal, matPillowLinen, matArchivalPaper, matBlueVelvet, matBlueLeather
   ]);
+  const MERGEABLE_MATS = new Set([
+    matFloor, matWall, matConcreteStruct, matMezzConcrete, matDarkWood, matWarmWalnut
+  ]);
   const boxBatches = new Map();
+  const staticMergeBuckets = new Map();
   const contactShadowEntries = [];
-  const ficusCardEntries = [];
-  const palmFrondEntries = [];
+  const glbPlacements = {
+    potted_plant_01: [],
+    potted_plant_02: [],
+    mid_century_lounge_chair: [],
+    sofa_02: [],
+    hanging_industrial_lamp: [],
+    modern_coffee_table_01: []
+  };
   const _dummy = new THREE.Object3D();
 
   function addContactShadow(x, y, z, w, d, ry = 0) {
     contactShadowEntries.push({ x, y: y + 0.008, z, w, d, ry });
+  }
+
+  function pushStaticGeo(geo, mat, cast, recv) {
+    const c = !!(cast && !isLowEnd);
+    const r = !!(recv !== false && !isLowEnd);
+    const key = `${mat.uuid}_${c ? 1 : 0}_${r ? 1 : 0}`;
+    let bucket = staticMergeBuckets.get(key);
+    if (!bucket) { bucket = { mat, cast: c, recv: r, geos: [] }; staticMergeBuckets.set(key, bucket); }
+    const g = geo.index ? geo.toNonIndexed() : geo;
+    bucket.geos.push(g);
   }
 
   function addBox(w, h, d, mat, x, y, z, opts = {}) {
@@ -717,7 +1071,18 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
       return null;
     }
     const tile = opts.tile || (mat === matDarkWood || mat === matWarmWalnut ? 1.8 : 3.6);
-    const m = new THREE.Mesh(createMetricBoxGeo(w, h, d, tile), mat);
+    const geo = createMetricBoxGeo(w, h, d, tile);
+    if (MERGEABLE_MATS.has(mat)) {
+      _dummy.position.set(x, y, z);
+      _dummy.rotation.order = opts.order || 'XYZ';
+      _dummy.rotation.set(opts.rx || 0, opts.ry || 0, opts.rz || 0);
+      _dummy.scale.set(1, 1, 1);
+      _dummy.updateMatrix();
+      geo.applyMatrix4(_dummy.matrix);
+      pushStaticGeo(geo, mat, opts.cast, opts.recv);
+      return null;
+    }
+    const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
     if (opts.order) m.rotation.order = opts.order;
     if (opts.rx) m.rotation.x = opts.rx;
@@ -742,8 +1107,12 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
   addBox(0.18, 0.16, 16.1, matPatinaSteel, 14.02, 8.35, -7.0);
   addBox(0.14, 0.10, 16.0, matPatinaSteel, 14.02, 6.75, -7.0);
   for (let mz = -15; mz <= 1; mz += 2.0) addBox(0.14, 2.95, 0.09, matPatinaSteel, 14.02, 6.9, mz);
-  const eastSkyPanel = new THREE.Mesh(new THREE.PlaneGeometry(16.0, 3.0), new THREE.MeshBasicMaterial({ map: skyTex, color: 0xc8b59e, fog: false }));
+  const eastSkyPanel = new THREE.Mesh(new THREE.PlaneGeometry(16.0, 3.0), new THREE.MeshBasicMaterial({ map: skyTex, color: 0xf4f4f1, fog: false }));
   eastSkyPanel.rotation.y = -Math.PI / 2; eastSkyPanel.position.set(14.55, 6.9, -7.0); scene.add(eastSkyPanel);
+
+  // Plinthes creuses architecturales en acier noir le long des murs (détail fin, fin du côté "cubes posés")
+  addBox(28.0, 0.10, 0.06, matBlackSteel, 0, 0.05, -33.97);
+  addBox(0.06, 0.10, 42.0, matBlackSteel, 13.97, 0.05, -13.0);
 
   addBox(0.5, 9.4, 4.2, matWall, -14.25, 4.7, 6.1, { tile: 4.2, recv: true });
   addBox(0.5, 9.4, 2.2, matWall, -14.25, 4.7, -33.1, { tile: 4.2, recv: true });
@@ -828,27 +1197,31 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
     addBox(0.58, 0.75, 42.0, matConcreteStruct, cx, 8.85, -13.0, { tile: 3.6 });
   });
 
-  function createSegmentalArchMesh(span, totalH, curveRise, thickness, mat) {
-    const halfW = span * 0.5, rx = halfW * 0.90, ry = Math.min(curveRise, totalH - 0.55);
+  function addSegmentalArchMerged(span, totalH, curveRise, thickness, mat, x, y, z, ry = 0) {
+    const halfW = span * 0.5, rx = halfW * 0.90, ryCurve = Math.min(curveRise, totalH - 0.55);
     const shape = new THREE.Shape();
     shape.moveTo(-halfW, 0); shape.lineTo(-halfW, totalH); shape.lineTo(halfW, totalH); shape.lineTo(halfW, 0);
-    shape.lineTo(rx, 0); shape.absellipse(0, 0, rx, ry, 0, Math.PI, false, 0); shape.lineTo(-halfW, 0);
-    const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, curveSegments: 24 });
+    shape.lineTo(rx, 0); shape.absellipse(0, 0, rx, ryCurve, 0, Math.PI, false, 0); shape.lineTo(-halfW, 0);
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, curveSegments: 22 });
     geo.translate(0, 0, -thickness * 0.5);
     const uv = geo.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3.6, uv.getY(i) / 3.6);
-    const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true; mesh.receiveShadow = true; return mesh;
+    _dummy.position.set(x, y, z);
+    _dummy.rotation.order = 'XYZ';
+    _dummy.rotation.set(0, ry, 0);
+    _dummy.scale.set(1, 1, 1);
+    _dummy.updateMatrix();
+    geo.applyMatrix4(_dummy.matrix);
+    pushStaticGeo(geo, mat, true, true);
   }
 
   [-2.0, -10.0, -18.0].forEach((zMid) => {
     COL_XS.forEach((cx) => {
-      const arch = createSegmentalArchMesh(7.4, 2.55, 1.55, 0.52, matConcreteStruct);
-      arch.rotation.y = Math.PI / 2; arch.position.set(cx, 6.15, zMid); scene.add(arch);
+      addSegmentalArchMerged(7.4, 2.55, 1.55, 0.52, matConcreteStruct, cx, 6.15, zMid, Math.PI / 2);
     });
   });
   [2.0, -14.0].forEach((az) => {
-    const tArch = createSegmentalArchMesh(10.6, 2.55, 1.65, 0.54, matConcreteStruct);
-    tArch.position.set(0, 6.15, az); scene.add(tArch);
+    addSegmentalArchMerged(10.6, 2.55, 1.65, 0.54, matConcreteStruct, 0, 6.15, az, 0);
   });
 
   // Mezzanine & Escalier
@@ -901,173 +1274,215 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
       bulb.position.set(tx - 0.04, ty - 0.06, tz); scene.add(bulb);
     });
 
-  // Helpers botaniques & mobilier (feuillages et ombres de contact regroupés en InstancedMesh)
-  function addIndoorTree(x, y, z, scale = 1.0, potMat = matStonePot) {
-    const g = new THREE.Group(); g.position.set(x, y, z);
-    const potH = 0.62 * scale;
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.35 * scale, 0.28 * scale, potH, 14), potMat);
-    pot.position.y = potH * 0.5; pot.castShadow = !isLowEnd; pot.receiveShadow = !isLowEnd; g.add(pot);
-    const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * scale, 0.32 * scale, 0.04, 12), matSoil);
-    soil.position.y = potH - 0.01; g.add(soil);
-    addContactShadow(x, y, z, 1.18 * scale, 1.18 * scale);
-    const trunkH = 2.65 * scale;
-    const t1 = new THREE.Mesh(new THREE.CylinderGeometry(0.055 * scale, 0.08 * scale, trunkH * 0.55, 7), matBark);
-    t1.position.set(0.08 * scale, potH + trunkH * 0.26, 0.02 * scale); t1.rotation.z = -0.14; t1.castShadow = !isLowEnd; g.add(t1);
-    const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.032 * scale, 0.055 * scale, trunkH * 0.55, 7), matBark);
-    t2.position.set(0.22 * scale, potH + trunkH * 0.74, 0.04 * scale); t2.rotation.z = -0.06; t2.castShadow = !isLowEnd; g.add(t2);
-    [{p:[-0.22,0.72,0.14],r:[0.22,0,0.65],len:1.25},{p:[0.52,0.78,-0.14],r:[-0.18,0,-0.58],len:1.20},{p:[0.16,0.92,0.34],r:[0.55,0,-0.12],len:1.05},{p:[0.10,0.86,-0.36],r:[-0.52,0,0.18],len:1.08}]
-      .forEach((br) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.014*scale,0.028*scale,br.len*scale,5), matBark); b.position.set(br.p[0]*scale, potH+trunkH*br.p[1], br.p[2]*scale); b.rotation.set(...br.r); g.add(b); });
-    let seed = Math.round(Math.abs(x * 31 + z * 17)) + 11;
-    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-    const cardCount = isLowEnd ? 12 : 24;
-    for (let i = 0; i < cardCount; i++) {
-      const phi = rand() * Math.PI * 2, rad = (0.18 + Math.pow(rand(), 0.75) * 0.88) * scale;
-      const s = (0.72 + rand() * 0.52) * 1.05 * scale;
-      ficusCardEntries.push({
-        x: x + (0.18 * scale) + Math.cos(phi) * rad,
-        y: y + potH + (0.62 + rand() * 0.64) * trunkH,
-        z: z + Math.sin(phi) * rad * 0.92,
-        rx: (rand() - 0.5) * 0.95, ry: phi + (rand() - 0.5) * 1.4, rz: (rand() - 0.5) * 0.85,
-        sx: s, sy: s
-      });
-    }
-    const tuftCount = isLowEnd ? 4 : 6;
-    for (let k = 0; k < tuftCount; k++) {
-      const ang = (k / tuftCount) * Math.PI * 2;
-      palmFrondEntries.push({
-        x: x + Math.cos(ang) * 0.16 * scale,
-        y: y + potH + 0.34 * scale,
-        z: z + Math.sin(ang) * 0.16 * scale,
-        rx: 0.32, ry: -ang, rz: 0,
-        sx: 0.42 * scale, sy: 0.85 * scale
-      });
-    }
-    scene.add(g);
+  // Placements des vrais modèles .glb CC0 Poly Haven + mobilier sculpté inspiré des références (Togo bleu indigo, lampes allumées)
+  function addIndoorTree(x, y, z, scale = 1.0) {
+    const h = 2.05 * scale;
+    glbPlacements.potted_plant_01.push({ x, y, z, targetHeight: h, ry: (x * 1.7 + z * 0.9) % (Math.PI * 2), cast: !isLowEnd });
+    addContactShadow(x, y, z, 1.15 * scale, 1.15 * scale);
   }
 
-  function addPottedPalm(x, y, z, scale = 1.0, potMat = matTerracotta) {
-    const potH = 0.46 * scale;
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * scale, 0.19 * scale, potH, 12), potMat);
-    pot.position.set(x, y + potH * 0.5, z); pot.castShadow = !isLowEnd; pot.receiveShadow = !isLowEnd; scene.add(pot);
-    addContactShadow(x, y, z, 0.86 * scale, 0.86 * scale);
-    const frondCount = isLowEnd ? 6 : 10;
-    for (let i = 0; i < frondCount; i++) {
-      const ang = (i / frondCount) * Math.PI * 2 + (i % 2) * 0.18, frondH = (1.18 + (i % 3) * 0.26) * scale;
-      palmFrondEntries.push({
-        x: x + Math.cos(ang) * 0.30 * scale,
-        y: y + potH + frondH * 0.40,
-        z: z + Math.sin(ang) * 0.30 * scale,
-        rx: 0.48 + (i % 3) * 0.16, ry: -ang + Math.PI * 0.5, rz: 0,
-        sx: 0.58 * scale, sy: frondH
-      });
-    }
+  function addPottedPalm(x, y, z, scale = 1.0) {
+    const h = 1.18 * scale;
+    glbPlacements.potted_plant_02.push({ x, y, z, targetHeight: h, ry: (x * 2.1 - z * 1.3) % (Math.PI * 2), cast: !isLowEnd });
+    addContactShadow(x, y, z, 0.88 * scale, 0.88 * scale);
   }
 
-  function addBlueVelvetSofa(x, y, z, ry = 0, modules = 2) {
+  // Canapé & fauteuil bas plissé style Ligne Roset Togo bleu indigo (réf. Photo 2)
+  function addTogoIndigoSofa(x, y, z, ry = 0, width = 1.85, isPouf = false) {
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
-    const modW = 1.08, totalW = modW * modules;
-    addContactShadow(x, y, z, totalW + 0.32, 1.38, ry);
-    for (let m = 0; m < modules; m++) {
-      const mx = -totalW * 0.5 + modW * (m + 0.5);
-      const base = new THREE.Mesh(new THREE.BoxGeometry(modW - 0.04, 0.07, 1.02), matDarkWood); base.position.set(mx, 0.035, 0); g.add(base);
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(modW - 0.03, 0.30, 1.04), matBlueVelvet); seat.position.set(mx, 0.22, 0.02); seat.castShadow = !isLowEnd; seat.receiveShadow = !isLowEnd; g.add(seat);
-      const frontRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, modW - 0.05, 12), matBlueVelvet); frontRoll.rotation.z = Math.PI / 2; frontRoll.position.set(mx, 0.23, 0.52); frontRoll.castShadow = !isLowEnd; g.add(frontRoll);
-      const back = new THREE.Mesh(new THREE.BoxGeometry(modW - 0.04, 0.52, 0.26), matBlueVelvet); back.position.set(mx, 0.48, -0.38); back.rotation.x = -0.22; back.castShadow = !isLowEnd; back.receiveShadow = !isLowEnd; g.add(back);
-      const topRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, modW - 0.06, 12), matBlueVelvet); topRoll.rotation.z = Math.PI / 2; topRoll.position.set(mx, 0.72, -0.43); g.add(topRoll);
-      const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.13), m % 2 === 0 ? matPillowLinen : matPillowCharcoal);
-      pillow.position.set(mx + (m % 2 === 0 ? -0.18 : 0.16), 0.52, -0.17); pillow.rotation.set(-0.28, m % 2 === 0 ? 0.22 : -0.18, 0.06); pillow.castShadow = !isLowEnd; g.add(pillow);
+    addContactShadow(x, y, z, width + 0.28, isPouf ? 1.15 : 1.34, ry);
+
+    if (isPouf) {
+      const base = new THREE.Mesh(createRoundedBoxGeo(width, 0.34, 0.92, 0.14, 0.03), matTogoIndigo);
+      base.position.set(0, 0.17, 0); base.castShadow = !isLowEnd; base.receiveShadow = !isLowEnd; g.add(base);
+      for (let i = -2; i <= 2; i++) {
+        const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, width - 0.08, 12), matTogoIndigo);
+        rib.rotation.z = Math.PI / 2; rib.position.set(0, 0.31, i * 0.16); rib.scale.set(1, 1, 1.15); g.add(rib);
+      }
+      scene.add(g);
+      return;
     }
+
+    // Profil latéral ergonomique bas Togo (assise basse + dossier plissé incliné)
+    const profile = new THREE.Shape();
+    profile.moveTo(-0.54, 0.02);
+    profile.lineTo(0.48, 0.02);
+    profile.quadraticCurveTo(0.56, 0.18, 0.44, 0.34);
+    profile.quadraticCurveTo(0.10, 0.31, -0.14, 0.36);
+    profile.quadraticCurveTo(-0.28, 0.58, -0.36, 0.78);
+    profile.quadraticCurveTo(-0.46, 0.84, -0.54, 0.70);
+    profile.quadraticCurveTo(-0.60, 0.36, -0.54, 0.02);
+    const bodyGeo = new THREE.ExtrudeGeometry(profile, {
+      depth: width - 0.08, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.04, bevelThickness: 0.04, curveSegments: 10
+    });
+    bodyGeo.translate(0, 0, -(width - 0.08) * 0.5);
+    bodyGeo.rotateY(-Math.PI / 2); // face vers +Z
+    const body = new THREE.Mesh(bodyGeo, matTogoIndigo);
+    body.castShadow = !isLowEnd; body.receiveShadow = !isLowEnd; g.add(body);
+
+    // Bourrelets horizontaux matelassés emblématiques du Togo (assise + dossier)
+    const seatRibs = [[0.35, 0.39], [0.34, 0.21], [0.35, 0.03], [0.39, -0.13]];
+    seatRibs.forEach(([ryPos, rzPos]) => {
+      const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, width - 0.04, 12), matTogoIndigo);
+      rib.rotation.z = Math.PI / 2; rib.position.set(0, ryPos, rzPos); rib.scale.set(0.85, 1, 1.18);
+      rib.castShadow = !isLowEnd; g.add(rib);
+    });
+    const backRibs = [[0.50, -0.22], [0.63, -0.29], [0.75, -0.37]];
+    backRibs.forEach(([ryPos, rzPos]) => {
+      const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, width - 0.06, 12), matTogoIndigo);
+      rib.rotation.z = Math.PI / 2; rib.position.set(0, ryPos, rzPos); rib.scale.set(1.0, 1, 0.82);
+      rib.castShadow = !isLowEnd; g.add(rib);
+    });
     scene.add(g);
   }
 
   function addBlueMidCenturyChair(x, y, z, ry = 0) {
+    glbPlacements.mid_century_lounge_chair.push({ x, y, z, targetHeight: 0.90, ry, cast: !isLowEnd });
+    addContactShadow(x, y, z, 1.08, 1.08, ry);
+  }
+
+  // Suspension industrielle Poly Haven ALLUMÉE (ampoule chaude filament + cône volumétrique doux)
+  function addIndustrialPendant(x, topY, lampY, z) {
+    const lampH = 0.72;
+    const cableTop = topY;
+    const cableBottom = lampY + lampH - 0.08;
+    const cableLen = Math.max(0.3, cableTop - cableBottom);
+    addBox(0.022, cableLen, 0.022, matBlackSteel, x, cableBottom + cableLen * 0.5, z);
+    glbPlacements.hanging_industrial_lamp.push({ x, y: lampY, z, targetHeight: lampH, ry: 0, cast: !isLowEnd });
+    // Ampoule incandescente chaude visible dans l'ouverture du réflecteur
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), matWarmBulb);
+    bulb.position.set(x, lampY + 0.14, z);
+    scene.add(bulb);
+    // Cône lumineux volumétrique tombant vers la table
+    const coneH = 2.65;
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.18, coneH, 18, 1, true), matLightCone);
+    cone.position.set(x, lampY + 0.08 - coneH * 0.5, z);
+    scene.add(cone);
+  }
+
+  // Lampadaire arc design ALLUMÉ (abat-jour ambre chaud réf. Photo 2 ou globe papier réf. Photo 1)
+  function addArchedFloorLamp(x, y, z, ry = 0, shadeKind = 'amber', withLight = false) {
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
-    addContactShadow(x, y, z, 1.12, 1.12, ry);
-    [[-0.32,0.28],[0.32,0.28],[-0.32,-0.30],[0.32,-0.30]].forEach(([lx,lz]) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.016,0.42,8), matWarmWalnut);
-      leg.position.set(lx,0.20,lz); leg.rotation.x = lz > 0 ? 0.12 : -0.16; leg.castShadow = !isLowEnd; g.add(leg);
-    });
-    [-0.35,0.35].forEach((ax) => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.055,0.045,0.68), matWarmWalnut); arm.position.set(ax,0.56,-0.02); arm.castShadow = !isLowEnd; g.add(arm);
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.045,0.22,0.045), matWarmWalnut); post.position.set(ax,0.44,0.24); g.add(post);
-    });
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.64,0.14,0.64), matBlueLeather); seat.position.set(0,0.39,0.01); seat.rotation.x = -0.08; seat.castShadow = !isLowEnd; g.add(seat);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.64,0.48,0.13), matBlueLeather); back.position.set(0,0.64,-0.28); back.rotation.x = -0.26; back.castShadow = !isLowEnd; g.add(back);
+    addContactShadow(x, y, z, 0.72, 0.72);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.04, 18), matBlackSteel);
+    base.position.y = 0.02; g.add(base);
+    const arcCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.04, 0),
+      new THREE.Vector3(0.08, 1.45, 0),
+      new THREE.Vector3(0.55, 2.38, 0),
+      new THREE.Vector3(1.38, 2.46, 0),
+      new THREE.Vector3(1.68, 2.18, 0)
+    ]);
+    const stem = new THREE.Mesh(new THREE.TubeGeometry(arcCurve, 22, 0.014, 8, false), matBlackSteel);
+    stem.castShadow = !isLowEnd; g.add(stem);
+
+    if (shadeKind === 'paper') {
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.25, 18, 14), matPaperOrb);
+      orb.position.set(1.68, 1.94, 0); g.add(orb);
+    } else {
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.30, 22, 1, true), matAmberShade);
+      drum.position.set(1.68, 2.02, 0); g.add(drum);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), matWarmBulb);
+      bulb.position.set(1.68, 2.04, 0); g.add(bulb);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.88, 1.65, 16, 1, true), matLightCone);
+      cone.position.set(1.68, 1.15, 0); g.add(cone);
+    }
+    if (withLight) {
+      const pt = new THREE.PointLight(0xffcb82, 11.5, 11.5, 1.75);
+      pt.position.set(1.68, 1.92, 0);
+      g.add(pt);
+    }
     scene.add(g);
   }
 
-  function addIndustrialPendant(x, topY, lampY, z) {
-    const cableLen = Math.max(0.4, topY - lampY - 0.35);
-    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, cableLen, 6), matBlackSteel); cable.position.set(x, lampY + 0.35 + cableLen * 0.5, z); scene.add(cable);
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.17, 0.24, 16), matPendantOuter); neck.position.set(x, lampY + 0.24, z); scene.add(neck);
-    const domeGeo = new THREE.CylinderGeometry(0.17, 0.46, 0.34, 20, 1, true);
-    const outerDome = new THREE.Mesh(domeGeo, matPendantOuter); outerDome.position.set(x, lampY, z); outerDome.castShadow = true; scene.add(outerDome);
-    const innerDome = new THREE.Mesh(domeGeo, matPendantInner); innerDome.position.set(x, lampY, z); scene.add(innerDome);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), matWarmBulb); bulb.position.set(x, lampY - 0.03, z); scene.add(bulb);
-  }
+  // Tableaux de musée réels (Domaine Public) dans cadres galerie + passe-partout + liseuse chaude ALLUMÉE
+  const artTexCache = GALLERY_ARTWORKS.map((url) => {
+    const t = texLoader.load(url);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = maxAniso;
+    return t;
+  });
 
   function addFramedArtwork(x, y, z, w, h, ry, variant) {
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.09, h + 0.09, 0.06), matBlackSteel); frame.castShadow = true; g.add(frame);
-    const canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: createGalleryArtworkTexture(variant), roughness: 0.72, metalness: 0.02 }));
-    canvasMesh.position.z = 0.035; g.add(canvasMesh);
-    const lampBar = new THREE.Mesh(new THREE.BoxGeometry(w * 0.36, 0.04, 0.14), matBlackSteel); lampBar.position.set(0, h * 0.5 + 0.16, 0.09); g.add(lampBar);
-    const lampGlow = new THREE.Mesh(new THREE.BoxGeometry(w * 0.32, 0.02, 0.05), matWarmBulb); lampGlow.position.set(0, h * 0.5 + 0.135, 0.12); g.add(lampGlow);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, h + 0.14, 0.075), matBlackSteel);
+    frame.castShadow = !isLowEnd; g.add(frame);
+    // Passe-partout musée blanc cassé
+    const matBoard = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.02, h + 0.02), matArchivalPaper);
+    matBoard.position.z = 0.040; g.add(matBoard);
+    // Œuvre réelle Domaine Public (Hokusai, Mondrian, Kandinsky, Malevich, Hilma af Klint, Van Gogh)
+    const artTex = artTexCache[variant % artTexCache.length];
+    const canvasMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(w - 0.16, h - 0.16),
+      new THREE.MeshStandardMaterial({ map: artTex, roughness: 0.68, metalness: 0.02 })
+    );
+    canvasMesh.position.z = 0.044; g.add(canvasMesh);
+    // Applique liseuse galerie ALLUMÉE + halo doux
+    const lampBar = new THREE.Mesh(new THREE.BoxGeometry(w * 0.42, 0.042, 0.15), matBlackSteel);
+    lampBar.position.set(0, h * 0.5 + 0.17, 0.09); g.add(lampBar);
+    const lampGlow = new THREE.Mesh(new THREE.BoxGeometry(w * 0.36, 0.024, 0.06), matWarmBulb);
+    lampGlow.position.set(0, h * 0.5 + 0.142, 0.12); g.add(lampGlow);
+    const wash = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.92, h * 0.65), matLightCone);
+    wash.position.set(0, h * 0.18, 0.056); g.add(wash);
     scene.add(g);
   }
 
-  // --- SUPPORT 1 : GRANDE TABLE BOIS + TAPIS + FEUILLE PARCOURS (#station-5) ---
+  // --- SUPPORT 1 : GRANDE TABLE BOIS + TAPIS VELOURS INDIGO + FEUILLE PARCOURS (#station-5) ---
   const hallRug = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.6, 7.2),
-    new THREE.MeshStandardMaterial({ map: createKilimRugTexture('warm'), normalMap: fabricNor, roughness: 0.94 })
+    new THREE.PlaneGeometry(4.8, 7.4),
+    new THREE.MeshStandardMaterial({ map: createPlushRugTexture('indigo'), normalMap: fabricNor, roughness: 0.92 })
   );
   hallRug.rotation.x = -Math.PI / 2;
   hallRug.position.set(0.05, 0.015, -5.8);
   hallRug.receiveShadow = true;
   scene.add(hallRug);
 
-  addBox(1.96, 0.14, 5.6, matDarkWood, -0.35, 0.78, -5.8, { cast: true });
+  const tableSlab = new THREE.Mesh(createBeveledSlabGeo(1.96, 0.14, 5.6, 0.022), matDarkWood);
+  tableSlab.position.set(-0.35, 0.78, -5.8);
+  tableSlab.castShadow = !isLowEnd; tableSlab.receiveShadow = !isLowEnd; scene.add(tableSlab);
   addBox(1.10, 0.72, 0.24, matDarkWood, -0.35, 0.36, -3.8, { cast: true });
   addBox(1.10, 0.72, 0.24, matDarkWood, -0.35, 0.36, -7.8, { cast: true });
-  addBox(0.46, 0.07, 4.6, matDarkWood, 1.12, 0.45, -5.8, { cast: true });
+  const benchSlab = new THREE.Mesh(createBeveledSlabGeo(0.46, 0.07, 4.6, 0.012), matDarkWood);
+  benchSlab.position.set(1.12, 0.45, -5.8);
+  benchSlab.castShadow = !isLowEnd; benchSlab.receiveShadow = !isLowEnd; scene.add(benchSlab);
   addBox(0.36, 0.42, 0.16, matDarkWood, 1.12, 0.21, -4.1, { cast: true });
   addBox(0.36, 0.42, 0.16, matDarkWood, 1.12, 0.21, -7.5, { cast: true });
-  [-7.1, -5.8, -4.5].forEach((cz, idx) => addBox(0.40, 0.06, 0.48, idx === 1 ? matBlueVelvet : matPillowCharcoal, 1.12, 0.51, cz));
+  [-7.1, -5.8, -4.5].forEach((cz, idx) => addBox(0.40, 0.06, 0.48, idx === 1 ? matTogoIndigo : matPillowCharcoal, 1.12, 0.51, cz));
   addBlueMidCenturyChair(-0.35, 0, -2.30, Math.PI);
 
-  addBox(1.58, 0.012, 0.96, matArchivalPaper, -0.35, 0.868, -5.75, { rx: 0.045 });
-  addBox(1.56, 0.006, 0.94, matPillowLinen, -0.33, 0.851, -5.77, { ry: -0.02 });
+  // Planche d'architecte A2 + règle aluminium brossé + presse-papier laiton
+  addBox(1.62, 0.014, 1.00, matArchivalPaper, -0.35, 0.868, -5.75, { rx: 0.045 });
+  addBox(1.60, 0.006, 0.98, matPillowLinen, -0.33, 0.851, -5.77, { ry: -0.02 });
   addBox(0.055, 0.016, 0.54, matBrushedAlu, 0.52, 0.858, -5.75, { ry: 0.06 });
   const paperweight = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.038, 18), matBrass); paperweight.position.set(-1.20, 0.87, -5.32); scene.add(paperweight);
   const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.20, 8), matBlueLeather); pen.rotation.z = Math.PI / 2; pen.rotation.y = -0.22; pen.position.set(0.18, 0.858, -5.12); scene.add(pen);
   const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.105, 0.34, 14), matStonePot); vase.position.set(-0.88, 1.02, -7.45); scene.add(vase);
 
-  // Mobilier d'atelier vivant dans le Hall : crédence maquette d'architecture + lampadaire + végétation
+  // Mobilier d'atelier vivant dans le Hall : crédence maquette + lampadaire arc globe papier (réf. Photo 1) + œuvre Hokusai
   addBox(0.85, 0.78, 3.2, matWarmWalnut, 8.6, 0.39, -3.4, { cast: true });
   addBox(0.90, 0.05, 3.28, matBlackSteel, 8.6, 0.80, -3.4);
-  // Maquette architecturale miniature (socle béton + volumes structurels & touche bleu #2F00FF)
   addBox(0.56, 0.05, 0.86, matConcreteStruct, 8.6, 0.85, -3.4, { cast: true });
   addBox(0.22, 0.36, 0.22, matArchivalPaper, 8.55, 1.05, -3.56, { cast: true });
   addBox(0.18, 0.54, 0.18, matConcreteStruct, 8.64, 1.14, -3.28, { cast: true });
   addBox(0.46, 0.06, 0.14, matBlueVelvet, 8.58, 1.24, -3.42, { cast: true });
   addBox(0.32, 0.09, 0.26, matBlueLeather, 8.6, 0.87, -2.35, { ry: 0.12 });
   addBox(0.30, 0.07, 0.24, matPillowCharcoal, 8.6, 0.95, -2.35, { ry: -0.08 });
-  // Lampadaire arc industriel chaud côté ouest du Hall
-  const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.05, 16), matBlackSteel); lampBase.position.set(-4.1, 0.025, -8.6); scene.add(lampBase);
-  addBox(0.045, 2.35, 0.045, matBlackSteel, -4.1, 1.18, -8.6);
-  const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.28, 0.26, 16), matPendantOuter); lampShade.position.set(-3.85, 2.32, -8.6); lampShade.rotation.z = 0.25; scene.add(lampShade);
-  const lampOrb = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), matWarmBulb); lampOrb.position.set(-3.82, 2.26, -8.6); scene.add(lampOrb);
-  addFramedArtwork(13.92, 2.35, -3.2, 2.0, 2.5, -Math.PI / 2, 0);
+  addArchedFloorLamp(-4.2, 0, -8.8, 0.32, 'paper', false);
+  addFramedArtwork(13.92, 2.35, -3.2, 2.35, 1.85, -Math.PI / 2, 0); // Hokusai — La Grande Vague
 
-  addIndustrialPendant(-0.35, ridgeY, 3.95, -4.4);
-  addIndustrialPendant(-0.35, ridgeY, 3.95, -7.2);
-  addIndoorTree(-4.3, 0, -4.6, 1.42, matStonePot);
-  addPottedPalm(-5.1, 0, 1.1, 1.18, matStonePot);
-  addIndoorTree(3.1, 0, -0.8, 1.05, matTerracotta);
-  // Jardinières végétales le long du garde-corps mezzanine
-  [-9.0, -15.5, -21.5].forEach((pz) => addPottedPalm(6.2, MEZZ_Y, pz, 0.72, matStonePot));
+  addIndustrialPendant(-0.35, ridgeY, 3.85, -4.4);
+  addIndustrialPendant(-0.35, ridgeY, 3.85, -7.2);
+  // Lumière chaude dédiée des suspensions allumées sur la grande table & tapis velours indigo
+  const hallPendantLight = new THREE.PointLight(0xffd69e, 13.5, 13.5, 1.72);
+  hallPendantLight.position.set(-0.35, 3.35, -5.8);
+  scene.add(hallPendantLight);
 
-  // --- SUPPORT 2 : PANNEAU MÉTALLIQUE BOULONNÉ MUR EST (#station-cert) ---
+  addIndoorTree(-4.3, 0, -4.6, 1.42);
+  addPottedPalm(-5.1, 0, 1.1, 1.18);
+  addIndoorTree(3.1, 0, -0.8, 1.05);
+  [-9.0, -15.5, -21.5].forEach((pz) => addPottedPalm(6.2, MEZZ_Y, pz, 0.72));
+
+  // --- SUPPORT 2 : GRAND ÉCRAN MURAL STUDIO 65" ALUMINIUM ANODISÉ (#station-cert) ---
   addBlueMidCenturyChair(11.6, 0, -9.4, -1.15);
   addBlueMidCenturyChair(11.6, 0, -14.4, -2.05);
   const roundTop = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 18), matWarmWalnut); roundTop.position.set(10.3, 0.52, -13.9); roundTop.castShadow = true; scene.add(roundTop);
@@ -1075,91 +1490,138 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
   addBox(0.45, 0.06, 2.2, matDarkWood, 13.0, 0.44, -7.8, { cast: true });
   addBox(0.38, 0.42, 0.08, matDarkWood, 13.0, 0.21, -7.0);
   addBox(0.38, 0.42, 0.08, matDarkWood, 13.0, 0.21, -8.6);
-  addPottedPalm(12.9, 0, -15.4, 1.25, matStonePot);
-  addIndoorTree(12.8, 0, -6.0, 0.88, matStonePot);
+  addPottedPalm(12.9, 0, -15.4, 1.25);
+  addIndoorTree(12.8, 0, -6.0, 0.88);
 
-  addBox(0.10, 2.48, 3.88, matPatinaSteel, 13.95, 2.15, -11.9, { cast: true });
-  addBox(0.12, 2.38, 3.78, matBlackSteel, 13.94, 2.15, -11.9, { cast: true });
-  addBox(0.06, 2.18, 3.54, matPatinaSteel, 13.90, 2.15, -11.9);
-  [[-1.84, 1.14], [1.84, 1.14], [-1.84, -1.14], [1.84, -1.14]].forEach(([bz, by]) => {
-    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.04, 10), matBrushedAlu);
-    bolt.rotation.z = Math.PI / 2; bolt.position.set(13.87, 2.15 + by, -11.9 + bz); scene.add(bolt);
+  // Châssis écran mural studio 65" aluminium anodisé chanfreiné + entretoises inox + dalle verre noir
+  const wallDisplayBody = new THREE.Mesh(createRoundedBoxGeo(3.72, 2.34, 0.065, 0.04, 0.012), matSpaceSilver);
+  wallDisplayBody.rotation.y = -Math.PI / 2;
+  wallDisplayBody.position.set(13.92, 2.15, -11.9);
+  wallDisplayBody.castShadow = !isLowEnd;
+  scene.add(wallDisplayBody);
+  const wallDisplayGlass = new THREE.Mesh(new THREE.PlaneGeometry(3.60, 2.22), matDarkScreen);
+  wallDisplayGlass.rotation.y = -Math.PI / 2;
+  wallDisplayGlass.position.set(13.882, 2.15, -11.9);
+  scene.add(wallDisplayGlass);
+  [[-1.78, 1.08], [1.78, 1.08], [-1.78, -1.08], [1.78, -1.08]].forEach(([bz, by]) => {
+    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.10, 10), matChromeStand);
+    bolt.rotation.z = Math.PI / 2; bolt.position.set(13.96, 2.15 + by, -11.9 + bz); scene.add(bolt);
   });
   [-9.8, -11.9, -14.0].forEach((sz) => {
     addBox(0.16, 0.26, 0.14, matBlackSteel, 13.90, 3.56, sz);
-    const glow = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.06, 0.10), matWarmBulb); glow.position.set(13.88, 3.41, sz); scene.add(glow);
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), matWarmBulb); glow.position.set(13.86, 3.41, sz); scene.add(glow);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.85, 14, 1, true), matLightCone);
+    cone.position.set(13.65, 2.48, sz); scene.add(cone);
   });
   addBox(0.48, 0.30, 16.0, matPatinaSteel, 10.2, 3.76, -12.0);
 
-  // --- SUPPORT 3 : ORDINATEUR 42" SUR BUREAU MEZZANINE (#station-4 Manifeste CAO) ---
+  // --- SUPPORT 3 : APPLE STUDIO DISPLAY 32" SUR BUREAU MEZZANINE (#station-4 Manifeste CAO) ---
   const deskY = MEZZ_Y + 0.80;
   addBox(1.36, 0.08, 3.9, matDarkWood, 9.62, MEZZ_Y + 0.76, -15.5, { cast: true });
   addBox(0.08, 0.74, 1.12, matBlackSteel, 9.62, MEZZ_Y + 0.37, -13.75);
   addBox(0.08, 0.74, 1.12, matBlackSteel, 9.62, MEZZ_Y + 0.37, -17.25);
   addBox(0.56, 0.010, 1.55, matPillowCharcoal, 9.26, deskY + 0.005, -15.5);
-  addBox(0.16, 0.022, 0.48, matBlackSteel, 9.24, deskY + 0.018, -15.52);
-  addBox(0.12, 0.028, 0.07, matBlackSteel, 9.24, deskY + 0.020, -15.05);
-  addBox(0.32, 0.022, 0.46, matBrushedAlu, 9.82, deskY + 0.011, -15.5, { cast: true });
-  addBox(0.06, 0.62, 0.16, matBrushedAlu, 9.86, deskY + 0.32, -15.5, { cast: true });
-  addBox(0.06, 1.22, 1.88, matBlackSteel, 9.76, 5.95, -15.5, { cast: true });
-  addBox(0.02, 0.014, 0.06, matBlueLeather, 9.725, 5.38, -15.5);
+  // Clavier sans fil aluminium (Magic Keyboard) + Trackpad verre
+  const kbBase = new THREE.Mesh(createRoundedBoxGeo(0.46, 0.014, 0.17, 0.012, 0.003), matSpaceSilver);
+  kbBase.rotation.y = -Math.PI / 2; kbBase.position.set(9.26, deskY + 0.014, -15.55); scene.add(kbBase);
+  const kbTop = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.155), matMagicKb);
+  kbTop.rotation.x = -Math.PI / 2; kbTop.rotation.z = -Math.PI / 2;
+  kbTop.position.set(9.26, deskY + 0.022, -15.55); scene.add(kbTop);
+  const padMesh = new THREE.Mesh(createRoundedBoxGeo(0.15, 0.012, 0.13, 0.01, 0.002), matSpaceSilver);
+  padMesh.rotation.y = -Math.PI / 2; padMesh.position.set(9.26, deskY + 0.016, -15.08); scene.add(padMesh);
+  // Pied L courbé en aluminium usiné (Apple Studio Display)
+  const standFoot = new THREE.Mesh(createRoundedBoxGeo(0.38, 0.014, 0.30, 0.02, 0.003), matSpaceSilver);
+  standFoot.position.set(9.80, deskY + 0.01, -15.5); standFoot.castShadow = !isLowEnd; scene.add(standFoot);
+  addBox(0.022, 0.62, 0.24, matSpaceSilver, 9.88, deskY + 0.32, -15.5, { cast: true });
+  // Châssis écran Studio Display 32" aluminium usiné chanfreiné + verre noir bord à bord
+  const studioDisplayShell = new THREE.Mesh(createRoundedBoxGeo(1.82, 1.17, 0.042, 0.028, 0.008), matSpaceSilver);
+  studioDisplayShell.rotation.y = -Math.PI / 2;
+  studioDisplayShell.position.set(9.756, 5.96, -15.5);
+  studioDisplayShell.castShadow = !isLowEnd;
+  scene.add(studioDisplayShell);
+  const monitorGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 1.13), matDarkScreen);
+  monitorGlass.rotation.y = -Math.PI / 2;
+  monitorGlass.position.set(9.732, 5.96, -15.5);
+  scene.add(monitorGlass);
 
   const planRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.88, 12), matPillowLinen); planRoll.rotation.x = Math.PI / 2; planRoll.position.set(9.78, deskY + 0.05, -14.1); scene.add(planRoll);
+  // Lampe d'architecte de bureau ALLUMÉE
   addBox(0.20, 0.03, 0.20, matBlackSteel, 9.65, deskY + 0.015, -16.85);
   addBox(0.035, 0.66, 0.035, matBlackSteel, 9.65, deskY + 0.34, -16.85, { rz: 0.22 });
-  const deskBulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), matWarmBulb); deskBulb.position.set(9.45, deskY + 0.62, -16.85); scene.add(deskBulb);
+  const deskShade = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.16, 0.16, 14, 1, true), matAmberShade);
+  deskShade.position.set(9.45, deskY + 0.64, -16.85); scene.add(deskShade);
+  const deskBulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), matWarmBulb); deskBulb.position.set(9.45, deskY + 0.62, -16.85); scene.add(deskBulb);
   addBlueMidCenturyChair(8.62, MEZZ_Y, -16.90, 1.15);
   addBox(0.48, 1.45, 4.2, matBlackSteel, 13.65, MEZZ_Y + 0.725, -17.0);
-  addFramedArtwork(13.92, MEZZ_Y + 2.5, -14.4, 1.75, 2.35, -Math.PI / 2, 1);
-  addFramedArtwork(13.92, MEZZ_Y + 2.5, -18.8, 1.75, 2.35, -Math.PI / 2, 2);
-  addPottedPalm(12.2, MEZZ_Y, -12.0, 1.08, matStonePot);
+  addFramedArtwork(13.92, MEZZ_Y + 2.5, -14.4, 1.75, 2.20, -Math.PI / 2, 4); // Hilma af Klint — Le Cygne n°17
+  addFramedArtwork(13.92, MEZZ_Y + 2.5, -18.8, 2.25, 1.80, -Math.PI / 2, 5); // Van Gogh — La Nuit étoilée
+  addPottedPalm(12.2, MEZZ_Y, -12.0, 1.08);
 
-  // --- SUPPORT 4 : CHEVALET SALON VELOURS BLEU (#station-3 Tsunami) ---
+  // --- SUPPORT 4 : ÉCRAN OLED SUR TRÉPIED CHROME + SALON TOGO INDIGO + LAMPE ARC CHAUDE (réf. Photo 2, #station-3 Tsunami) ---
   const DAIS_Y = 0.42;
   addBox(8.4, DAIS_Y, 13.6, matMezzConcrete, -9.8, DAIS_Y * 0.5, -21.8, { tile: 4.0, cast: true, recv: true });
   addBox(0.06, 0.04, 13.6, matBlackSteel, -5.62, DAIS_Y - 0.01, -21.8);
-  const rug1 = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.2), new THREE.MeshStandardMaterial({ map: createKilimRugTexture('indigo'), normalMap: fabricNor, roughness: 0.94 }));
+  const rug1 = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.4), new THREE.MeshStandardMaterial({ map: createPlushRugTexture('indigo'), normalMap: fabricNor, roughness: 0.92 }));
   rug1.rotation.x = -Math.PI / 2; rug1.position.set(-7.6, 0.018, -12.2); rug1.receiveShadow = true; scene.add(rug1);
-  const rug2 = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.4), new THREE.MeshStandardMaterial({ map: createKilimRugTexture('warm'), normalMap: fabricNor, roughness: 0.94 }));
+  const rug2 = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 4.8), new THREE.MeshStandardMaterial({ map: createPlushRugTexture('sage'), normalMap: fabricNor, roughness: 0.94 }));
   rug2.rotation.x = -Math.PI / 2; rug2.position.set(-9.6, DAIS_Y + 0.018, -22.2); rug2.receiveShadow = true; scene.add(rug2);
 
-  addBlueVelvetSofa(-8.6, 0.0, -13.5, 0.15, 2);
-  addBlueVelvetSofa(-9.8, DAIS_Y, -24.4, 0.0, 3);
-  addBlueVelvetSofa(-12.3, DAIS_Y, -21.2, Math.PI / 2, 2);
+  // Canapés modulaires & pouf plissés style Ligne Roset Togo bleu indigo (réf. Photo 2)
+  addTogoIndigoSofa(-8.6, 0.0, -13.5, 0.15, 1.95, false);
+  addTogoIndigoSofa(-9.6, DAIS_Y, -24.4, 0.0, 2.65, false);
+  addTogoIndigoSofa(-12.3, DAIS_Y, -21.4, Math.PI / 2, 1.95, false);
+  addTogoIndigoSofa(-7.5, DAIS_Y, -23.1, -0.58, 1.02, false);
+  addTogoIndigoSofa(-11.0, DAIS_Y, -22.6, 0.24, 0.96, true);
 
-  const easelGroup = new THREE.Group(); easelGroup.position.set(-10.1, DAIS_Y, -19.8); easelGroup.rotation.y = 0.58;
-  const eFrame = new THREE.Mesh(new THREE.BoxGeometry(2.74, 1.60, 0.08), matBlackSteel); eFrame.position.set(0, 1.56, 0); eFrame.castShadow = true; easelGroup.add(eFrame);
-  const eBack = new THREE.Mesh(new THREE.BoxGeometry(2.58, 1.46, 0.05), matArchivalPaper); eBack.position.set(0, 1.56, 0.025); easelGroup.add(eBack);
-  [-1.08, 1.08].forEach((lx) => {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.60, 0.07), matBlackSteel); leg.position.set(lx, 0.80, 0); leg.castShadow = true; easelGroup.add(leg);
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.68), matBlackSteel); foot.position.set(lx, 0.02, 0); easelGroup.add(foot);
+  // Écran OLED galerie ultra-fin sur trépied sculptural chrome brossé (exactement comme en haut à gauche de Photo 2 !)
+  const tvGroup = new THREE.Group(); tvGroup.position.set(-10.1, DAIS_Y, -19.8); tvGroup.rotation.y = 0.58;
+  const tvChassis = new THREE.Mesh(createRoundedBoxGeo(2.68, 1.52, 0.036, 0.025, 0.007), matBlackSteel);
+  tvChassis.position.set(0, 1.56, -0.012); tvChassis.castShadow = !isLowEnd; tvGroup.add(tvChassis);
+  const tvGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.62, 1.46), matDarkScreen);
+  tvGlass.position.set(0, 1.56, 0.008); tvGroup.add(tvGlass);
+  // Trépied sculptural en chrome brossé (mât central + 3 pieds évasés au sol)
+  const tvMast = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 1.48, 14), matChromeStand);
+  tvMast.position.set(0, 0.82, -0.04); tvMast.castShadow = !isLowEnd; tvGroup.add(tvMast);
+  [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].forEach((a) => {
+    const legCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.34, -0.04),
+      new THREE.Vector3(Math.sin(a) * 0.24, 0.08, -0.04 + Math.cos(a) * 0.24),
+      new THREE.Vector3(Math.sin(a) * 0.58, 0.018, -0.04 + Math.cos(a) * 0.58)
+    ]);
+    const leg = new THREE.Mesh(new THREE.TubeGeometry(legCurve, 10, 0.018, 10, false), matChromeStand);
+    leg.castShadow = !isLowEnd; tvGroup.add(leg);
   });
-  const eLamp = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.045, 0.18), matBlackSteel); eLamp.position.set(0, 2.46, 0.12); easelGroup.add(eLamp);
-  const eBulb = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.02, 0.05), matWarmBulb); eBulb.position.set(0, 2.435, 0.16); easelGroup.add(eBulb);
-  scene.add(easelGroup);
+  scene.add(tvGroup);
 
-  // Table basse travertin & livres d'art dans le salon velours #2F00FF
-  addBox(1.55, 0.28, 0.92, matConcreteStruct, -9.4, DAIS_Y + 0.14, -22.2, { tile: 2.2, cast: true });
-  addBox(0.34, 0.05, 0.26, matBlueVelvet, -9.65, DAIS_Y + 0.305, -22.25, { ry: 0.14 });
-  addBox(0.32, 0.04, 0.24, matArchivalPaper, -9.12, DAIS_Y + 0.30, -22.15, { ry: -0.22 });
+  // Table basse 2 dalles carrées superposées en pierre/travertin brut décalées + lampadaire arc ambre ALLUMÉ (exact Photo 2 !)
+  const stoneBot = new THREE.Mesh(createBeveledSlabGeo(1.18, 0.11, 1.18, 0.015), matTravertine);
+  stoneBot.position.set(-9.4, DAIS_Y + 0.055, -22.2); stoneBot.rotation.y = 0.28;
+  stoneBot.castShadow = !isLowEnd; stoneBot.receiveShadow = !isLowEnd; scene.add(stoneBot);
+  const stoneTop = new THREE.Mesh(createBeveledSlabGeo(1.14, 0.11, 1.14, 0.015), matTravertine);
+  stoneTop.position.set(-9.46, DAIS_Y + 0.17, -22.15); stoneTop.rotation.y = -0.18;
+  stoneTop.castShadow = !isLowEnd; stoneTop.receiveShadow = !isLowEnd; scene.add(stoneTop);
+  addArchedFloorLamp(-11.05, DAIS_Y, -22.95, -0.44, 'amber', true);
 
-  addBox(2.0, 0.16, 0.56, matWarmWalnut, -6.5, 0.14, -14.8, { cast: true });
-  addBox(0.36, 0.10, 0.28, matBlueVelvet, -6.9, 0.27, -14.8);
-  addBox(0.36, 0.12, 0.28, matPillowCharcoal, -6.1, 0.28, -14.8);
-  addPottedPalm(-12.9, DAIS_Y, -16.4, 1.38, matTerracotta);
-  addPottedPalm(-12.9, DAIS_Y, -25.4, 1.28, matTerracotta);
-  addIndoorTree(-12.6, 0, -10.5, 1.15, matStonePot);
+  // Table basse ovale noyer cannelé (réf. Photo 1) devant le canapé bas Ouest
+  glbPlacements.modern_coffee_table_01.push({ x: -7.6, y: 0.0, z: -11.9, targetWidth: 1.35, ry: 0.15, cast: !isLowEnd });
+  addPottedPalm(-12.9, DAIS_Y, -16.4, 1.38);
+  addPottedPalm(-12.9, DAIS_Y, -25.4, 1.28);
+  addIndoorTree(-12.6, 0, -10.5, 1.15);
 
-  // --- SUPPORT 5 : GRAND TABLEAU MURAL GALERIE NORD (#station-2 Voyages) ---
-  addBox(5.16, 3.16, 0.16, matBlackSteel, 0.0, 2.22, -33.94, { cast: true });
-  addBox(4.86, 2.90, 0.08, matArchivalPaper, 0.0, 2.22, -33.89);
+  // --- SUPPORT 5 : GRAND ÉCRAN / CADRE GALERIE NORD + CHEFS-D'ŒUVRE DOMAINE PUBLIC (#station-2 Voyages) ---
+  const northFrame = new THREE.Mesh(createRoundedBoxGeo(5.14, 3.12, 0.14, 0.03, 0.014), matBlackSteel);
+  northFrame.position.set(0.0, 2.22, -33.94); northFrame.castShadow = !isLowEnd; scene.add(northFrame);
+  const northSlate = new THREE.Mesh(new THREE.BoxGeometry(4.86, 2.88, 0.08), matDarkScreen);
+  northSlate.position.set(0.0, 2.22, -33.89); scene.add(northSlate);
   [-1.6, 0.0, 1.6].forEach((gx) => {
     addBox(0.44, 0.05, 0.24, matBlackSteel, gx, 3.88, -33.76);
     const gBulb = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.025, 0.06), matWarmBulb); gBulb.position.set(gx, 3.845, -33.70); scene.add(gBulb);
+    const gCone = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.1, 14, 1, true), matLightCone);
+    gCone.position.set(gx, 2.75, -33.55); scene.add(gCone);
   });
-  addFramedArtwork(-4.65, 2.22, -33.92, 1.85, 2.35, 0, 1);
-  addFramedArtwork( 4.65, 2.22, -33.92, 1.85, 2.35, 0, 2);
-  addBox(2.8, 0.14, 0.72, matBlueVelvet, 0.0, 0.45, -30.5, { cast: true });
+  addFramedArtwork(-4.65, 2.22, -33.92, 2.15, 1.72, 0, 0); // Katsushika Hokusai — La Grande Vague (1831)
+  addFramedArtwork( 4.65, 2.22, -33.92, 1.85, 1.85, 0, 1); // Piet Mondrian — Composition II (1930)
+  addBox(2.8, 0.14, 0.72, matTogoIndigo, 0.0, 0.45, -30.5, { cast: true });
   addBox(0.08, 0.40, 0.62, matBlackSteel, -1.15, 0.20, -30.5);
   addBox(0.08, 0.40, 0.62, matBlackSteel,  1.15, 0.20, -30.5);
   addBox(0.70, 1.05, 0.70, matConcreteStruct, -4.4, 0.525, -30.4, { cast: true });
@@ -1167,21 +1629,53 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
   addBox(0.32, 0.44, 0.24, matBlackSteel, -4.4, 1.27, -30.4, { ry: 0.35 });
   addBox(0.28, 0.28, 0.28, matBlueVelvet,  4.4, 1.19, -30.4, { ry: 0.55 });
 
-  // --- SUPPORT 6 : CONSOLE NOYER + PUPITRE CARTE DE VISITE (#station-6 Contact) ---
-  addFramedArtwork(-2.6, MEZZ_Y + 2.45, -33.92, 2.3, 2.8, 0, 1);
-  addFramedArtwork( 2.6, MEZZ_Y + 2.45, -33.92, 2.3, 2.8, 0, 2);
+  // --- SUPPORT 6 : VRAI MACBOOK PRO ALUMINIUM OUVERT SUR CONSOLE NOYER (#station-6 Contact & CV) ---
+  addFramedArtwork(-2.8, MEZZ_Y + 2.45, -33.92, 2.45, 1.82, 0, 2); // Wassily Kandinsky — Composition VIII (1923)
+  addFramedArtwork( 2.8, MEZZ_Y + 2.45, -33.92, 2.05, 2.45, 0, 3); // Kazimir Malevich — Composition suprématiste (1916)
   addBlueMidCenturyChair(-3.4, MEZZ_Y, -28.6, 0.45);
   addBlueMidCenturyChair( 3.4, MEZZ_Y, -28.6, -0.45);
-  addPottedPalm(-4.6, MEZZ_Y, -26.2, 1.08, matTerracotta);
+  addPottedPalm(-4.6, MEZZ_Y, -26.2, 1.08);
 
-  addBox(2.4, 0.07, 0.90, matWarmWalnut, 0.0, MEZZ_Y + 0.78, -26.35, { cast: true });
-  addBox(0.06, 0.76, 0.78, matBlackSteel, -1.06, MEZZ_Y + 0.38, -26.35);
-  addBox(0.06, 0.76, 0.78, matBlackSteel,  1.06, MEZZ_Y + 0.38, -26.35);
-  addBox(1.62, 1.00, 0.035, matBlackSteel, 0.0, 5.66, -26.36, { order: 'YXZ', ry: Math.PI, rx: -0.34, cast: true });
-  addBox(1.64, 0.025, 0.07, matBrass, 0.0, 5.21, -26.52);
+  // Console noyer élargie pour accueillir le MacBook Pro ouvert à plat (surface top exacte à Y = 5.145)
+  const consoleTopY = 5.145;
+  const consoleSlab = new THREE.Mesh(createBeveledSlabGeo(2.85, 0.07, 1.62, 0.015), matWarmWalnut);
+  consoleSlab.position.set(0.0, consoleTopY - 0.035, -27.05);
+  consoleSlab.castShadow = !isLowEnd; consoleSlab.receiveShadow = !isLowEnd; scene.add(consoleSlab);
+  addBox(0.06, 0.71, 1.38, matBlackSteel, -1.24, MEZZ_Y + 0.355, -27.05);
+  addBox(0.06, 0.71, 1.38, matBlackSteel,  1.24, MEZZ_Y + 0.355, -27.05);
+
+  // MacBook Pro 16" Unibody Space Silver (écran exactement aligné sur SURFACE_SPECS[5] + clavier/trackpad devant)
+  const mbLidShell = new THREE.Mesh(createRoundedBoxGeo(1.68, 1.11, 0.022, 0.042, 0.005), matSpaceSilver);
+  mbLidShell.rotation.order = 'YXZ';
+  mbLidShell.rotation.set(-0.34, Math.PI, 0);
+  mbLidShell.position.set(0.0, 5.702, -26.364);
+  mbLidShell.castShadow = !isLowEnd;
+  scene.add(mbLidShell);
+  const mbBezelGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.63, 1.07), matDarkScreen);
+  mbBezelGlass.rotation.order = 'YXZ';
+  mbBezelGlass.rotation.set(-0.34, Math.PI, 0);
+  mbBezelGlass.position.set(0.0, 5.706, -26.379);
+  scene.add(mbBezelGlass);
+  // Charnière noire anodisée à la jonction écran / base
+  const mbHinge = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.24, 12), matBlackSteel);
+  mbHinge.rotation.z = Math.PI / 2;
+  mbHinge.position.set(0.0, consoleTopY + 0.024, -26.575);
+  scene.add(mbHinge);
+  // Châssis inférieur aluminium unibody + deck clavier rétroéclairé & Force Touch Trackpad
+  const mbBase = new THREE.Mesh(createRoundedBoxGeo(1.68, 0.028, 1.12, 0.042, 0.006), matSpaceSilver);
+  mbBase.position.set(0.0, consoleTopY + 0.014, -27.13);
+  mbBase.castShadow = !isLowEnd; mbBase.receiveShadow = !isLowEnd;
+  scene.add(mbBase);
+  const mbDeck = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 1.08), matMacBookDeck);
+  mbDeck.rotation.x = -Math.PI / 2;
+  mbDeck.rotation.z = Math.PI; // orienté face au visiteur (trackpad devant, clavier vers la charnière)
+  mbDeck.position.set(0.0, consoleTopY + 0.0295, -27.13);
+  scene.add(mbDeck);
+
+  // Accessoires de bureau près du MacBook Pro
   const brassPen = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.22, 8), matBrass);
-  brassPen.rotation.z = Math.PI / 2; brassPen.rotation.y = 0.28; brassPen.position.set(0.95, MEZZ_Y + 0.822, -26.42); scene.add(brassPen);
-  addBox(0.16, 0.04, 0.10, matBlueLeather, -0.95, MEZZ_Y + 0.835, -26.42, { ry: -0.18 });
+  brassPen.rotation.z = Math.PI / 2; brassPen.rotation.y = 0.28; brassPen.position.set(1.06, consoleTopY + 0.008, -27.02); scene.add(brassPen);
+  addBox(0.18, 0.028, 0.24, matTogoIndigo, -1.08, consoleTopY + 0.014, -27.08, { ry: -0.14 });
 
   // Ombres de contact ancrant tout le mobilier majeur (Ch. 07 : zéro effet flottant même sans shadow map)
   addContactShadow(-0.35, 0.016, -5.8, 2.55, 6.20);
@@ -1199,7 +1693,127 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
   addContactShadow(4.4, 0, -30.4, 1.08, 1.08);
   addContactShadow(0.0, MEZZ_Y, -26.35, 2.85, 1.35);
 
-  // Compilation des InstancedMesh (boîtes uniformes, feuillages, ombres de contact -> ~85 draw calls)
+  // Compilation des géométries statiques fusionnées (mergeGeometries -> divise les draw calls béton/bois par 10)
+  staticMergeBuckets.forEach((bucket) => {
+    if (!bucket.geos.length) return;
+    const merged = mergeGeometries(bucket.geos, false);
+    bucket.geos.forEach((g) => g.dispose());
+    if (!merged) return;
+    const mesh = new THREE.Mesh(merged, bucket.mat);
+    mesh.castShadow = bucket.cast;
+    mesh.receiveShadow = bucket.recv;
+    scene.add(mesh);
+  });
+
+  // Chargement réel des 6 modèles .glb compressés (Draco + WebP) via GLTFLoader + Box3 auto-fit (Ch. 06)
+  const dracoLoader = new DRACOLoader(loadManager);
+  dracoLoader.setDecoderPath('./js/vendor/three/draco/');
+  const gltfLoader = new GLTFLoader(loadManager);
+  gltfLoader.setDRACOLoader(dracoLoader);
+
+  // Recolorisation chirurgicale du cuir/tissu d'assise en bleu électrique #2F00FF (préserve le bois)
+  function tintUpholsteryTextureToCobalt(mat, mode) {
+    if (!mat || !mat.map || !mat.map.image) return;
+    const img = mat.map.image;
+    const w = img.width || 512, h = img.height || 512;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    const id = ctx.getImageData(0, 0, w, h);
+    const d = id.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      const sat = max > 0 ? (max - min) / max : 0;
+      // sofa_02 : cuir capitonné anthracite neutre (sat < 0.24) -> bleu électrique #2F00FF (laisse les pieds bois chauds)
+      // mid_century_lounge_chair : cuir cognac (sat > 0.20, r > b*1.18) -> bleu électrique #2F00FF (laisse le pied métal chromé)
+      const isLeather = mode === 'sofa'
+        ? (sat < 0.24 && lum < 0.52)
+        : (sat > 0.18 && r > b * 1.18);
+      if (isLeather) {
+        // Teinte bleu indigo architectural profond (cohérent tapis velours & Togo réf. Photo 1 & 2)
+        const shade = clamp(0.32 + lum * 1.25, 0.22, 1.08);
+        d[i]     = clamp(Math.round(38 * shade), 0, 255);
+        d[i + 1] = clamp(Math.round(62 * shade), 0, 255);
+        d[i + 2] = clamp(Math.round(118 * shade), 0, 255);
+      }
+    }
+    ctx.putImageData(id, 0, 0);
+    const newTex = new THREE.CanvasTexture(c);
+    newTex.colorSpace = THREE.SRGBColorSpace;
+    newTex.flipY = mat.map.flipY;
+    newTex.wrapS = mat.map.wrapS;
+    newTex.wrapT = mat.map.wrapT;
+    newTex.anisotropy = maxAniso;
+    mat.map.dispose();
+    mat.map = newTex;
+    mat.needsUpdate = true;
+  }
+
+  function mountGlbAsset(name, tintMode) {
+    const items = glbPlacements[name];
+    if (!items || !items.length) return;
+    gltfLoader.load(
+      `models/${name}.glb`,
+      (gltf) => {
+        const root = gltf.scene;
+        const box = new THREE.Box3().setFromObject(root);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        if (size.y <= 0.0001) return;
+
+        // Préparation unique des matériaux partagés (anisotropie + teinte bleu #2F00FF sur mobilier)
+        const touchedMats = new Set();
+        root.traverse((obj) => {
+          if (obj.isMesh && obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach((m) => {
+              if (touchedMats.has(m)) return;
+              touchedMats.add(m);
+              if (m.map) m.map.anisotropy = maxAniso;
+              if (tintMode) tintUpholsteryTextureToCobalt(m, tintMode);
+              if (name === 'hanging_industrial_lamp' && m.emissive) {
+                m.emissiveIntensity = Math.min(m.emissiveIntensity || 1.2, 1.4);
+              }
+            });
+          }
+        });
+
+        items.forEach((p) => {
+          const clone = root.clone(true);
+          const s = p.targetWidth
+            ? p.targetWidth / Math.max(0.01, Math.max(size.x, size.z))
+            : (p.targetHeight || 1.0) / size.y;
+          clone.scale.setScalar(s);
+          // Recentrage X/Z exact + base posée au millimètre sur Y=0 (Ch. 06 Box3 auto-fit)
+          clone.position.set(-center.x * s, -box.min.y * s, -center.z * s);
+          clone.traverse((obj) => {
+            if (obj.isMesh) {
+              obj.castShadow = !!p.cast && !isLowEnd;
+              obj.receiveShadow = !isLowEnd;
+            }
+          });
+          const holder = new THREE.Group();
+          holder.position.set(p.x, p.y, p.z);
+          holder.rotation.y = p.ry || 0;
+          holder.add(clone);
+          scene.add(holder);
+        });
+        if (!isLowEnd) renderer.shadowMap.needsUpdate = true;
+      },
+      undefined,
+      (err) => console.warn(`[Warehouse3D] GLB load failed (${name}):`, err)
+    );
+  }
+
+  mountGlbAsset('potted_plant_01', null);
+  mountGlbAsset('potted_plant_02', null);
+  mountGlbAsset('mid_century_lounge_chair', 'chair');
+  mountGlbAsset('hanging_industrial_lamp', null);
+  mountGlbAsset('modern_coffee_table_01', null);
+
+  // Compilation des InstancedMesh (boîtes uniformes, ombres de contact -> < 80 draw calls total)
   const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
   boxBatches.forEach((bucket) => {
     const count = bucket.items.length;
@@ -1237,47 +1851,13 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
     scene.add(csMesh);
   }
 
-  if (ficusCardEntries.length) {
-    const fGeo = new THREE.PlaneGeometry(1, 1);
-    const fMesh = new THREE.InstancedMesh(fGeo, matFicusBranch, ficusCardEntries.length);
-    fMesh.castShadow = !isLowEnd;
-    for (let i = 0; i < ficusCardEntries.length; i++) {
-      const e = ficusCardEntries[i];
-      _dummy.position.set(e.x, e.y, e.z);
-      _dummy.rotation.order = 'XYZ';
-      _dummy.rotation.set(e.rx, e.ry, e.rz);
-      _dummy.scale.set(e.sx, e.sy, 1);
-      _dummy.updateMatrix();
-      fMesh.setMatrixAt(i, _dummy.matrix);
-    }
-    fMesh.instanceMatrix.needsUpdate = true;
-    scene.add(fMesh);
-  }
-
-  if (palmFrondEntries.length) {
-    const pGeo = new THREE.PlaneGeometry(1, 1);
-    const pMesh = new THREE.InstancedMesh(pGeo, matPalmFrond, palmFrondEntries.length);
-    pMesh.castShadow = !isLowEnd;
-    for (let i = 0; i < palmFrondEntries.length; i++) {
-      const e = palmFrondEntries[i];
-      _dummy.position.set(e.x, e.y, e.z);
-      _dummy.rotation.order = 'XYZ';
-      _dummy.rotation.set(e.rx, e.ry, e.rz);
-      _dummy.scale.set(e.sx, e.sy, 1);
-      _dummy.updateMatrix();
-      pMesh.setMatrixAt(i, _dummy.matrix);
-    }
-    pMesh.instanceMatrix.needsUpdate = true;
-    scene.add(pMesh);
-  }
-
-  // Éclairage cinéma adaptatif (Ch. 07 + Ch. 10 : budget lumières réduit sur appareils modestes)
-  scene.add(new THREE.HemisphereLight(0xe4ecf5, 0x453b31, isLowEnd ? 0.78 : 0.60));
-  const keyLight = new THREE.DirectionalLight(0xfff7ec, isLowEnd ? 2.10 : 2.30);
+  // Ch. 07 — 1 seule Key DirectionalLight + HDRI scene.environment (zéro PointLights qui aplatissent les ombres)
+  scene.add(new THREE.HemisphereLight(0xf6f6f4, 0x3b3a36, isLowEnd ? 0.68 : 0.52));
+  const keyLight = new THREE.DirectionalLight(0xfcfcf9, isLowEnd ? 2.45 : 3.05);
   keyLight.position.set(-16.0, 22.0, -4.0); keyLight.target.position.set(2.0, 0.0, -14.0); scene.add(keyLight.target);
   if (!isLowEnd) {
     keyLight.castShadow = true;
-    const shadowSize = window.innerWidth <= 768 ? 512 : 2048;
+    const shadowSize = window.innerWidth <= 768 ? 1024 : 2048;
     keyLight.shadow.mapSize.set(shadowSize, shadowSize);
     keyLight.shadow.camera.near = 4; keyLight.shadow.camera.far = 60;
     keyLight.shadow.camera.left = -22; keyLight.shadow.camera.right = 22;
@@ -1285,22 +1865,6 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false }) {
     keyLight.shadow.bias = -0.0005; keyLight.shadow.normalBias = 0.025;
   }
   scene.add(keyLight);
-
-  const warmLights = isLowEnd
-    ? [
-        { pos: [-0.35, 3.15, -5.8], color: 0xffac58, intensity: 24, dist: 22 }
-      ]
-    : [
-        { pos: [-0.35, 3.15, -5.8],  color: 0xffac58, intensity: 22, dist: 16 },
-        { pos: [12.0,  2.65, -11.9], color: 0xff9a3e, intensity: 16, dist: 14 },
-        { pos: [ 8.8,  7.10, -15.5], color: 0xffa852, intensity: 16, dist: 15 },
-        { pos: [-8.2,  3.15, -20.5], color: 0xffa44e, intensity: 16, dist: 16 },
-        { pos: [ 0.0,  3.45, -30.5], color: 0xffe0b4, intensity: 16, dist: 16 }
-      ];
-  warmLights.forEach((wl) => {
-    const pt = new THREE.PointLight(wl.color, wl.intensity, wl.dist, 1.75);
-    pt.position.set(...wl.pos); scene.add(pt);
-  });
 
   // Plans de raycasting WebGL invisibles (alignés au millimètre sur chaque CSS3DObject)
   // pour garantir 100 % d'interactivité sur tous les boutons/liens/inputs sur tous les navigateurs
@@ -1339,9 +1903,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const isCompactUI = () => window.innerWidth <= SPATIAL_BREAKPOINT;
   const isPortrait = () => (window.innerWidth / Math.max(1, window.innerHeight)) < 0.85;
   const getPortraitStrength = () => clamp((1.12 - window.innerWidth / Math.max(1, window.innerHeight)) / 0.66, 0, 1);
-  const computeResponsiveFov = () => {
+  // Ch. 12 Règle 3 : Cadrage photographe (FOV serré 38° desktop / 58° portrait) + compensation exacte des distances de lecture
+  const computeLegacyFov = () => {
     const aspect = window.innerWidth / Math.max(1, window.innerHeight);
     return aspect >= 1.1 ? 50 : clamp(50 + (1.1 - aspect) * 28, 50, 68);
+  };
+  const computeResponsiveFov = () => {
+    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    return aspect >= 1.1 ? 38 : clamp(38 + (1.1 - aspect) * 32, 38, 58);
+  };
+  const getFovComp = () => {
+    const oldF = computeLegacyFov();
+    const newF = computeResponsiveFov();
+    return Math.tan(THREE.MathUtils.degToRad(oldF * 0.5)) / Math.tan(THREE.MathUtils.degToRad(newF * 0.5));
   };
   const getActiveCssScale = () => (isPortrait() ? CSS_SCALE_PORTRAIT : CSS_SCALE_DESKTOP);
   const getSpecCssSize = (spec) => (isPortrait() ? { w: spec.pW, h: spec.pH } : { w: spec.cssW, h: spec.cssH });
@@ -1356,43 +1930,69 @@ document.addEventListener('DOMContentLoaded', () => {
   let isOverview = false;
   let curHeadScale = 0.54;
 
-  // Détection automatique des appareils peu puissants (Ch. 10 & 11 du guide)
+  // Détection automatique des appareils peu puissants (Ch. 10 & 11) + anti-aliasing permanent sur mobile
   const lowCores = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4;
   const lowMem = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4;
   const isLowEnd = !!(reducedMotion || lowMem || (isCompactUI() && lowCores));
 
-  const getMaxDpr = () => (isLowEnd ? 1.0 : (isCompactUI() ? 1.35 : 2));
+  // Antialias toujours actif + DPR >= 1.5 sur téléphone -> bords 3D nets, zéro crénelage
+  const getMaxDpr = () => (isCompactUI() ? (isLowEnd ? 1.5 : 1.75) : 2);
+
+  const emitProgress = (progress, stage) => {
+    window.dispatchEvent(new CustomEvent('warehouse:progress', { detail: { progress, stage } }));
+  };
+  const emitReady = () => {
+    if (window.__WAREHOUSE_READY__) return;
+    window.__WAREHOUSE_READY__ = true;
+    emitProgress(1.0, 'ready');
+    window.dispatchEvent(new CustomEvent('warehouse:ready'));
+  };
 
   if (!hasWebGL()) {
     document.body.classList.add('no-webgl');
     canvas.style.display = 'none';
+    emitReady();
   } else {
     try {
+      emitProgress(0.14, 'init');
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: !(isLowEnd && isCompactUI()),
+        antialias: true,
         alpha: false,
         powerPreference: isLowEnd ? 'low-power' : 'high-performance'
       });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getMaxDpr()));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
-      // AgX Tone Mapping (Ch. 07) : préserve le vrai bleu électrique #2F00FF et les bétons chauds
+      // AgX Tone Mapping (Ch. 07) : préserve le vrai bleu électrique #2F00FF et le béton minéral gris-bleu
       renderer.toneMapping = THREE.AgXToneMapping !== undefined ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 1.06;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       if (!isLowEnd) {
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        // Architecture & lumières statiques -> shadow map calculée une fois, zéro coût par frame
         renderer.shadowMap.autoUpdate = false;
         renderer.shadowMap.needsUpdate = true;
       } else {
         renderer.shadowMap.enabled = false;
       }
 
-      threeCtx = buildWarehouseHome(canvas, renderer, { isLowEnd });
+      threeCtx = buildWarehouseHome(canvas, renderer, {
+        isLowEnd,
+        onProgress: emitProgress,
+        onAssetsLoaded: () => {
+          if (renderer && !isLowEnd) renderer.shadowMap.needsUpdate = true;
+          requestAnimationFrame(() => requestAnimationFrame(emitReady));
+        }
+      });
       threeCtx.camera.fov = computeResponsiveFov();
       threeCtx.camera.updateProjectionMatrix();
+      window.__WAREHOUSE_STATS__ = () => ({
+        calls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
+        geometries: renderer.info.memory.geometries,
+        textures: renderer.info.memory.textures,
+        fov: threeCtx.camera.fov
+      });
       if (!isLowEnd) {
         setTimeout(() => { if (renderer) renderer.shadowMap.needsUpdate = true; }, 750);
       }
@@ -1411,6 +2011,7 @@ document.addEventListener('DOMContentLoaded', () => {
       console.warn('[Warehouse3D] WebGL fallback:', err);
       document.body.classList.add('no-webgl');
       canvas.style.display = 'none';
+      emitReady();
     }
   }
 
@@ -1523,10 +2124,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let lastTime = 0;
   let isTabVisible = !document.hidden;
+  let isCanvasInView = true;
   document.addEventListener('visibilitychange', () => {
     isTabVisible = !document.hidden;
     if (isTabVisible) lastTime = performance.now();
   });
+  // Ch. 10 : pause automatique du rendu WebGL si le canvas sort du viewport
+  if ('IntersectionObserver' in window) {
+    const canvasIo = new IntersectionObserver((entries) => {
+      isCanvasInView = !!(entries[0] && entries[0].isIntersecting);
+      if (isCanvasInView) lastTime = performance.now();
+    }, { threshold: 0.01 });
+    canvasIo.observe(canvas);
+  }
 
   // --------------------------------------------------------------------------
   // MODE PAGE SECONDAIRE : parcours.html
@@ -1631,6 +2241,8 @@ document.addEventListener('DOMContentLoaded', () => {
         el.style.width = `${sz.w}px`;
         el.style.height = `${sz.h}px`;
         el.style.userSelect = 'auto';
+        const inner = el.querySelector('.station-inner');
+        if (inner) { inner.style.transform = ''; inner.style.opacity = ''; }
 
         const obj = new CSS3DObject(el);
         const s = (spec.worldW * scale3d) / sz.w;
@@ -1671,16 +2283,24 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --------------------------------------------------------------------------
-  // DOCK SPATIAL + VUE [atelier] (DA harmonisée [ ... ], zéro info d'axe)
+  // LIGNE DE NAVIGATION BASSE ALIGNÉE + VUE [studio] (noms des sections uniquement)
   // --------------------------------------------------------------------------
   const dock = document.createElement('nav');
   dock.className = 'wh-dock';
-  dock.setAttribute('aria-label', 'Navigation spatiale de l’atelier');
+  dock.setAttribute('aria-label', 'Navigation spatiale du studio');
   dock.innerHTML = `
-    <button type="button" class="wh-step-btn" id="whPrevBtn" aria-label="Zone précédente">←</button>
-    <span class="wh-depth-readout" id="whAxisReadout">hall · 1/7</span>
-    <div class="wh-dock-nav" id="whDockNav"></div>
-    <button type="button" class="wh-step-btn" id="whNextBtn" aria-label="Zone suivante">→</button>
+    <div class="wh-dock-left">
+      <span class="wh-dock-meta" id="whDockMeta">génie civil — nancy</span>
+    </div>
+    <div class="wh-dock-center">
+      <button type="button" class="wh-step-btn" id="whPrevBtn" aria-label="Zone précédente">←</button>
+      <span class="wh-depth-readout" id="whAxisReadout">hall · 1/7</span>
+      <div class="wh-dock-nav" id="whDockNav"></div>
+      <button type="button" class="wh-step-btn" id="whNextBtn" aria-label="Zone suivante">→</button>
+    </div>
+    <div class="wh-dock-right">
+      <button type="button" class="wh-dock-cta" id="whDockCta">portfolio</button>
+    </div>
   `;
   document.body.appendChild(dock);
 
@@ -1688,6 +2308,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const prevBtn = document.getElementById('whPrevBtn');
   const nextBtn = document.getElementById('whNextBtn');
   const axisReadout = document.getElementById('whAxisReadout');
+  const dockMeta = document.getElementById('whDockMeta');
+  const dockCta = document.getElementById('whDockCta');
 
   const overview = document.createElement('div');
   overview.className = 'wh-overview';
@@ -1697,8 +2319,8 @@ document.addEventListener('DOMContentLoaded', () => {
   overview.setAttribute('aria-hidden', 'true');
   overview.innerHTML = `
     <div class="wh-overview-head">
-      <h2 class="wh-overview-title" id="whOverviewTitle">Plan du Warehouse Home</h2>
-      <span class="wh-overview-hint" id="whOverviewHint">Cliquer un objet du loft pour y voler en 3D · Échap pour fermer</span>
+      <h2 class="wh-overview-title" id="whOverviewTitle">Studio</h2>
+      <span class="wh-overview-hint" id="whOverviewHint">Cliquer une section · Échap pour fermer</span>
     </div>
     <div class="wh-overview-grid" id="whOverviewGrid"></div>
   `;
@@ -1711,9 +2333,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const en = getLang() === 'en';
     const titleEl = document.getElementById('whOverviewTitle');
     const hintEl = document.getElementById('whOverviewHint');
-    if (titleEl) titleEl.textContent = en ? 'Warehouse Home Floorplan' : 'Plan du Warehouse Home';
-    if (hintEl) hintEl.textContent = en ? 'Click an object in the loft to fly up to it · Esc to close' : 'Cliquer un objet du loft pour y voler en 3D · Échap pour fermer';
-    if (atelierBtn) atelierBtn.textContent = isOverview ? (en ? 'close' : 'fermer') : (en ? 'studio' : 'atelier');
+    if (titleEl) titleEl.textContent = 'Studio';
+    if (hintEl) hintEl.textContent = en ? 'Select a section · Esc to close' : 'Sélectionner une section · Échap pour fermer';
+    if (atelierBtn) atelierBtn.textContent = isOverview ? (en ? 'close' : 'fermer') : 'studio';
+    if (dockMeta) dockMeta.textContent = en ? 'civil engineering — nancy' : 'génie civil — nancy';
+    if (dockCta) dockCta.textContent = 'portfolio';
 
     dockNav.innerHTML = ROOMS.map((r) => `
       <button type="button" class="wh-bay-btn${r.index === currentIndex ? ' is-active' : ''}" data-wh-goto="${r.index}">${en ? r.labelEn : r.labelFr}</button>
@@ -1721,13 +2345,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     overviewGrid.innerHTML = ROOMS.map((r) => `
       <button type="button" class="wh-room-card${r.index === currentIndex ? ' is-current' : ''}" data-wh-enter="${r.index}">
-        <div class="wh-room-card-top">
-          <span class="wh-room-code">${r.code}</span>
-        </div>
-        <div class="wh-room-card-body">
-          <div class="wh-room-card-name">${en ? r.titleEn : r.titleFr}</div>
-          <p class="wh-room-card-desc">${en ? r.descEn : r.descFr}</p>
-        </div>
+        <span class="wh-room-card-name">${en ? r.titleEn : r.titleFr}</span>
       </button>
     `).join('');
 
@@ -1740,6 +2358,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (axisReadout) {
       const lbl = en ? room.labelEn : room.labelFr;
       axisReadout.textContent = `${lbl} · ${currentIndex + 1}/${ROOMS.length}`;
+    }
+    if (dockMeta) dockMeta.style.opacity = currentIndex === 0 ? '1' : '0.45';
+    if (dockCta) {
+      dockCta.style.opacity = currentIndex === 0 ? '1' : '0';
+      dockCta.style.pointerEvents = currentIndex === 0 ? 'auto' : 'none';
     }
     if (prevBtn) prevBtn.disabled = currentIndex <= 0;
     if (nextBtn) nextBtn.disabled = currentIndex >= ROOMS.length - 1;
@@ -1757,7 +2380,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.classList.toggle('warehouse-overview', isOverview);
     overview.setAttribute('aria-hidden', isOverview ? 'false' : 'true');
     const en = getLang() === 'en';
-    if (atelierBtn) atelierBtn.textContent = isOverview ? (en ? 'close' : 'fermer') : (en ? 'studio' : 'atelier');
+    if (atelierBtn) atelierBtn.textContent = isOverview ? (en ? 'close' : 'fermer') : 'studio';
   }
 
   let wheelVel = 0;
@@ -1847,6 +2470,7 @@ document.addEventListener('DOMContentLoaded', () => {
   dock.addEventListener('click', (e) => {
     const bay = e.target.closest('[data-wh-goto]');
     if (bay) { goToRoom(Number(bay.dataset.whGoto)); return; }
+    if (e.target.closest('#whDockCta')) { goToRoom(1); return; }
     if (e.target.closest('#whPrevBtn')) { goToRoom(currentIndex - 1); return; }
     if (e.target.closest('#whNextBtn')) { goToRoom(currentIndex + 1); return; }
     if (isCompactUI() && e.target.closest('#whAxisReadout')) {
@@ -1999,7 +2623,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const dist = Math.abs(rect.top + rect.height * 0.35 - vh * 0.45);
         if (dist < bestDist) { bestDist = dist; bestIdx = i; }
       });
-      if (bestIdx !== currentIndex) { currentIndex = bestIdx; syncDockState(ROOMS[currentIndex].axis); }
+      if (bestIdx !== currentIndex) { currentIndex = bestIdx; syncDockState(); }
     },
     { passive: true }
   );
@@ -2038,14 +2662,15 @@ document.addEventListener('DOMContentLoaded', () => {
       stageEl.style.zIndex = heroAlpha > 0.3 ? '18' : '1';
     }
 
-    // 3. Occlusion géométrique stricte + masquage réel des surfaces hors champ
+    // 3. Occlusion géométrique stricte + allumage progressif de l'écran Manifeste
     cssSurfaces.forEach(({ spec, el, obj }) => {
       const canSee = isOverview ? spec.allowOverview : spec.isVisible(t, camPos);
       obj.visible = canSee;
       el.classList.toggle('is-hidden-3d', !canSee);
-      el.style.opacity = canSee ? (isOverview ? '0.92' : '1') : '0';
+      const fade = (!isOverview && typeof spec.fadeAlpha === 'function') ? spec.fadeAlpha(t) : 1;
+      el.style.opacity = canSee ? (isOverview ? '0.92' : fade.toFixed(3)) : '0';
 
-      const isFocused = !isOverview && canSee && currentIndex === spec.index;
+      const isFocused = !isOverview && canSee && currentIndex === spec.index && fade > 0.35;
       const allowClick = !isOverview && canSee && (isFocused || currentIndex === 0);
       el.style.pointerEvents = allowClick ? 'auto' : 'none';
       el.classList.toggle('is-focused-object', isFocused);
@@ -2076,7 +2701,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function tick(now) {
     requestAnimationFrame(tick);
-    if (!isTabVisible) return;
+    if (!isTabVisible || !isCanvasInView) return;
 
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.08) : 0.016;
     lastTime = now;
@@ -2101,7 +2726,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (renderer && threeCtx) {
-      sampleKeyframes(CAM_KEYFRAMES, curT, pathPos, pathLook, getPortraitStrength());
+      sampleKeyframes(CAM_KEYFRAMES, curT, pathPos, pathLook, getPortraitStrength(), getFovComp());
       const desiredPos = isOverview ? OVERVIEW_CAM.pos : pathPos;
       const desiredLook = isOverview ? OVERVIEW_CAM.look : pathLook;
 

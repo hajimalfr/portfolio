@@ -27,6 +27,10 @@
     const preStage = document.getElementById('preSigStage');
     const preText = document.getElementById('preSigText');
     const headerSig = document.getElementById('headerSigSvg');
+    const preMeta = document.getElementById('preLoaderMeta');
+    const preFill = document.getElementById('preProgressFill');
+    const preStatus = document.getElementById('preLoaderStatus');
+    const prePct = document.getElementById('preLoaderPct');
 
     const KNOWN_ROOM_HASHES = new Set([
       '#hall', '#parcours', '#terrain', '#manifeste', '#tsunami', '#voyages', '#contact',
@@ -50,24 +54,90 @@
 
     if (preloader && !shouldSkipPreloader && preStage && preText && headerSig) {
       let skipped = false;
+      let strokeDone = false;
+      let sceneReady = !document.getElementById('warehouseCanvas');
+      let glideStarted = false;
+      let targetProgress = 0.08;
+      let displayProgress = 0.0;
+      let progressRaf = null;
       const runningAnims = [];
       const EASE_PEN = 'cubic-bezier(0.32, 0.04, 0.22, 1)';
       const EASE_FLIP = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
+      const isEnLang = () => (document.documentElement.lang || '').toLowerCase().startsWith('en');
+      const STAGE_LABELS = {
+        init:     { fr: 'initialisation du studio', en: 'initializing studio' },
+        textures: { fr: 'matières & béton brut',    en: 'raw concrete & textures' },
+        lighting: { fr: 'lumière & espace 3d',      en: 'lighting & 3d space' },
+        ready:    { fr: 'studio prêt',              en: 'studio ready' }
+      };
+      let currentStageKey = 'init';
+
       document.body.classList.add('is-preloading');
       headerSig.style.opacity = '0';
+
+      function updateProgressUI() {
+        if (skipped || glideStarted) {
+          progressRaf = null;
+          return;
+        }
+        // Progression vivante continue : rassure immédiatement le visiteur que la scène charge
+        const cap = sceneReady ? 1.0 : Math.min(0.96, Math.max(targetProgress, displayProgress + 0.0022));
+        displayProgress += (cap - displayProgress) * (sceneReady ? 0.16 : 0.09);
+        if (sceneReady && displayProgress > 0.992) displayProgress = 1.0;
+
+        const pctInt = Math.min(100, Math.max(0, Math.round(displayProgress * 100)));
+        if (preFill) preFill.style.transform = `scaleX(${Math.min(1, displayProgress).toFixed(4)})`;
+        if (prePct) prePct.textContent = `${String(pctInt).padStart(2, '0')}%`;
+        if (preStatus) {
+          const pack = STAGE_LABELS[currentStageKey] || STAGE_LABELS.init;
+          preStatus.textContent = isEnLang() ? pack.en : pack.fr;
+        }
+
+        if (strokeDone && sceneReady && displayProgress >= 0.995) {
+          progressRaf = null;
+          triggerFlipGlide();
+          return;
+        }
+        progressRaf = requestAnimationFrame(updateProgressUI);
+      }
+
+      const onWarehouseProgress = (e) => {
+        const d = (e && e.detail) || {};
+        if (typeof d.progress === 'number') {
+          targetProgress = Math.max(targetProgress, Math.min(1, d.progress));
+        }
+        if (d.stage && STAGE_LABELS[d.stage]) {
+          currentStageKey = d.stage;
+        }
+      };
+
+      const onWarehouseReady = () => {
+        sceneReady = true;
+        targetProgress = 1.0;
+        currentStageKey = 'ready';
+      };
+
+      window.addEventListener('warehouse:progress', onWarehouseProgress);
+      window.addEventListener('warehouse:ready', onWarehouseReady);
+
+      // Si warehouse-3d était déjà prêt avant l'écoute
+      if (window.__WAREHOUSE_READY__) onWarehouseReady();
+
+      // Garde-fou réseau lent : ne jamais bloquer indéfiniment (max 6.8s)
+      const readyFailsafe = setTimeout(() => {
+        onWarehouseReady();
+      }, 6800);
 
       function computeSigEndTransform() {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        // Centre le stage exactement au milieu du viewport à scale(1)
         preStage.style.left = '50%';
         preStage.style.top = '50%';
         preStage.style.transform = 'translate3d(-50%, -50%, 0) scale(1)';
 
         const bigRect = preText.getBoundingClientRect();
         const headRect = headerSig.getBoundingClientRect();
-        // L'image header (signature-h.svg) est tournée à -46° (ratio 284.6 x 112.9 vs 174.7 x 225.8)
         const rotatedBigW = bigRect.width * (284.6 / 174.7);
         const endScale = Math.max(0.08, headRect.width / Math.max(rotatedBigW, 1));
         const dx = (headRect.left + headRect.width / 2) - (vw / 2);
@@ -76,13 +146,17 @@
       }
 
       function cleanupListeners() {
+        clearTimeout(readyFailsafe);
+        if (progressRaf) { cancelAnimationFrame(progressRaf); progressRaf = null; }
+        window.removeEventListener('warehouse:progress', onWarehouseProgress);
+        window.removeEventListener('warehouse:ready', onWarehouseReady);
         window.removeEventListener('pointerdown', skipPreloader);
         window.removeEventListener('keydown', skipPreloader);
         window.removeEventListener('wheel', skipPreloader);
       }
 
       function skipPreloader() {
-        if (skipped) return;
+        if (skipped || !sceneReady) return;
         skipped = true;
         markEntered();
         cleanupListeners();
@@ -91,56 +165,73 @@
         });
         document.body.classList.remove('is-preloading');
         headerSig.style.opacity = '';
-        preloader.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }).onfinish = () => {
+        preloader.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).onfinish = () => {
           preloader.classList.add('done');
         };
       }
 
-      window.addEventListener('pointerdown', skipPreloader, { once: true });
-      window.addEventListener('keydown', skipPreloader, { once: true });
-      window.addEventListener('wheel', skipPreloader, { once: true, passive: true });
+      window.addEventListener('pointerdown', skipPreloader);
+      window.addEventListener('keydown', skipPreloader);
+      window.addEventListener('wheel', skipPreloader, { passive: true });
+
+      function triggerFlipGlide() {
+        if (skipped || glideStarted) return;
+        glideStarted = true;
+        if (preMeta) {
+          const metaFade = preMeta.animate(
+            [{ opacity: 1, transform: 'translate3d(-50%, 0, 0)' }, { opacity: 0, transform: 'translate3d(-50%, 8px, 0)' }],
+            { duration: 260, easing: 'ease', fill: 'forwards' }
+          );
+          runningAnims.push(metaFade);
+        }
+
+        setTimeout(() => {
+          if (skipped) return;
+          const endTransform = computeSigEndTransform();
+
+          const bgFade = preloader.animate(
+            [{ backgroundColor: '#F5F5F6' }, { backgroundColor: 'rgba(245, 245, 246, 0)' }],
+            { duration: 520, delay: 90, easing: 'ease', fill: 'forwards' }
+          );
+          runningAnims.push(bgFade);
+
+          setTimeout(() => {
+            if (!skipped) document.body.classList.remove('is-preloading');
+          }, 140);
+
+          const glide = preStage.animate(
+            [
+              { transform: 'translate3d(-50%, -50%, 0) rotate(0deg) scale(1)' },
+              { transform: endTransform }
+            ],
+            { duration: 760, easing: EASE_FLIP, fill: 'forwards' }
+          );
+          runningAnims.push(glide);
+
+          glide.onfinish = () => {
+            if (skipped) return;
+            markEntered();
+            cleanupListeners();
+            headerSig.style.opacity = '';
+            requestAnimationFrame(() => {
+              preloader.classList.add('done');
+            });
+          };
+        }, 180);
+      }
 
       const startPreloader = () => {
         if (skipped) return;
         const mask1 = document.getElementById('sigMaskPath1');
         const mask2 = document.getElementById('sigMaskPath2');
-        let endTransform = computeSigEndTransform();
+        computeSigEndTransform();
+        progressRaf = requestAnimationFrame(updateProgressUI);
 
-        const runFlipGlide = () => {
-          if (skipped) return;
-          setTimeout(() => {
-            if (skipped) return;
-            endTransform = computeSigEndTransform();
-
-            const bgFade = preloader.animate(
-              [{ backgroundColor: '#F5F5F6' }, { backgroundColor: 'rgba(245, 245, 246, 0)' }],
-              { duration: 460, delay: 70, easing: 'ease', fill: 'forwards' }
-            );
-            runningAnims.push(bgFade);
-
-            setTimeout(() => {
-              if (!skipped) document.body.classList.remove('is-preloading');
-            }, 120);
-
-            const glide = preStage.animate(
-              [
-                { transform: 'translate3d(-50%, -50%, 0) rotate(0deg) scale(1)' },
-                { transform: endTransform }
-              ],
-              { duration: 720, easing: EASE_FLIP, fill: 'forwards' }
-            );
-            runningAnims.push(glide);
-
-            glide.onfinish = () => {
-              if (skipped) return;
-              markEntered();
-              cleanupListeners();
-              headerSig.style.opacity = '';
-              requestAnimationFrame(() => {
-                preloader.classList.add('done');
-              });
-            };
-          }, 200);
+        const onStrokeComplete = () => {
+          strokeDone = true;
+          if (sceneReady && displayProgress >= 0.995) {
+            triggerFlipGlide();
+          }
         };
 
         if (mask1 && mask2 && typeof mask1.getTotalLength === 'function') {
@@ -155,22 +246,22 @@
 
           const stroke1Anim = mask1.animate(
             [{ strokeDashoffset: len1 }, { strokeDashoffset: 0 }],
-            { duration: 1050, delay: 100, easing: EASE_PEN, fill: 'forwards' }
+            { duration: 1180, delay: 120, easing: EASE_PEN, fill: 'forwards' }
           );
           const stroke2Anim = mask2.animate(
             [{ strokeDashoffset: len2 }, { strokeDashoffset: 0 }],
-            { duration: 520, delay: 1260, easing: EASE_PEN, fill: 'forwards' }
+            { duration: 580, delay: 1400, easing: EASE_PEN, fill: 'forwards' }
           );
           runningAnims.push(stroke1Anim, stroke2Anim);
-          stroke2Anim.onfinish = runFlipGlide;
+          stroke2Anim.onfinish = onStrokeComplete;
         } else {
           preStage.classList.add('is-ready');
           const writeAnim = preText.animate(
             [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }],
-            { duration: 880, delay: 90, easing: EASE_PEN, fill: 'forwards' }
+            { duration: 960, delay: 90, easing: EASE_PEN, fill: 'forwards' }
           );
           runningAnims.push(writeAnim);
-          writeAnim.onfinish = runFlipGlide;
+          writeAnim.onfinish = onStrokeComplete;
         }
       };
 
@@ -284,7 +375,7 @@
 
     // Transition douce des stations sur PC uniquement (sur mobile : 0 transform JS pour scroll natif 60fps)
     function updateDesktopTransitions() {
-      if (!stageEl || reducedMotion || document.body.classList.contains('warehouse-mode')) return;
+      if (!stageEl || reducedMotion || document.body.classList.contains('warehouse-mode') || document.getElementById('warehouseCanvas')) return;
       if (isMobileScroll()) {
         stations.forEach((st) => {
           const inner = st.querySelector('.station-inner');
