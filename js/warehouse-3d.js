@@ -1937,6 +1937,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Mode 3D intégral actif sur PC ET mobile dès que WebGL est prêt (zéro fallback 2D sur téléphone !)
   const isSpatialDesktop = () => !isParcoursSubpage && !!threeCtx;
+  const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && window.innerWidth <= 1024);
+  const useNativeMobileScroll = () => isSpatialDesktop() && isTouchDevice();
+  const getMaxNativeScroll = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const scrollNativeToT = (tVal, immediate) => {
+    const y = (clamp(tVal, 0, MAX_T) / MAX_T) * getMaxNativeScroll();
+    window.scrollTo({ top: y, behavior: immediate ? 'auto' : 'smooth' });
+  };
+  let nativeTrackEl = null;
+  function syncNativeMobileScroll() {
+    const active = useNativeMobileScroll();
+    document.documentElement.classList.toggle('wh-native-scroll', active);
+    document.body.classList.toggle('wh-native-scroll', active);
+    if (active && !nativeTrackEl) {
+      nativeTrackEl = document.createElement('div');
+      nativeTrackEl.className = 'wh-scroll-track';
+      nativeTrackEl.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(nativeTrackEl);
+    }
+  }
   const getLang = () => (document.documentElement.lang === 'en' ? 'en' : 'fr');
 
   let targetT = 0;
@@ -2415,6 +2434,7 @@ document.addEventListener('DOMContentLoaded', () => {
       wheelVel = 0;
       targetT = room.tSnap;
       if (options.immediate) curT = room.tSnap;
+      if (useNativeMobileScroll()) scrollNativeToT(targetT, !!options.immediate);
     } else {
       const el = document.getElementById(room.id);
       if (el) {
@@ -2429,6 +2449,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const vRoom = ROOMS[5];
     wheelVel = 0;
     targetT = lerp(vRoom.tStart, vRoom.tEnd, clamp(ratio, 0, 1));
+    if (useNativeMobileScroll()) scrollNativeToT(targetT, false);
   }
 
   window.WarehouseNav = {
@@ -2559,6 +2580,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener(
     'touchstart',
     (e) => {
+      if (useNativeMobileScroll()) return;
       if (!isSpatialDesktop() || document.body.classList.contains('is-preloading') || isOverview) return;
       if (e.touches.length !== 1) return;
       const tEl = e.target;
@@ -2631,6 +2653,12 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener(
     'scroll',
     () => {
+      if (useNativeMobileScroll()) {
+        if (!isOverview && !document.body.classList.contains('is-preloading')) {
+          targetT = clamp((window.scrollY / getMaxNativeScroll()) * MAX_T, 0, MAX_T);
+        }
+        return;
+      }
       if (isSpatialDesktop()) {
         if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0);
         return;
@@ -2817,6 +2845,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   syncCss3dMount();
+  syncNativeMobileScroll();
   if (window.VoyagesCarouselController && window.VoyagesCarouselController.refresh) {
     window.VoyagesCarouselController.refresh();
   }
