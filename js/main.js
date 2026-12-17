@@ -20,16 +20,15 @@
     try { localStorage.removeItem('portfolio_theme'); } catch (_) {}
 
     /* ----------------------------------------------------------------------
-       0. PRELOADER SIGNATURE UNIFIÉE (Caveat 600 + soulignement bleu) -> FLIP HEADER
-       Même police, même graisse et même soulignement du début à la fin : zéro saut.
+       0. PRELOADER SIGNATURE VECTORIELLE (SVG) -> FLIP HEADER
+       Même tracé vectoriel du début à la fin : zéro pixelisation, zéro saut.
        ---------------------------------------------------------------------- */
     const preloader = document.getElementById('preloader');
     const preStage = document.getElementById('preSigStage');
     const preText = document.getElementById('preSigText');
-    const preLine = document.getElementById('preSigLine');
     const headerSig = document.getElementById('headerSigSvg');
 
-    if (preloader && !reducedMotion && preStage && preText && preLine && headerSig) {
+    if (preloader && !reducedMotion && preStage && preText && headerSig) {
       let skipped = false;
       const runningAnims = [];
       const EASE_PEN = 'cubic-bezier(0.32, 0.04, 0.22, 1)';
@@ -46,9 +45,9 @@
         preStage.style.top = '50%';
         preStage.style.transform = 'translate3d(-50%, -50%, 0) scale(1)';
 
-        const bigRect = preStage.getBoundingClientRect();
+        const bigRect = preText.getBoundingClientRect();
         const headRect = headerSig.getBoundingClientRect();
-        const endScale = Math.max(0.15, headRect.width / Math.max(bigRect.width, 1));
+        const endScale = Math.max(0.12, headRect.height / Math.max(bigRect.height, 1));
         const dx = (headRect.left + headRect.width / 2) - (vw / 2);
         const dy = (headRect.top + headRect.height / 2) - (vh / 2);
         return `translate3d(calc(-50% + ${dx.toFixed(2)}px), calc(-50% + ${dy.toFixed(2)}px), 0) scale(${endScale.toFixed(4)})`;
@@ -80,30 +79,18 @@
 
       const startPreloader = () => {
         if (skipped) return;
+        const mask1 = document.getElementById('sigMaskPath1');
+        const mask2 = document.getElementById('sigMaskPath2');
         let endTransform = computeSigEndTransform();
-        preStage.classList.add('is-ready');
 
-        const writeAnim = preText.animate(
-          [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }],
-          { duration: 920, delay: 90, easing: EASE_PEN, fill: 'forwards' }
-        );
-        const lineAnim = preLine.animate(
-          [
-            { transform: 'rotate(-1.2deg) scaleX(0)' },
-            { transform: 'rotate(-1.2deg) scaleX(1)' }
-          ],
-          { duration: 300, delay: 920, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
-        );
-        runningAnims.push(writeAnim, lineAnim);
-
-        lineAnim.onfinish = () => {
+        const runFlipGlide = () => {
           if (skipped) return;
           setTimeout(() => {
             if (skipped) return;
             endTransform = computeSigEndTransform();
 
             const bgFade = preloader.animate(
-              [{ backgroundColor: '#F7F5F0' }, { backgroundColor: 'rgba(247, 245, 240, 0)' }],
+              [{ backgroundColor: '#F5F5F6' }, { backgroundColor: 'rgba(245, 245, 246, 0)' }],
               { duration: 460, delay: 70, easing: 'ease', fill: 'forwards' }
             );
             runningAnims.push(bgFade);
@@ -117,7 +104,7 @@
                 { transform: 'translate3d(-50%, -50%, 0) scale(1)' },
                 { transform: endTransform }
               ],
-              { duration: 600, easing: EASE_FLIP, fill: 'forwards' }
+              { duration: 720, easing: EASE_FLIP, fill: 'forwards' }
             );
             runningAnims.push(glide);
 
@@ -129,15 +116,44 @@
                 preloader.classList.add('done');
               });
             };
-          }, 140);
+          }, 200);
         };
+
+        if (mask1 && mask2 && typeof mask1.getTotalLength === 'function') {
+          const len1 = mask1.getTotalLength() + 6;
+          const len2 = mask2.getTotalLength() + 6;
+          mask1.style.strokeDasharray = `${len1}`;
+          mask1.style.strokeDashoffset = `${len1}`;
+          mask2.style.strokeDasharray = `${len2}`;
+          mask2.style.strokeDashoffset = `${len2}`;
+
+          preStage.classList.add('is-ready');
+
+          const stroke1Anim = mask1.animate(
+            [{ strokeDashoffset: len1 }, { strokeDashoffset: 0 }],
+            { duration: 1050, delay: 100, easing: EASE_PEN, fill: 'forwards' }
+          );
+          const stroke2Anim = mask2.animate(
+            [{ strokeDashoffset: len2 }, { strokeDashoffset: 0 }],
+            { duration: 520, delay: 1260, easing: EASE_PEN, fill: 'forwards' }
+          );
+          runningAnims.push(stroke1Anim, stroke2Anim);
+          stroke2Anim.onfinish = runFlipGlide;
+        } else {
+          preStage.classList.add('is-ready');
+          const writeAnim = preText.animate(
+            [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }],
+            { duration: 880, delay: 90, easing: EASE_PEN, fill: 'forwards' }
+          );
+          runningAnims.push(writeAnim);
+          writeAnim.onfinish = runFlipGlide;
+        }
       };
 
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => requestAnimationFrame(startPreloader));
-      } else {
+      const waitImg = (img) => (img && img.decode ? img.decode().catch(() => {}) : Promise.resolve());
+      waitImg(headerSig).then(() => {
         requestAnimationFrame(startPreloader);
-      }
+      });
     } else if (preloader) {
       preloader.classList.add('done');
       if (headerSig) headerSig.style.opacity = '';
@@ -418,6 +434,53 @@
         setTimeout(() => {
           copyEmailTag.textContent = copyText;
         }, 1800);
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       5. FORMULAIRE DE CONTACT (AJAX FormSubmit + honeypot anti-spam)
+       ---------------------------------------------------------------------- */
+    const contactForm = document.getElementById('contactForm');
+    const cfSubmit = document.getElementById('cfSubmit');
+    const cfStatus = document.getElementById('cfStatus');
+
+    if (contactForm && cfSubmit && cfStatus) {
+      contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const t = (k, fallback) => (window.PortfolioI18n ? window.PortfolioI18n.t(k) : fallback);
+        const fd = new FormData(contactForm);
+        const name = String(fd.get('name') || '').trim();
+        const email = String(fd.get('email') || '').trim();
+        const message = String(fd.get('message') || '').trim();
+
+        if (!name || !email || !message || !contactForm.checkValidity()) {
+          cfStatus.textContent = t('cf.errFields', 'Merci de remplir tous les champs.');
+          cfStatus.className = 'cf-status is-error';
+          return;
+        }
+
+        cfSubmit.disabled = true;
+        cfSubmit.textContent = t('cf.sending', 'Envoi en cours...');
+        cfStatus.textContent = '';
+        cfStatus.className = 'cf-status';
+
+        try {
+          const res = await fetch('https://formsubmit.co/ajax/victorvalroff@hotmail.com', {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: fd
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          contactForm.reset();
+          cfStatus.textContent = t('cf.sent', 'Message envoyé.');
+          cfStatus.className = 'cf-status is-ok';
+        } catch (_) {
+          cfStatus.textContent = t('cf.errNet', 'Erreur d’envoi — écrivez directement à victorvalroff@hotmail.com.');
+          cfStatus.className = 'cf-status is-error';
+        } finally {
+          cfSubmit.disabled = false;
+          cfSubmit.textContent = t('cf.send', 'Envoyer le message');
+        }
       });
     }
 

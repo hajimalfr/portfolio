@@ -175,9 +175,8 @@
 
       const pct = (pos / Math.max(1, total - 1)) * 100;
       if (rulerCursor) rulerCursor.style.left = `${pct.toFixed(2)}%`;
-      if (coordEl) coordEl.textContent = `POS ${(pct * 7.6).toFixed(1).padStart(5, '0')}mm`;
-
       const nearest = clamp(Math.round(pos), 0, total - 1);
+      if (coordEl) coordEl.textContent = `${String(nearest + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
       if (nearest !== activeIdx) {
         activeIdx = nearest;
         updateCaption(activeIdx);
