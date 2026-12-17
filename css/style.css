@@ -4570,3 +4570,278 @@ a.cert-row-link:hover .cert-name {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .preloader { display: none !important; }
 }
+
+
+/* ==========================================================================
+   AWWWARDS EDITORIAL MICRO-INTERACTIONS (Suisse / Minérale, 60fps)
+   Périmètre : #station-5 (Parcours), #station-cert (Certifications),
+   #station-3 (Engagement), #station-6 (Contact & CV).
+   Strictement exclu : #station-0 (Hero), #station-4 (Manifeste), #station-2 (Voyages).
+   ========================================================================== */
+
+/* 1. Kinetic Slot-Roll (glissement vertical typographique expo-out) */
+.aw-slot-trigger .aw-slot-wrap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1.25;
+}
+
+.aw-slot-trigger .aw-slot-line {
+  display: block;
+  transition: transform 0.42s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform;
+}
+
+.aw-slot-trigger .aw-slot-b {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  color: var(--tsunami);
+}
+
+#station-6 #cfSubmit.aw-slot-trigger .aw-slot-b {
+  color: #FFFFFF;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .aw-slot-trigger:hover .aw-slot-a,
+  .aw-slot-trigger:focus-visible .aw-slot-a,
+  .cert-row-link:hover .aw-slot-trigger .aw-slot-a,
+  .contact-row:hover .aw-slot-trigger .aw-slot-a {
+    transform: translateY(-100%);
+  }
+
+  .aw-slot-trigger:hover .aw-slot-b,
+  .aw-slot-trigger:focus-visible .aw-slot-b,
+  .cert-row-link:hover .aw-slot-trigger .aw-slot-b,
+  .contact-row:hover .aw-slot-trigger .aw-slot-b {
+    transform: translateY(-100%);
+  }
+}
+
+/* 2. #station-5 (Parcours & Formation) : Filet structurel au scroll + Editorial Focus Dimming */
+#station-5 .traj-grid {
+  position: relative;
+  padding-top: 22px;
+  transform: skewY(var(--aw-skew, 0deg));
+  will-change: transform;
+}
+
+#station-5 .traj-grid::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(18, 18, 18, 0.12);
+}
+
+#station-5 .traj-grid::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: var(--tsunami);
+  transform-origin: left center;
+  transform: scaleX(var(--aw-line-p, 0));
+  will-change: transform;
+}
+
+#station-5 .traj-step {
+  transform: translate3d(0, var(--aw-step-y, 0px), 0);
+  will-change: transform, opacity;
+  transition:
+    opacity 0.36s cubic-bezier(0.19, 1, 0.22, 1),
+    border-color 0.3s ease;
+}
+
+#station-5 .traj-code {
+  transition: color 0.3s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #station-5 .traj-grid:has(.traj-step:hover) .traj-step:not(:hover) {
+    opacity: 0.42;
+  }
+
+  #station-5 .traj-step:hover {
+    transform: translate3d(0, calc(var(--aw-step-y, 0px) - 5px), 0);
+    transition:
+      opacity 0.36s cubic-bezier(0.19, 1, 0.22, 1),
+      transform 0.38s cubic-bezier(0.19, 1, 0.22, 1),
+      border-color 0.3s ease;
+  }
+
+  #station-5 .traj-step:hover .traj-code {
+    color: var(--tsunami);
+  }
+}
+
+/* Kinetic heading horizontal drift & split-column scroll parallax */
+#station-5 .st-title-compact,
+#station-cert .st-title-compact,
+#station-3 .st-title-compact,
+#station-6 .st6-title,
+#station-cert .cert-col-list,
+#station-cert .workshop-card,
+#station-3 .st3-lead-photo,
+#station-3 .st3-right-col,
+#station-6 .contact-ledger,
+#station-6 .contact-form {
+  will-change: transform;
+}
+
+/* Velocity skew élastique sur les cadres médias & ledger */
+#station-cert .workshop-photo,
+#station-3 .st3-lead-photo .smart-photo,
+#station-6 .contact-ledger {
+  transform: skewY(var(--aw-skew, 0deg));
+  will-change: transform, clip-path;
+}
+
+/* 3. #station-cert & #station-6 : Directional Curtain Hover (balayage haut/bas dans le sens du curseur) */
+.aw-dir-row {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#station-cert .aw-dir-row:hover,
+#station-6 .aw-dir-row:hover {
+  background: transparent;
+}
+
+.aw-dir-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(18, 18, 18, 0.045);
+  transform: scaleY(0);
+  transform-origin: center top;
+  transition: transform 0.38s cubic-bezier(0.19, 1, 0.22, 1);
+  pointer-events: none;
+}
+
+#station-6 .aw-dir-row::before {
+  background: rgba(47, 0, 255, 0.055);
+}
+
+.aw-dir-row[data-enter-dir="bottom"]::before {
+  transform-origin: center bottom;
+}
+
+.aw-dir-row[data-enter-dir="top"]::before {
+  transform-origin: center top;
+}
+
+.aw-dir-row.is-hovered::before {
+  transform: scaleY(1);
+}
+
+.aw-dir-row:not(.is-hovered)[data-leave-dir="top"]::before {
+  transform-origin: center top;
+}
+
+.aw-dir-row:not(.is-hovered)[data-leave-dir="bottom"]::before {
+  transform-origin: center bottom;
+}
+
+#station-cert .cert-row .cert-name,
+#station-6 .contact-row .contact-row-value {
+  transition: transform 0.38s cubic-bezier(0.19, 1, 0.22, 1), color 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #station-cert .cert-row.is-hovered .cert-name {
+    transform: translateX(6px);
+  }
+
+  #station-cert .cert-row-link.is-hovered .cert-name,
+  #station-6 .contact-row.is-hovered .contact-row-value {
+    transform: translateX(6px);
+    color: var(--tsunami);
+  }
+}
+
+/* Contre-parallaxe fluide sur les 2 photos d'atelier (#station-cert) */
+#station-cert .workshop-photo img {
+  will-change: transform;
+  transform: scale(1.08);
+  transition: filter 0.35s ease;
+}
+
+/* 4. #station-3 (Mon Engagement) : Scale-Settle photo + Lecture progressive citation + Lockup magnétique */
+#station-3 .st3-lead-photo .smart-photo {
+  overflow: hidden;
+}
+
+#station-3 .st3-lead-photo .smart-photo img {
+  will-change: transform;
+  transform: scale(1.08);
+}
+
+#station-3 .st3-quote-clean .aw-word {
+  display: inline;
+  opacity: 0.28;
+  transition: opacity 0.22s linear;
+  will-change: opacity;
+}
+
+#station-3 .st3-org-lockup.aw-magnetic,
+#station-6 #cfSubmit.aw-magnetic {
+  will-change: transform;
+}
+
+/* 5. #station-6 (Contact & CV) : Hairline Focus Sweep #2F00FF sur les champs éditoriaux */
+#station-6 .cf-field {
+  position: relative;
+}
+
+#station-6 .cf-field::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--tsunami);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.42s cubic-bezier(0.19, 1, 0.22, 1);
+  pointer-events: none;
+}
+
+#station-6 .cf-field:focus-within::after {
+  transform: scaleX(1);
+}
+
+#station-6 .cf-field:focus-within .cf-label {
+  color: var(--tsunami);
+  transition: color 0.25s ease;
+}
+
+/* Respect total de prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  #station-5 .traj-grid::after {
+    transform: scaleX(1);
+  }
+  #station-3 .st3-quote-clean .aw-word {
+    opacity: 1 !important;
+  }
+  #station-cert .workshop-photo img,
+  #station-3 .st3-lead-photo .smart-photo img,
+  #station-cert .workshop-photo,
+  #station-3 .st3-lead-photo .smart-photo,
+  #station-5 .traj-grid,
+  #station-5 .traj-step {
+    transform: none !important;
+    clip-path: none !important;
+  }
+}
