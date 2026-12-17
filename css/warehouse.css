@@ -178,8 +178,7 @@ body.warehouse-overview .wh-edge-scrim {
 
 body.warehouse-webgl-ready .concrete-backdrop,
 body.warehouse-webgl-ready .concrete-veil {
-  opacity: 0;
-  pointer-events: none;
+  display: none !important;
 }
 
 body.warehouse-overview #warehouseCanvas {
@@ -1717,25 +1716,27 @@ body.wh-portrait-3d .wh-surface-card .site-copyright {
 }
 
 @media (max-width: 768px) {
-  /* Safari iOS (Liquid Glass & Dynamic Island) : libérer html/body d'overflow:hidden + height:100dvh
-     permet au canvas WebGL 100lvh de passer réellement derrière la barre d'heure ET la capsule Safari */
+  /* Safari iOS 26 Liquid Glass : fond béton explicite sur html/body (zéro transparent -> zéro bande blanche)
+     + suppression de tous les calques fixed invisibles qui cassent le color-sampling des barres Safari */
   html,
   html.warehouse-html-lock,
   body.warehouse-mode {
-    height: auto !important;
-    min-height: 100lvh !important;
-    overflow: visible !important;
+    height: 100% !important;
+    min-height: 100dvh !important;
+    overflow: hidden !important;
     overscroll-behavior: none;
-    background: transparent !important;
+    background-color: #9e9d9a !important;
   }
 
   body.warehouse-mode {
     touch-action: none;
   }
 
-  /* Supprime tout voile laiteux en haut/bas sur iPhone pour un vrai plein écran bord à bord */
+  .wh-film-grain,
   .wh-edge-scrim-top,
-  .wh-edge-scrim-bottom {
+  .wh-edge-scrim-bottom,
+  .preloader.is-done,
+  .wh-overview:not(.is-open) {
     display: none !important;
   }
 
