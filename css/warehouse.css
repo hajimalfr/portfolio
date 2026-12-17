@@ -1752,6 +1752,13 @@ body.wh-portrait-3d .wh-surface-card .site-copyright {
     background-color: #9e9d9a !important;
   }
 
+  /* Étend le canvas WebGL + CSS3D jusque derrière la barre d'heure (top) et la pilule Safari (bottom) */
+  body.wh-native-scroll #warehouseCanvas,
+  body.wh-native-scroll #warehouseCss3d {
+    top: calc(-1 * env(safe-area-inset-top, 0px)) !important;
+    height: calc(100lvh + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 120px) !important;
+  }
+
   .wh-scroll-track {
     position: relative;
     width: 1px;
