@@ -1,0 +1,1499 @@
+/* ==========================================================================
+   css/warehouse.css — "Warehouse Home" 3D Temps Réel + Surfaces CSS3D Diégétiques
+   - Desktop (> 768px) : Les 6 sections intérieures sont montées EN VRAI 3D
+     sur les objets physiques du loft (table bois, mur béton Est, écran 42"
+     mezzanine, chevalet salon velours #2F00FF, grand cadre Nord, pupitre carte).
+   - Mobile (<= 768px) : Scroll vertical natif 100 % libre sur fond 3D continu.
+   - parcours.html     : Dossier technique A3 harmonisé sur le même loft 3D.
+   ========================================================================== */
+
+/* Canvas WebGL 3D plein écran */
+#warehouseCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+  transition: filter 0.45s ease;
+}
+
+/* Couche CSS3DRenderer verrouillée à la caméra WebGL (overflow: clip interdit
+   tout scroll involontaire au mousedown/focus -> 100 % des boutons cliquables !) */
+#warehouseCss3d {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  overflow: clip !important;
+  pointer-events: none;
+}
+
+#warehouseCss3d > div,
+#warehouseCss3d > div > div {
+  pointer-events: none;
+  overflow: visible !important;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+
+/* Garantit l'affichage immédiat de 100 % des images dans les objets 3D sur Safari/Firefox/Chrome */
+.wh-css3d-surface .smart-photo img,
+.wh-css3d-surface img {
+  opacity: 1 !important;
+}
+
+.wh-css3d-surface .smart-photo .photo-fallback {
+  display: none !important;
+}
+
+.wh-css3d-surface.is-focused-object a,
+.wh-css3d-surface.is-focused-object button,
+.wh-css3d-surface.is-focused-object [role="button"] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Les spans internes d'animation slot-roll ne doivent jamais intercepter un clic dans le plan CSS3D */
+.wh-css3d-surface .aw-slot-wrap,
+.wh-css3d-surface .aw-slot-line {
+  pointer-events: none;
+  will-change: auto;
+}
+
+.wh-css3d-surface.is-focused-object input,
+.wh-css3d-surface.is-focused-object textarea {
+  pointer-events: auto;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+body.warehouse-webgl-ready .concrete-backdrop,
+body.warehouse-webgl-ready .concrete-veil {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.warehouse-overview #warehouseCanvas {
+  filter: brightness(0.92);
+}
+
+/* Bouton [atelier] dans la navbar flottante */
+.hud-atelier-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.hud-atelier-btn::before { content: "["; opacity: 0.55; margin-right: 1px; }
+.hud-atelier-btn::after  { content: "]"; opacity: 0.55; margin-left: 1px; }
+
+.hud-atelier-btn:hover,
+.hud-atelier-btn:focus-visible,
+body.warehouse-overview .hud-atelier-btn {
+  color: var(--tsunami);
+  outline: none;
+}
+
+/* Navbar harmonisée (épaisseur identique signature gauche = actions droite) */
+.floating-hud {
+  align-items: center;
+}
+
+.floating-hud .hud-pill {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 11px !important;
+  background: rgba(244, 242, 236, 0.88) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(18, 18, 18, 0.10) !important;
+  border-radius: 3px !important;
+  box-sizing: border-box;
+}
+
+.floating-hud .brand-sig-btn {
+  padding: 0 11px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.floating-hud .brand-sig-img {
+  height: 22px !important;
+  width: auto !important;
+  display: block;
+}
+
+.floating-hud .hud-actions {
+  gap: 10px;
+}
+
+/* Fallback 2D propre si WebGL est indisponible (Ch. 11) */
+body.no-webgl #warehouseCanvas,
+body.no-webgl #warehouseCss3d,
+body.no-webgl .wh-dock,
+body.no-webgl #hudAtelierBtn {
+  display: none !important;
+}
+
+/* ==========================================================================
+   HERO SECTION (#station-0) — Entrée du Hall (Liquid Ink au-dessus de la nef)
+   ========================================================================== */
+#station-0 {
+  background: transparent !important;
+}
+
+html.warehouse-html-lock,
+body.warehouse-mode {
+  overflow: hidden;
+  overflow: clip !important;
+  overscroll-behavior: none;
+  width: 100%;
+  height: 100%;
+}
+
+#warehouseCanvas {
+  touch-action: none;
+}
+
+body.warehouse-mode .stage {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: clip;
+  pointer-events: none;
+  perspective: 1400px;
+}
+
+body.warehouse-mode #station-0 {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh !important;
+  will-change: transform, opacity;
+}
+
+body.warehouse-mode #station-0 .hero-meta-bar {
+  left: 50%;
+  right: auto;
+  bottom: 70px;
+  transform: translate3d(-50%, 0, 0);
+  width: auto;
+  height: 34px;
+  padding: 0 12px;
+  gap: 12px;
+  background: rgba(244, 242, 236, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 3px;
+  border: 1px solid rgba(18, 18, 18, 0.10);
+  box-shadow: 0 10px 26px -16px rgba(10, 10, 12, 0.35);
+}
+
+body.warehouse-mode.is-preloading #station-0 .hero-meta-bar {
+  transform: translate3d(-50%, 12px, 0);
+}
+
+body.warehouse-mode #station-0 .hero-loc-label,
+body.warehouse-mode #station-0 .hero-portfolio-cta {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+  color: var(--ink);
+  padding: 2px 2px;
+  gap: 0;
+  white-space: nowrap;
+}
+
+body.warehouse-mode #station-0 .hero-loc-label::before,
+body.warehouse-mode #station-0 .hero-portfolio-cta::before {
+  content: "[";
+  opacity: 0.55;
+  margin-right: 1px;
+  color: currentColor;
+}
+
+body.warehouse-mode #station-0 .hero-loc-label::after,
+body.warehouse-mode #station-0 .hero-portfolio-cta::after {
+  content: "]";
+  opacity: 0.55;
+  margin-left: 1px;
+  color: currentColor;
+  position: static;
+  width: auto;
+  height: auto;
+  background: none;
+  transform: none;
+}
+
+body.warehouse-mode #station-0 .hero-portfolio-cta:hover,
+body.warehouse-mode #station-0 .hero-portfolio-cta:focus-visible {
+  color: var(--tsunami);
+  outline: none;
+}
+
+/* ==========================================================================
+   SURFACES CSS3D MONTÉES DIRECTEMENT SUR LES OBJETS 3D DU LOFT (Desktop)
+   ========================================================================== */
+.wh-css3d-surface {
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  height: auto;
+  overflow: clip !important;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  border-top: none !important;
+  background: transparent !important;
+  cursor: pointer;
+}
+
+.wh-css3d-surface.is-hidden-3d {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+body.wh-ray-pointer {
+  cursor: pointer;
+}
+
+body.wh-ray-text {
+  cursor: text;
+}
+
+.wh-css3d-surface.is-focused-object {
+  cursor: auto;
+}
+
+.wh-css3d-surface .station-inner {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Zéro pixelisation dans CSS3DRenderer : empêche Chromium de rasteriser les enfants
+   dans des sous-textures 1x floues (will-change: transform / skewY désactivés en 3D) */
+.wh-css3d-surface,
+.wh-css3d-surface * {
+  will-change: auto !important;
+  -webkit-font-smoothing: subpixel-antialiased;
+}
+
+.wh-css3d-surface .traj-grid,
+.wh-css3d-surface .traj-step,
+.wh-css3d-surface .workshop-photo,
+.wh-css3d-surface .st3-lead-photo .smart-photo,
+.wh-css3d-surface .contact-ledger {
+  transform: none !important;
+}
+
+/* 1. FEUILLE POSÉE SUR LA GRANDE TABLE BOIS (#station-5 Parcours) */
+.wh-surface-sheet {
+  background: #EFECE3 !important;
+  border: 1px solid rgba(18, 18, 18, 0.24);
+  box-shadow: inset 0 0 0 11px #EFECE3, inset 0 0 0 12px rgba(18, 18, 18, 0.12);
+}
+
+.wh-surface-sheet .st5-traj-block {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 38px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: transparent;
+}
+
+.wh-surface-sheet .st5-traj-block::before {
+  content: "FOLIO A2 · TABLE ATELIER";
+  position: absolute;
+  top: 22px;
+  right: 28px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  color: rgba(18, 18, 18, 0.44);
+}
+
+/* 2. PANNEAU MÉTAL BROSSÉ SUR LE MUR BÉTON EST (#station-cert Terrain) */
+.wh-surface-board {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.022) 0px,
+      rgba(255, 255, 255, 0.022) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(135deg, #1E2127 0%, #15171C 52%, #232730 100%) !important;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  color: #F2F0EA;
+}
+
+.wh-surface-board .cert-layout {
+  width: 100%;
+  height: 100%;
+  padding: 32px 40px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.wh-surface-board .st-title-compact,
+.wh-surface-board .cert-name,
+.wh-surface-board .workshop-title {
+  color: #F4F2EC !important;
+}
+
+.wh-surface-board .accent-text {
+  color: #7B5CFF !important;
+}
+
+.wh-surface-board .cert-meta,
+.wh-surface-board .cert-desc,
+.wh-surface-board .workshop-meta,
+.wh-surface-board .workshop-desc,
+.wh-surface-board .workshop-text,
+.wh-surface-board .workshop-kicker,
+.wh-surface-board .cert-id,
+.wh-surface-board p {
+  color: rgba(242, 240, 234, 0.80) !important;
+}
+
+.wh-surface-board .cert-action,
+.wh-surface-board .cert-row-link:hover .cert-name {
+  color: #8F75FF !important;
+}
+
+.wh-surface-board .cert-row,
+.wh-surface-board .cert-col-list,
+.wh-surface-board .workshop-card {
+  border-color: rgba(242, 240, 234, 0.15) !important;
+}
+
+.wh-surface-board .aw-dir-row::before {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.wh-surface-board .workshop-photo {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* 3. ÉCRAN D'ORDINATEUR POSTE CAO SUR LA MEZZANINE (#station-4 Manifeste) */
+.wh-surface-monitor {
+  background: #F5F5F6 !important;
+  border-radius: 2px;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.08);
+}
+
+.wh-surface-monitor .st4-layout {
+  position: relative !important;
+  top: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+
+.wh-surface-monitor .cad-window {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 4. PANNEAU D'EXPOSITION SUR CHEVALET SALON VELOURS BLEU (#station-3 Tsunami) */
+.wh-surface-easel {
+  background: #ECE9E1 !important;
+  border: 2px solid rgba(18, 18, 18, 0.16);
+}
+
+.wh-surface-easel .st3-spread {
+  display: grid !important;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr) !important;
+  gap: 34px !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 24px 34px !important;
+}
+
+.wh-surface-easel .st3-lead-photo {
+  margin: 0 !important;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.wh-surface-easel .st3-lead-photo .smart-photo {
+  width: 100%;
+  height: 100%;
+  max-height: 530px;
+}
+
+/* 5. GRAND CADRE MURAL GALERIE NORD (#station-2 Carrousel Voyages) */
+.wh-surface-frame {
+  background: #ECE9E0 !important;
+  box-shadow: inset 0 0 0 12px #ECE9E0, inset 0 0 0 13px rgba(18, 18, 18, 0.14);
+}
+
+.wh-surface-frame .st2-sticky-layout {
+  position: relative !important;
+  top: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 22px 30px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* 6. CARTE DE VISITE COTON SUR CONSOLE NOYER PASSERELLE NORD (#station-6 Contact) */
+.wh-surface-card {
+  background: #EFECE3 !important;
+  border: 1px solid rgba(18, 18, 18, 0.18);
+  border-left: 7px solid var(--tsunami) !important;
+}
+
+.wh-surface-card .st6-layout {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 32px 42px 22px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.wh-surface-card .st6-layout::before {
+  content: "CARTE DE VISITE · NANCY";
+  position: absolute;
+  top: 18px;
+  right: 26px;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(18, 18, 18, 0.44);
+}
+
+.wh-surface-card .site-copyright {
+  margin-top: 14px;
+  padding-top: 12px;
+}
+
+/* ==========================================================================
+   HARMONISATION PAGES SECONDAIRES : parcours.html & légales (Dossier A3 sur Loft 3D)
+   ========================================================================== */
+body.parcours-warehouse {
+  background: #272523;
+}
+
+body.parcours-warehouse.legal-doc-subpage .legal-container::before {
+  content: "DOCUMENTS LÉGAUX · PORTFOLIO // NANCY";
+}
+
+body.parcours-warehouse .legal-card {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(18, 18, 18, 0.11);
+  border-radius: 2px;
+}
+
+body.parcours-warehouse .legal-main {
+  position: relative;
+  z-index: 2;
+  padding: clamp(92px, 11vh, 120px) clamp(16px, 4vw, 48px) clamp(56px, 8vh, 88px);
+}
+
+body.parcours-warehouse .legal-container {
+  position: relative;
+  max-width: 1060px;
+  margin: 0 auto;
+  background: #F4F2EC;
+  border: 1px solid rgba(18, 18, 18, 0.22);
+  border-left: 5px solid var(--tsunami);
+  border-radius: 2px;
+  padding: clamp(28px, 4.4vw, 56px);
+  box-shadow:
+    inset 0 0 0 12px #F4F2EC,
+    inset 0 0 0 13px rgba(18, 18, 18, 0.09),
+    0 38px 84px -22px rgba(0, 0, 0, 0.72);
+}
+
+body.parcours-warehouse .legal-container::before {
+  content: "DOSSIER FORMATION · BUT GCCD // NANCY";
+  position: absolute;
+  top: 20px;
+  right: 28px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  color: rgba(18, 18, 18, 0.45);
+  pointer-events: none;
+}
+
+body.parcours-warehouse .legal-header {
+  border-bottom: 1px solid rgba(18, 18, 18, 0.14);
+  padding-bottom: clamp(20px, 3vw, 30px);
+  margin-bottom: clamp(26px, 3.6vw, 40px);
+}
+
+body.parcours-warehouse .parcours-section {
+  margin-bottom: clamp(32px, 4.5vw, 52px);
+}
+
+body.parcours-warehouse .traj-grid-4 {
+  align-items: stretch;
+  gap: 16px;
+}
+
+body.parcours-warehouse .traj-step {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(18, 18, 18, 0.11);
+  border-radius: 2px;
+  padding: 20px 18px;
+  margin-top: 0;
+  align-self: stretch;
+  min-width: 0;
+  transition: border-color 0.22s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.parcours-warehouse .traj-step h3 {
+  font-size: clamp(16px, 1.3vw, 18.5px);
+  line-height: 1.24;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+body.parcours-warehouse .traj-step:hover {
+  border-color: var(--tsunami);
+  transform: translateY(-2px);
+}
+
+body.parcours-warehouse .traj-step-accent {
+  border-top: 2.5px solid var(--tsunami);
+  background: rgba(47, 0, 255, 0.04);
+}
+
+body.parcours-warehouse .traj-step-accent .traj-code,
+body.parcours-warehouse .iki-clean-row.active .iki-clean-num {
+  color: var(--tsunami);
+}
+
+body.parcours-warehouse .venn-core-sub {
+  fill: var(--tsunami);
+}
+
+body.parcours-warehouse .iki-clean-row {
+  border-color: rgba(18, 18, 18, 0.12);
+}
+
+body.parcours-warehouse .iki-clean-row.active,
+body.parcours-warehouse .iki-clean-row:hover {
+  border-color: var(--tsunami);
+  background: rgba(47, 0, 255, 0.04);
+}
+
+body.parcours-warehouse .legal-footer {
+  border-top: 1px solid rgba(18, 18, 18, 0.14);
+  padding-top: 22px;
+  margin-top: 12px;
+}
+
+body.parcours-warehouse .btn-outline {
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: transparent;
+  padding: 9px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+body.parcours-warehouse .btn-outline:hover {
+  background: var(--tsunami);
+  border-color: var(--tsunami);
+  color: #F5F5F6;
+}
+
+/* ==========================================================================
+   DOCK SPATIAL (Bas du viewport — DA éditoriale [ ... ] sans info d'axe)
+   ========================================================================== */
+.wh-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 10px;
+  background: rgba(244, 242, 236, 0.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(18, 18, 18, 0.10);
+  border-radius: 3px;
+  font-family: var(--font-sans);
+  box-shadow: 0 14px 34px -16px rgba(10, 10, 12, 0.38);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.is-preloading .wh-dock,
+body.warehouse-overview .wh-dock {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-50%, 16px, 0);
+}
+
+.wh-dock-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.wh-bay-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  background: transparent;
+  padding: 2px 3px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+  color: var(--ink);
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s ease;
+  white-space: nowrap;
+}
+
+.wh-bay-btn::before {
+  content: "[";
+  opacity: 0.55;
+  margin-right: 1px;
+  color: currentColor;
+}
+
+.wh-bay-btn::after {
+  content: "]";
+  opacity: 0.55;
+  margin-left: 1px;
+  color: currentColor;
+}
+
+.wh-bay-btn:hover,
+.wh-bay-btn:focus-visible {
+  color: var(--tsunami);
+  outline: none;
+}
+
+.wh-bay-btn.is-active {
+  color: var(--tsunami);
+  font-weight: 600;
+}
+
+.wh-bay-btn.is-active::before,
+.wh-bay-btn.is-active::after {
+  opacity: 0.85;
+}
+
+.wh-step-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  background: transparent;
+  padding: 2px 6px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.wh-step-btn:hover:not(:disabled) {
+  color: var(--tsunami);
+}
+
+.wh-step-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* Masqué sur desktop (aucune info d'axe) ; affiché uniquement en mobile [hall · 1/7] */
+.wh-depth-readout {
+  display: none;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+  text-align: center;
+  user-select: none;
+}
+
+.wh-depth-readout::before {
+  content: "[";
+  opacity: 0.55;
+  margin-right: 1px;
+}
+
+.wh-depth-readout::after {
+  content: "]";
+  opacity: 0.55;
+  margin-left: 1px;
+}
+
+/* ==========================================================================
+   VUE GLOBALE 3D [atelier]
+   ========================================================================== */
+.wh-overview {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(72px, 8vh, 92px) clamp(20px, 4.5vw, 56px) clamp(22px, 3.6vh, 38px);
+  background: linear-gradient(
+    to top,
+    rgba(24, 22, 20, 0.78) 0%,
+    rgba(24, 22, 20, 0.34) 48%,
+    rgba(24, 22, 20, 0.08) 100%
+  );
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  perspective: 1400px;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.45s;
+}
+
+body.warehouse-overview .wh-overview {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
+}
+
+.wh-overview-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1220px;
+  width: 100%;
+  margin: 0 auto 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(245, 245, 246, 0.26);
+}
+
+.wh-overview-title {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #F5F5F6;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.72);
+  margin: 0;
+}
+
+.wh-overview-hint {
+  font-size: 12.5px;
+  color: rgba(245, 245, 246, 0.88);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72);
+}
+
+.wh-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.3vw, 15px);
+  max-width: 1220px;
+  width: 100%;
+  margin: 0 auto;
+  transform-style: preserve-3d;
+  transform: rotateX(10deg) translateZ(-50px) scale(0.96);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.warehouse-overview .wh-overview-grid {
+  transform: rotateX(0deg) translateZ(0) scale(1);
+}
+
+.wh-room-card {
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: left;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 16px 15px;
+  background: rgba(244, 242, 236, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(18, 18, 18, 0.14);
+  border-radius: 2px;
+  color: var(--ink);
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wh-room-card:hover,
+.wh-room-card:focus-visible {
+  border-color: var(--tsunami);
+  background: #FAF9F6;
+  transform: translate3d(0, -6px, 28px);
+  box-shadow: 0 22px 42px -22px rgba(0, 0, 0, 0.45);
+  outline: none;
+}
+
+.wh-room-card.is-current {
+  border-color: var(--tsunami);
+  box-shadow: 0 0 0 1px var(--tsunami);
+}
+
+.wh-room-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.wh-room-code {
+  color: rgba(18, 18, 18, 0.56);
+}
+
+.wh-room-axis {
+  color: var(--tsunami);
+}
+
+.wh-room-card-name {
+  font-family: var(--font-display);
+  font-size: clamp(14.5px, 1.2vw, 17px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+
+.wh-room-card-desc {
+  font-size: 11.8px;
+  line-height: 1.35;
+  color: rgba(18, 18, 18, 0.64);
+  margin: 0;
+}
+
+/* ==========================================================================
+   MOBILE & TABLETTE (<= 768px : scroll vertical natif + cartes diégétiques)
+   ========================================================================== */
+@media (max-width: 960px) {
+  .wh-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-y: auto;
+    max-height: 68dvh;
+    padding-bottom: 10px;
+  }
+}
+
+/* ==========================================================================
+   PORTRAIT 3D SUR TÉLÉPHONE (body.wh-portrait-3d)
+   Garde les 6 sections incrustées en vrai 3D dans les objets physiques du loft
+   avec une typographie compacte & ultra-lisible adaptée au format portrait.
+   ========================================================================== */
+body.wh-portrait-3d .wh-surface-sheet .st5-traj-block {
+  padding: 14px 16px !important;
+}
+
+body.wh-portrait-3d .wh-surface-sheet .st5-traj-block::before {
+  top: 8px;
+  right: 12px;
+  font-size: 7.5px;
+}
+
+body.wh-portrait-3d .wh-surface-sheet .st-title-compact {
+  font-size: 24px !important;
+  margin: 0 !important;
+}
+
+body.wh-portrait-3d .wh-surface-sheet .traj-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 11px !important;
+  padding-top: 10px !important;
+  margin-top: 4px !important;
+}
+
+body.wh-portrait-3d .wh-surface-sheet .traj-step {
+  padding: 0 !important;
+  border-top: none !important;
+}
+
+body.wh-portrait-3d .wh-surface-sheet .traj-code {
+  font-size: 10px !important;
+  margin-bottom: 3px !important;
+}
+
+body.wh-portrait-3d .wh-surface-sheet .traj-step h3 {
+  font-size: 13px !important;
+  line-height: 1.18 !important;
+  margin-bottom: 4px !important;
+}
+
+body.wh-portrait-3d .wh-surface-sheet .traj-step p {
+  font-size: 10.5px !important;
+  line-height: 1.3 !important;
+}
+
+body.wh-portrait-3d .wh-surface-sheet .traj-cta-row {
+  margin-top: 8px !important;
+  padding-top: 8px !important;
+}
+
+body.wh-portrait-3d .wh-surface-sheet .btn-solid-ink,
+body.wh-portrait-3d .wh-surface-sheet .traj-cta-link {
+  padding: 7px 14px !important;
+  font-size: 11.5px !important;
+}
+
+/* MUR 02 (Panneau métal sombre 590x358) : titre + 4 certifs + atelier + bouton 100 % cadrés */
+body.wh-portrait-3d .wh-surface-board .cert-layout {
+  padding: 12px 16px !important;
+  justify-content: space-between !important;
+}
+
+body.wh-portrait-3d .wh-surface-board .st-title-compact {
+  font-size: 21px !important;
+  margin-bottom: 6px !important;
+}
+
+body.wh-portrait-3d .wh-surface-board .cert-grid {
+  display: grid !important;
+  grid-template-columns: 1.05fr 0.95fr !important;
+  gap: 14px !important;
+  align-items: start !important;
+}
+
+body.wh-portrait-3d .wh-surface-board .cert-row {
+  padding: 4px 0 !important;
+}
+
+body.wh-portrait-3d .wh-surface-board .cert-meta,
+body.wh-portrait-3d .wh-surface-board .cert-action,
+body.wh-portrait-3d .wh-surface-board .cert-id,
+body.wh-portrait-3d .wh-surface-board .workshop-kicker {
+  font-size: 8.5px !important;
+}
+
+body.wh-portrait-3d .wh-surface-board .cert-name {
+  font-size: 12px !important;
+  line-height: 1.16 !important;
+}
+
+body.wh-portrait-3d .wh-surface-board .cert-desc,
+body.wh-portrait-3d .wh-surface-board .workshop-text {
+  font-size: 9.5px !important;
+  line-height: 1.24 !important;
+}
+
+body.wh-portrait-3d .wh-surface-board .workshop-card {
+  padding-top: 4px !important;
+}
+
+body.wh-portrait-3d .wh-surface-board .workshop-title {
+  font-size: 12.5px !important;
+  line-height: 1.16 !important;
+  margin: 2px 0 5px !important;
+}
+
+body.wh-portrait-3d .wh-surface-board .workshop-photos {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 5px !important;
+  margin-bottom: 6px !important;
+}
+
+body.wh-portrait-3d .wh-surface-board .workshop-link {
+  padding: 6px 10px !important;
+  font-size: 9.8px !important;
+  margin-top: 5px !important;
+}
+
+/* POSTE 03 (Moniteur 42" CAO 520x325) : barre d'onglets horizontale -> 100 % largeur pour la citation ! */
+body.wh-portrait-3d .wh-surface-monitor .cad-titlebar {
+  padding: 5px 10px !important;
+  font-size: 9.5px !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-workspace {
+  display: flex !important;
+  flex-direction: column !important;
+  height: calc(100% - 30px) !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-browser {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  padding: 6px 8px !important;
+  gap: 6px !important;
+  border-right: none !important;
+  border-bottom: 1px solid rgba(18, 18, 18, 0.12) !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-browser > div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-browser-head {
+  font-size: 9px !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+  gap: 4px !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-browser-head span:first-child {
+  display: none !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-tree {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  margin-top: 0 !important;
+  flex: 1 !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-node {
+  padding: 4px 5px !important;
+  font-size: 9.2px !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-eye {
+  display: none !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-inspector-metrics,
+body.wh-portrait-3d .wh-surface-monitor .cad-workshop-note,
+body.wh-portrait-3d .wh-surface-monitor .cad-viewcube {
+  display: none !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-viewport-shell {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-viewport {
+  padding: 10px 14px !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-canvas-content {
+  padding: 0 !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-hud-bottom {
+  font-size: 8px !important;
+  padding: 3px 8px !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-quote-box {
+  padding: 12px 16px !important;
+  max-width: 470px !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .sel-badge {
+  font-size: 9px !important;
+  padding: 2px 8px !important;
+}
+
+/* SALON 04 (Chevalet Tsunami 500x278) en portrait 3D */
+body.wh-portrait-3d .wh-surface-easel .st3-spread {
+  display: grid !important;
+  grid-template-columns: 0.84fr 1.16fr !important;
+  gap: 14px !important;
+  padding: 10px 14px !important;
+}
+
+body.wh-portrait-3d .wh-surface-easel .st3-lead-photo .smart-photo {
+  max-height: 252px !important;
+}
+
+body.wh-portrait-3d .wh-surface-easel .st-title-compact {
+  font-size: 21px !important;
+  margin: 0 0 4px !important;
+}
+
+body.wh-portrait-3d .wh-surface-easel .st3-lead {
+  font-size: 10px !important;
+  line-height: 1.28 !important;
+  margin: 0 0 6px !important;
+}
+
+body.wh-portrait-3d .wh-surface-easel .st3-quote-clean {
+  font-size: 11px !important;
+  line-height: 1.32 !important;
+  margin: 0 !important;
+}
+
+body.wh-portrait-3d .wh-surface-easel .st3-right-col {
+  gap: 6px !important;
+  justify-content: center !important;
+}
+
+body.wh-portrait-3d .wh-surface-easel .st3-org-lockup {
+  margin-top: 2px !important;
+  padding-top: 6px !important;
+  gap: 8px !important;
+}
+
+body.wh-portrait-3d .wh-surface-easel .st3-org-logo {
+  width: 26px !important;
+  height: 26px !important;
+}
+
+body.wh-portrait-3d .wh-surface-easel .st3-org-name {
+  font-size: 11px !important;
+}
+
+body.wh-portrait-3d .wh-surface-easel .st3-org-sub {
+  font-size: 8.2px !important;
+  white-space: nowrap !important;
+}
+
+/* CADRE 05 (Grand tableau Voyages 520x306) en portrait 3D */
+body.wh-portrait-3d .wh-surface-frame .st2-sticky-layout {
+  padding: 10px 14px !important;
+  gap: 2px !important;
+}
+
+body.wh-portrait-3d .wh-surface-frame .st2-head {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: flex-end !important;
+  gap: 10px !important;
+}
+
+body.wh-portrait-3d .wh-surface-frame .st-title-compact {
+  font-size: 20px !important;
+  line-height: 1.05 !important;
+}
+
+body.wh-portrait-3d .wh-surface-frame .st2-brief {
+  font-size: 9.5px !important;
+  line-height: 1.24 !important;
+  max-width: 245px !important;
+}
+
+body.wh-portrait-3d .wh-surface-frame .voyages-carousel {
+  width: 100% !important;
+  height: 162px !important;
+  min-height: 0 !important;
+  max-height: 162px !important;
+  margin: 0 !important;
+}
+
+body.wh-portrait-3d .wh-surface-frame .v-card {
+  width: 146px !important;
+  height: 146px !important;
+}
+
+body.wh-portrait-3d .wh-surface-frame .voyages-viewfinder {
+  width: 154px !important;
+  height: 154px !important;
+}
+
+body.wh-portrait-3d .wh-surface-frame .voyages-ruler {
+  margin-top: 0 !important;
+}
+
+body.wh-portrait-3d .wh-surface-frame .vr-labels {
+  font-size: 8.5px !important;
+}
+
+body.wh-portrait-3d .wh-surface-frame .voyages-caption-bar {
+  margin-top: 2px !important;
+}
+
+body.wh-portrait-3d .wh-surface-frame #voyagesCaptionTitle {
+  font-size: 14px !important;
+}
+
+body.wh-portrait-3d .wh-surface-frame #voyagesCaptionSub {
+  font-size: 9.5px !important;
+}
+
+body.wh-portrait-3d .wh-surface-frame .v-nav-btn {
+  width: 30px !important;
+  height: 30px !important;
+  font-size: 13px !important;
+}
+
+/* CARTE 06 (Carte de visite Contact 500x301) en portrait 3D */
+body.wh-portrait-3d .wh-surface-card .st6-layout {
+  padding: 12px 14px 8px !important;
+}
+
+body.wh-portrait-3d .wh-surface-card .st6-layout::before {
+  top: 8px;
+  right: 12px;
+  font-size: 7.5px;
+}
+
+body.wh-portrait-3d .wh-surface-card .st6-title {
+  font-size: 20px !important;
+  margin-bottom: 6px !important;
+}
+
+body.wh-portrait-3d .wh-surface-card .st6-split {
+  display: grid !important;
+  grid-template-columns: 0.96fr 1.04fr !important;
+  gap: 12px !important;
+}
+
+body.wh-portrait-3d .wh-surface-card .contact-row {
+  padding: 6px 4px !important;
+}
+
+body.wh-portrait-3d .wh-surface-card .contact-row-label,
+body.wh-portrait-3d .wh-surface-card .cf-label {
+  font-size: 8px !important;
+}
+
+body.wh-portrait-3d .wh-surface-card .contact-row-value {
+  font-size: 11.5px !important;
+  line-height: 1.18 !important;
+}
+
+body.wh-portrait-3d .wh-surface-card .contact-row-action {
+  font-size: 8.5px !important;
+}
+
+body.wh-portrait-3d .wh-surface-card .cf-row-2 {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 6px !important;
+}
+
+body.wh-portrait-3d .wh-surface-card .contact-form input,
+body.wh-portrait-3d .wh-surface-card .contact-form textarea {
+  font-size: 10.5px !important;
+  padding: 4px 0 !important;
+}
+
+body.wh-portrait-3d .wh-surface-card .contact-form textarea {
+  min-height: 36px !important;
+  max-height: 44px !important;
+}
+
+body.wh-portrait-3d .wh-surface-card .cf-submit {
+  padding: 6px 12px !important;
+  font-size: 10.5px !important;
+}
+
+body.wh-portrait-3d .wh-surface-card .site-copyright {
+  margin-top: 4px !important;
+  padding-top: 4px !important;
+  font-size: 8px !important;
+}
+
+@media (max-width: 768px) {
+  /* Pilules flottantes légères dans les coins (fin du bandeau plein épais -> le loft 3D respire jusqu'en haut !) */
+  .floating-hud {
+    top: max(10px, env(safe-area-inset-top, 10px)) !important;
+    left: 10px !important;
+    right: 10px !important;
+    height: auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-bottom: none !important;
+    align-items: center !important;
+  }
+
+  .floating-hud .hud-pill,
+  .floating-hud .brand-sig-btn,
+  .floating-hud .hud-actions {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 9px !important;
+    background: rgba(244, 242, 236, 0.84) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(18, 18, 18, 0.10) !important;
+    border-radius: 3px !important;
+  }
+
+  .floating-hud .brand-sig-img,
+  .floating-hud .brand-sig-svg {
+    height: 19px !important;
+    width: auto !important;
+  }
+
+  .floating-hud .hud-actions {
+    gap: 6px !important;
+  }
+
+  .floating-hud .hud-atelier-btn,
+  .floating-hud .hud-action-link,
+  .floating-hud .hud-contact-btn,
+  .floating-hud .lang-btn {
+    font-size: 12px !important;
+  }
+
+  /* Dock mobile intuitif : ←  [parcours · 2/7]  → (tap centre = plan 3D [atelier]) */
+  .wh-dock {
+    bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    height: 36px;
+    padding: 0 8px;
+    gap: 4px;
+    max-width: calc(100vw - 24px);
+    background: rgba(244, 242, 236, 0.92);
+    box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.45);
+  }
+
+  .wh-dock-nav {
+    display: none !important;
+  }
+
+  .wh-step-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+
+  .wh-depth-readout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 128px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .wh-overview {
+    justify-content: flex-end;
+    overflow-y: auto;
+    padding-top: 68px;
+  }
+
+  .wh-overview-grid {
+    grid-template-columns: 1fr;
+    max-height: 70dvh;
+  }
+
+  /* Hero mobile : métabar au-dessus du dock, zéro superposition */
+  #station-0 {
+    min-height: 100svh !important;
+    padding-top: 56px !important;
+  }
+
+  #station-0 .hero-meta-bar {
+    bottom: 66px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translate3d(-50%, 0, 0) !important;
+    max-width: calc(100vw - 24px);
+    height: 30px !important;
+    padding: 0 10px !important;
+    gap: 8px !important;
+    background: rgba(244, 242, 236, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(18, 18, 18, 0.10);
+    border-radius: 3px;
+  }
+
+  body.warehouse-mode #station-0 .hero-loc-label,
+  body.warehouse-mode #station-0 .hero-portfolio-cta {
+    font-size: 11.5px !important;
+  }
+
+  /* Fallback 2D UNIQUEMENT si WebGL est indisponible (n'impacte jamais les surfaces 3D actives !) */
+  body:not(.warehouse-css3d-active) #station-5,
+  body:not(.warehouse-css3d-active) #station-cert,
+  body:not(.warehouse-css3d-active) #station-4,
+  body:not(.warehouse-css3d-active) #station-3,
+  body:not(.warehouse-css3d-active) #station-2,
+  body:not(.warehouse-css3d-active) #station-6 {
+    min-height: auto !important;
+    height: auto !important;
+    padding: 20px 14px !important;
+    scroll-margin-top: 64px;
+  }
+
+  body.parcours-warehouse .legal-container::before {
+    display: none;
+  }
+}

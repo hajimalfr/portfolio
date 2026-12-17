@@ -6,20 +6,20 @@
     fr: {
       pageTitle: 'Détails de ma formation | Victor Valroff Chhun',
       metaDesc: "Détails de la formation BUT Génie Civil - Construction Durable (S1 à S6), poursuite en école d'ingénieurs et démarche Ikigai de Victor Valroff Chhun.",
-      back: '← PORTFOLIO',
-      backBtn: '← RETOUR AU PORTFOLIO',
+      back: 'portfolio',
+      backBtn: 'RETOUR AU PORTFOLIO',
       title: 'Détails de <span class="accent-text">ma formation.</span>',
       lead: 'Progression semestrielle en BUT Génie Civil - Construction Durable (IUT de Nancy-Brabois), poursuite en école d’ingénieurs et démarche Ikigai.',
-      s1Code: '01 · S1 ACTUEL',
+      s1Code: 'S1 · ACTUEL',
       s1Title: 'Socle GCCD',
       s1Text: 'Plans AutoDesk, matériaux, mécanique des structures, topographie et méthodes d’ingénierie.',
-      s2Code: '02 · S2 MAI–JUIN',
+      s2Code: 'S2 · MAI–JUIN',
       s2Title: 'Stage 4 semaines',
       s2Text: 'Immersion professionnelle de 4 semaines en entreprise pour relier théorie académique et réalité opérationnelle.',
-      s3Code: '03 · S3 → S6',
+      s3Code: 'S3 → S6',
       s3Title: 'Approfondissement BUT',
       s3Text: 'Dimensionnement d’ouvrages, BIM, conduite de projet, économie de la construction et stages longs.',
-      s4Code: '04 · APRÈS LE BUT',
+      s4Code: 'APRÈS LE BUT',
       s4Title: 'École d’Ingénieurs',
       s4Text: 'Poursuite en cycle ingénieur après le BUT (INSA, ESTP, ENTPE), avec ouverture vers la finance de projet et l’international.',
       ikiTitle: 'Démarche <span class="accent-text">Ikigai.</span>',
@@ -41,20 +41,20 @@
     en: {
       pageTitle: 'Education Details | Victor Valroff Chhun',
       metaDesc: 'Semester breakdown of the BUT Civil Engineering & Sustainable Construction (S1 to S6), engineering school goal, and Ikigai approach.',
-      back: '← PORTFOLIO',
-      backBtn: '← BACK TO PORTFOLIO',
+      back: 'portfolio',
+      backBtn: 'BACK TO PORTFOLIO',
       title: 'Education <span class="accent-text">Details.</span>',
       lead: 'Semester progression in BUT Civil Engineering & Sustainable Construction (IUT Nancy-Brabois), engineering school goal, and Ikigai framework.',
-      s1Code: '01 · S1 CURRENT',
+      s1Code: 'S1 · CURRENT',
       s1Title: 'GCCD Foundations',
       s1Text: 'AutoDesk drafting, construction materials, structural mechanics, topography, and engineering fundamentals.',
-      s2Code: '02 · S2 MAY–JUNE',
+      s2Code: 'S2 · MAY–JUNE',
       s2Title: '4-Week Internship',
       s2Text: '4-week company internship connecting academic theory with real-world project operations.',
-      s3Code: '03 · S3 → S6',
+      s3Code: 'S3 → S6',
       s3Title: 'BUT Specialization',
       s3Text: 'Structural sizing, BIM, project management, construction economics, and extended internships.',
-      s4Code: '04 · AFTER THE BUT',
+      s4Code: 'AFTER THE BUT',
       s4Title: 'Engineering School',
       s4Text: 'Continuing into a Master of Engineering degree after the BUT (INSA, ESTP, ENTPE), with an outlook toward project finance and international work.',
       ikiTitle: 'Ikigai <span class="accent-text">Approach.</span>',
@@ -139,6 +139,24 @@
     applyLang(detectLang(), false);
     document.querySelectorAll('.lang-btn').forEach((btn) => {
       btn.addEventListener('click', () => applyLang(btn.getAttribute('data-lang'), true));
+    });
+
+    // Retour instantané sans rechargement (bfcache via history.back si issu du portfolio)
+    document.querySelectorAll('[data-back-portfolio]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        try {
+          sessionStorage.setItem('vvc_entered', '1');
+          if (document.referrer && window.history.length > 1) {
+            const ref = new URL(document.referrer);
+            const fromIndex = ref.origin === window.location.origin && (ref.pathname === '/' || /\/index\.html?$/i.test(ref.pathname));
+            if (fromIndex) {
+              e.preventDefault();
+              window.history.back();
+            }
+          }
+        } catch (_) {}
+      });
     });
   });
 })();

@@ -73,8 +73,8 @@
 
       'st0.kicker': 'OUVERTURE',
       'st0.cursorPill': 'BUT GCCD · NANCY',
-      'st0.subline': 'GÉNIE CIVIL — NANCY',
-      'st0.ctaCircle': 'PORTFOLIO',
+      'st0.subline': 'génie civil — nancy',
+      'st0.ctaCircle': 'portfolio',
       'st0.lead':
         '19 ans · Étudiant en génie civil (ex-PCSI Loritz) · Recherche un stage de 4 semaines (mai–juin), objectif ingénieur.',
       'st0.ctaExplore': 'Explorer les stations',
@@ -262,8 +262,8 @@
 
       'st0.kicker': 'OPENING',
       'st0.cursorPill': 'CIVIL ENG. · NANCY',
-      'st0.subline': 'CIVIL ENGINEERING — NANCY',
-      'st0.ctaCircle': 'PORTFOLIO',
+      'st0.subline': 'civil engineering — nancy',
+      'st0.ctaCircle': 'portfolio',
       'st0.lead':
         '19 y/o · Civil engineering student (ex-CPGE PCSI) · Looking for a 4-week internship (May–June), future civil engineer.',
       'st0.ctaExplore': 'Explore stations',

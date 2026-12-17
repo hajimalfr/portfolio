@@ -38,11 +38,22 @@
     if (!viewport || !content || !manifestoText) return;
 
     function getMetrics() {
-      const mobile = window.innerWidth <= 640;
+      const mobile = window.innerWidth <= 768;
+      const in3dMonitor = document.body.classList.contains('warehouse-css3d-active');
+      const inPortrait3d = document.body.classList.contains('wh-portrait-3d');
       const shortScreen = window.innerHeight <= 760;
+      if (inPortrait3d) {
+        return { peak: 0.24, base: 16.5 };
+      }
+      if (in3dMonitor) {
+        return { peak: 0.34, base: 20.5 };
+      }
+      if (mobile) {
+        return { peak: 0.18, base: 15.0 };
+      }
       return {
-        peak: mobile ? CONFIG.peakExtraScaleMobile : (shortScreen ? CONFIG.peakExtraScaleLaptop : CONFIG.peakExtraScale),
-        base: mobile ? CONFIG.baseFontMobile : CONFIG.baseFontDesktop
+        peak: shortScreen ? CONFIG.peakExtraScaleLaptop : CONFIG.peakExtraScale,
+        base: CONFIG.baseFontDesktop
       };
     }
 
@@ -171,12 +182,21 @@
       }
     }
 
-    function animate() {
-      progress += (targetProgress - progress) * 0.22;
-      panX += (targetPanX - panX) * 0.2;
-      panY += (targetPanY - panY) * 0.2;
+    let lastAnimTs = 0;
 
-      // Arche sinusoïdale : 100% au début -> 195% au milieu -> retour propre à 100% avant de quitter la station
+    function animate(ts) {
+      const dt = lastAnimTs ? Math.min((ts - lastAnimTs) / 1000, 0.08) : 0.016;
+      lastAnimTs = ts;
+      const alpha = 1 - Math.exp(-11 * dt);
+      progress += (targetProgress - progress) * alpha;
+      panX += (targetPanX - panX) * alpha;
+      panY += (targetPanY - panY) * alpha;
+
+      const m = getMetrics();
+      PEAK_EXTRA_SCALE = m.peak;
+      BASE_FONT_PX = m.base;
+
+      // Arche sinusoïdale : 100% au début -> pic adapté à l'écran -> retour propre à 100%
       scale = 1.0 + Math.sin(progress * Math.PI) * PEAK_EXTRA_SCALE;
 
       // Zoom vectoriel pur (font-size réel) : zéro pixellisation
@@ -203,6 +223,7 @@
         syncStepFromProgress(progress);
         updateReadouts();
         rafId = null;
+        lastAnimTs = 0;
       }
     }
 
@@ -223,9 +244,27 @@
     const stageEl = document.getElementById('stage');
     const st4El = document.getElementById('station-4');
 
+    let lastExtProgress = -1;
+
+    function setProgress(p) {
+      const nextP = clamp(p, 0, 1);
+      if (lastExtProgress >= 0 && Math.abs(nextP - lastExtProgress) < 0.0015) return;
+      lastExtProgress = nextP;
+      if (Math.abs(nextP - targetProgress) > 0.0015) {
+        targetProgress = nextP;
+        if (targetProgress <= 0.04 || targetProgress >= 0.96) {
+          targetPanX = 0;
+          targetPanY = 0;
+        }
+        kickAnim();
+      }
+    }
+
     function syncFromScroll() {
       if (!st4El) return;
-      const mobile = window.innerWidth <= 640;
+      if (window.WarehouseNav && window.WarehouseNav.isSpatialActive()) return;
+      const mobile = window.innerWidth <= 768;
+      if (mobile && st4El.offsetHeight <= window.innerHeight * 1.15) return;
       let rawP = 0;
       if (mobile) {
         const track = Math.max(1, st4El.offsetHeight - window.innerHeight);
@@ -236,15 +275,7 @@
         const scrolled = stageEl.scrollTop - st4El.offsetTop;
         rawP = clamp(scrolled / track, 0, 1);
       }
-      const nextP = clamp(rawP / (mobile ? 0.92 : 0.82), 0, 1);
-      if (Math.abs(nextP - targetProgress) > 0.002) {
-        targetProgress = nextP;
-        if (targetProgress <= 0.05 || targetProgress >= 0.95) {
-          targetPanX = 0;
-          targetPanY = 0;
-        }
-        kickAnim();
-      }
+      setProgress(clamp(rawP / (mobile ? 0.92 : 0.82), 0, 1));
     }
 
     if (stageEl) {
@@ -254,7 +285,8 @@
     window.addEventListener('resize', syncFromScroll);
 
     window.CadManifestoController = {
-      syncFromScroll
+      syncFromScroll,
+      setProgress
     };
 
     /* Pan au glisser (souris/trackpad — sur téléphone le swipe vertical pilote l'arche) */

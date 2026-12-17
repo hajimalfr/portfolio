@@ -9,7 +9,7 @@
       fr: {
         pageTitle: 'Mentions légales | Victor Valroff Chhun',
         metaDesc: 'Mentions légales du portfolio personnel de Victor Valroff Chhun (BUT Génie Civil - Construction Durable, Nancy).',
-        back: '← RETOUR PORTFOLIO',
+        back: 'portfolio',
         kicker: 'DOC // MENTIONS LÉGALES &amp; RGPD',
         dim: 'LCEN · FR',
         title: 'Mentions <span class="accent-text">légales.</span>',
@@ -32,12 +32,12 @@
         s4Text: 'Ce portfolio est un <strong>site 100 % statique</strong> : il ne comporte aucune base de données, aucun formulaire serveur, aucun cookie publicitaire ni outil d’analyse comportementale tiers.',
         s4Note: 'Seule une préférence technique strictement locale (<code>localStorage</code> : langue <code>FR/EN</code>) est enregistrée dans votre navigateur (dispensée de bandeau de consentement selon les recommandations de la CNIL). Les polices d’écriture sont chargées via Google Fonts.',
         updated: 'DERNIÈRE MISE À JOUR · 2026',
-        backBtn: '← RETOUR AU PORTFOLIO'
+        backBtn: 'RETOUR AU PORTFOLIO'
       },
       en: {
         pageTitle: 'Legal Notice | Victor Valroff Chhun',
         metaDesc: 'Legal notice for the personal portfolio of Victor Valroff Chhun (Civil Engineering student, Nancy, France).',
-        back: '← BACK TO PORTFOLIO',
+        back: 'portfolio',
         kicker: 'DOC // LEGAL NOTICE &amp; GDPR',
         dim: 'LCEN · FR',
         title: 'Legal <span class="accent-text">Notice.</span>',
@@ -60,7 +60,7 @@
         s4Text: 'This portfolio is a <strong>100% static website</strong>: it uses no database, no server-side forms, no advertising cookies, and no third-party behavioral analytics.',
         s4Note: 'Only one strictly local technical preference (<code>localStorage</code>: <code>FR/EN</code> language) is stored in your browser (exempt from cookie consent banners under CNIL/ePrivacy guidelines). Web fonts are served via Google Fonts.',
         updated: 'LAST UPDATED · 2026',
-        backBtn: '← BACK TO PORTFOLIO'
+        backBtn: 'BACK TO PORTFOLIO'
       }
     },
 
@@ -68,7 +68,7 @@
       fr: {
         pageTitle: 'Politique de confidentialité | Victor Valroff Chhun',
         metaDesc: 'Politique de confidentialité et gestion des données personnelles (RGPD) du portfolio de Victor Valroff Chhun.',
-        back: '← RETOUR PORTFOLIO',
+        back: 'portfolio',
         kicker: 'DOC // CONFIDENTIALITÉ',
         dim: 'RGPD · UE',
         title: 'Politique de <span class="accent-text">confidentialité.</span>',
@@ -84,12 +84,12 @@
         s3Text: 'Si vous me contactez directement par e-mail, vos coordonnées ne servent qu’à vous répondre dans le cadre d’un échange professionnel ou d’une recherche de stage.',
         s3Contact: 'Contact :',
         updated: 'DERNIÈRE MISE À JOUR · 2026',
-        backBtn: '← RETOUR AU PORTFOLIO'
+        backBtn: 'RETOUR AU PORTFOLIO'
       },
       en: {
         pageTitle: 'Privacy Policy | Victor Valroff Chhun',
         metaDesc: 'Privacy policy and personal data management (GDPR) for Victor Valroff Chhun’s portfolio.',
-        back: '← BACK TO PORTFOLIO',
+        back: 'portfolio',
         kicker: 'DOC // PRIVACY POLICY',
         dim: 'GDPR · EU',
         title: 'Privacy <span class="accent-text">Policy.</span>',
@@ -105,7 +105,7 @@
         s3Text: 'If you contact me directly by email, your contact details are used solely to reply to you regarding professional inquiries or internship opportunities.',
         s3Contact: 'Contact:',
         updated: 'LAST UPDATED · 2026',
-        backBtn: '← BACK TO PORTFOLIO'
+        backBtn: 'BACK TO PORTFOLIO'
       }
     },
 
@@ -113,7 +113,7 @@
       fr: {
         pageTitle: "Conditions Générales d'Utilisation (CGU) | Victor Valroff Chhun",
         metaDesc: "Conditions Générales d'Utilisation (CGU) du portfolio personnel de Victor Valroff Chhun.",
-        back: '← RETOUR PORTFOLIO',
+        back: 'portfolio',
         kicker: 'DOC // CGU',
         dim: 'ACCÈS &amp; USAGE',
         title: 'Conditions Générales <span class="accent-text">d’Utilisation.</span>',
@@ -128,12 +128,12 @@
         s3Title: 'Disponibilité et liens sortants',
         s3Text: 'Le site peut contenir des liens vers des plateformes externes (LinkedIn, etc.) dont l’éditeur ne contrôle pas le contenu. Pour toute question, contactez <a href="mailto:victorvalroff@hotmail.com">victorvalroff@hotmail.com</a>.',
         updated: 'DERNIÈRE MISE À JOUR · 2026',
-        backBtn: '← RETOUR AU PORTFOLIO'
+        backBtn: 'RETOUR AU PORTFOLIO'
       },
       en: {
         pageTitle: 'Terms of Use | Victor Valroff Chhun',
         metaDesc: 'Terms of Use for the personal portfolio of Victor Valroff Chhun.',
-        back: '← BACK TO PORTFOLIO',
+        back: 'portfolio',
         kicker: 'DOC // TERMS OF USE',
         dim: 'ACCESS &amp; USE',
         title: 'Terms <span class="accent-text">of Use.</span>',
@@ -148,7 +148,7 @@
         s3Title: 'Availability &amp; outbound links',
         s3Text: 'This site may contain links to external platforms (LinkedIn, etc.) whose content is outside the publisher’s control. For any inquiry, contact <a href="mailto:victorvalroff@hotmail.com">victorvalroff@hotmail.com</a>.',
         updated: 'LAST UPDATED · 2026',
-        backBtn: '← BACK TO PORTFOLIO'
+        backBtn: 'BACK TO PORTFOLIO'
       }
     },
 
@@ -156,7 +156,7 @@
       fr: {
         pageTitle: '404 | Page introuvable | Victor Valroff Chhun',
         metaDesc: 'Page introuvable (404) | Portfolio de Victor Valroff Chhun.',
-        back: '← RETOUR PORTFOLIO',
+        back: 'portfolio',
         kicker: 'ERR // 404',
         dim: 'PAGE INTROUVABLE',
         title: 'Page <span class="accent-text">introuvable.</span>',
@@ -167,7 +167,7 @@
       en: {
         pageTitle: '404 | Page Not Found | Victor Valroff Chhun',
         metaDesc: 'Page not found (404) | Victor Valroff Chhun Portfolio.',
-        back: '← BACK TO PORTFOLIO',
+        back: 'portfolio',
         kicker: 'ERR // 404',
         dim: 'PAGE NOT FOUND',
         title: 'Page <span class="accent-text">not found.</span>',
@@ -220,6 +220,24 @@
     applyLang(detectLang(), false);
     document.querySelectorAll('.lang-btn').forEach((btn) => {
       btn.addEventListener('click', () => applyLang(btn.getAttribute('data-lang'), true));
+    });
+
+    // Retour instantané sans rechargement (bfcache via history.back si issu du portfolio)
+    document.querySelectorAll('[data-back-portfolio]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        try {
+          sessionStorage.setItem('vvc_entered', '1');
+          if (document.referrer && window.history.length > 1) {
+            const ref = new URL(document.referrer);
+            const fromIndex = ref.origin === window.location.origin && (ref.pathname === '/' || /\/index\.html?$/i.test(ref.pathname));
+            if (fromIndex) {
+              e.preventDefault();
+              window.history.back();
+            }
+          }
+        } catch (_) {}
+      });
     });
   });
 })();

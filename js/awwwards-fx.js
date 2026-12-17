@@ -244,6 +244,10 @@
     }
 
     function tick(now) {
+      if (document.body.classList.contains('warehouse-css3d-active')) {
+        rafId = null;
+        return;
+      }
       const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.08) : 0.016;
       lastTime = now;
       const desktopSplit = window.innerWidth > 900;

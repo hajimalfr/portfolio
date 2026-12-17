@@ -89,6 +89,7 @@
     let scrollPull = 0; // 0 (focalisé) -> 1 (très léger recul optique pendant le mouvement)
     let isSettling = false;
     let rafId = null;
+    let lastAnimTime = 0;
     let flashTimer = null;
     let captionTimer = null;
 
@@ -127,8 +128,9 @@
     }
 
     function layoutCards(pos, pull = 0) {
-      const isMobile = window.innerWidth <= 640;
-      const spacing = isMobile ? CONFIG.cardSpacingMobile : CONFIG.cardSpacingDesktop;
+      const inPortrait3d = document.body.classList.contains('wh-portrait-3d');
+      const isMobile = window.innerWidth <= 768;
+      const spacing = inPortrait3d ? 168 : (isMobile ? CONFIG.cardSpacingMobile : CONFIG.cardSpacingDesktop);
       // Respiration dolly ultra-fluide pendant le mouvement
       const cameraScale = 1 - pull * 0.032;
       const cameraZ = -pull * 22;
@@ -145,8 +147,8 @@
         const scale = (0.91 + focus * 0.115) * cameraScale;
         const opacity = clamp(0.24 + focus * 0.76, 0.24, 1);
 
-        // Profondeur de champ optique (DOF) : net et lumineux au centre, doux et feutré hors-champ
-        const blurPx = Math.max(0, (1 - focus) * (isMobile ? 1.5 : 2.4));
+        // Sur téléphone 3D, évite le flou gaussien coûteux pour garantir 60 fps sans saccade
+        const blurPx = inPortrait3d ? 0 : Math.max(0, (1 - focus) * (isMobile ? 1.2 : 2.4));
         const brightness = 0.8 + focus * 0.24;
         const saturate = 0.76 + focus * 0.3;
 
@@ -183,18 +185,21 @@
       }
     }
 
-    function animate() {
+    function animate(now) {
+      const dt = lastAnimTime ? Math.min((now - lastAnimTime) / 1000, 0.08) : 0.016;
+      lastAnimTime = now;
       const delta = targetPos - currentPos;
-      currentPos += delta * CONFIG.lerpSpeed;
+      const stepFactor = 1 - Math.exp(-9.5 * dt);
+      currentPos += delta * stepFactor;
 
       // Recul optique très progressif (zéro recul pendant le recentrage doux final)
       const targetPull = isSettling ? 0 : clamp((Math.abs(delta) - 0.06) * 0.85, 0, 1);
-      const pullLerp = targetPull > scrollPull ? 0.055 : 0.032;
-      scrollPull += (targetPull - scrollPull) * pullLerp;
+      const pullLambda = targetPull > scrollPull ? 4.5 : 2.8;
+      scrollPull += (targetPull - scrollPull) * (1 - Math.exp(-pullLambda * dt));
 
       layoutCards(currentPos, scrollPull);
 
-      if (Math.abs(delta) > 0.0015 || scrollPull > 0.003) {
+      if (Math.abs(delta) > 0.002 || scrollPull > 0.003) {
         rafId = requestAnimationFrame(animate);
       } else {
         currentPos = targetPos;
@@ -202,19 +207,47 @@
         isSettling = false;
         layoutCards(currentPos, 0);
         rafId = null;
+        lastAnimTime = 0;
       }
     }
 
     function kick() {
-      if (!rafId) rafId = requestAnimationFrame(animate);
+      if (!rafId) {
+        lastAnimTime = 0;
+        rafId = requestAnimationFrame(animate);
+      }
     }
 
     // Synchronisation au scroll vertical (#stage sur PC, window sur mobile)
     // Sur mobile, le swipe horizontal et les flèches fonctionnent aussi en douceur
     let settleTimer = null;
-    const isMobile = () => window.innerWidth <= 640;
+    const isMobile = () => window.innerWidth <= 768;
+
+    function setProgress(p) {
+      const clampedP = clamp(p, 0, 1);
+      const nextPos = clampedP * (total - 1);
+      if (Math.abs(nextPos - targetPos) > 0.0015) {
+        isSettling = false;
+        targetPos = nextPos;
+        kick();
+      }
+      clearTimeout(settleTimer);
+      if (clampedP > 0.01 && clampedP < 0.99) {
+        settleTimer = setTimeout(() => {
+          const snapped = clamp(Math.round(targetPos), 0, total - 1);
+          if (Math.abs(snapped - targetPos) > 0.005) {
+            isSettling = true;
+            targetPos = snapped;
+            kick();
+          }
+        }, 280);
+      }
+    }
 
     function syncFromScroll() {
+      if (window.WarehouseNav && window.WarehouseNav.isSpatialActive()) return;
+      const compactMobile = isMobile() && st2El.offsetHeight <= window.innerHeight * 1.15;
+      if (compactMobile) return;
       let p = 0;
       if (isMobile()) {
         const track = Math.max(1, st2El.offsetHeight - window.innerHeight);
@@ -227,37 +260,21 @@
       } else {
         return;
       }
-
-      const nextPos = p * (total - 1);
-      if (Math.abs(nextPos - targetPos) > 0.002) {
-        isSettling = false;
-        targetPos = nextPos;
-        kick();
-      }
-
-      // Une fois le scroll arrêté (280 ms), recentre doucement sans redéclencher de dézoom
-      clearTimeout(settleTimer);
-      if (p > 0.01 && p < 0.99) {
-        settleTimer = setTimeout(() => {
-          const snapped = clamp(Math.round(targetPos), 0, total - 1);
-          if (Math.abs(snapped - targetPos) > 0.005) {
-            isSettling = true;
-            targetPos = snapped;
-            kick();
-          }
-        }, 280);
-      }
+      setProgress(p);
     }
 
     // Aller directement sur une photo précise (clic carte, point, flèche ou swipe mobile)
     function scrollToSlide(idx) {
       const clamped = clamp(idx, 0, total - 1);
-      if (isMobile()) {
+      const compactMobile = isMobile() && st2El.offsetHeight <= window.innerHeight * 1.15;
+      if (window.WarehouseNav && window.WarehouseNav.isSpatialActive()) {
+        window.WarehouseNav.goToVoyagesSlide(clamped / Math.max(1, total - 1));
+      } else if (isMobile() && !compactMobile) {
         const track = Math.max(1, st2El.offsetHeight - window.innerHeight);
         const stTop = st2El.getBoundingClientRect().top + window.scrollY;
         const destY = stTop + (clamped / Math.max(1, total - 1)) * track;
         window.scrollTo({ top: destY, behavior: 'smooth' });
-      } else if (stageEl) {
+      } else if (!isMobile() && stageEl) {
         const track = Math.max(1, st2El.offsetHeight - stageEl.clientHeight);
         const destY = st2El.offsetTop + (clamped / Math.max(1, total - 1)) * track;
         stageEl.scrollTo({ top: destY, behavior: 'smooth' });
@@ -266,6 +283,12 @@
       targetPos = clamped;
       kick();
     }
+
+    window.VoyagesCarouselController = {
+      setProgress,
+      scrollToSlide,
+      refresh: () => layoutCards(currentPos)
+    };
 
     // Swipe tactile horizontal fluide sur mobile (ne bloque jamais le scroll vertical)
     let touchStartX = 0;

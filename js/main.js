@@ -28,7 +28,27 @@
     const preText = document.getElementById('preSigText');
     const headerSig = document.getElementById('headerSigSvg');
 
-    if (preloader && !reducedMotion && preStage && preText && headerSig) {
+    const KNOWN_ROOM_HASHES = new Set([
+      '#hall', '#parcours', '#terrain', '#manifeste', '#tsunami', '#voyages', '#contact',
+      '#station-0', '#station-5', '#station-cert', '#station-4', '#station-3', '#station-2', '#station-6'
+    ]);
+    let alreadyEntered = false;
+    try { alreadyEntered = sessionStorage.getItem('vvc_entered') === '1'; } catch (_) {}
+    let fromSameOrigin = false;
+    try {
+      if (document.referrer) {
+        const refUrl = new URL(document.referrer);
+        fromSameOrigin = refUrl.origin === window.location.origin && refUrl.pathname !== window.location.pathname;
+      }
+    } catch (_) {}
+    const hasRoomHash = KNOWN_ROOM_HASHES.has((window.location.hash || '').toLowerCase());
+    const shouldSkipPreloader = reducedMotion || alreadyEntered || fromSameOrigin || hasRoomHash;
+
+    const markEntered = () => {
+      try { sessionStorage.setItem('vvc_entered', '1'); } catch (_) {}
+    };
+
+    if (preloader && !shouldSkipPreloader && preStage && preText && headerSig) {
       let skipped = false;
       const runningAnims = [];
       const EASE_PEN = 'cubic-bezier(0.32, 0.04, 0.22, 1)';
@@ -47,10 +67,12 @@
 
         const bigRect = preText.getBoundingClientRect();
         const headRect = headerSig.getBoundingClientRect();
-        const endScale = Math.max(0.12, headRect.height / Math.max(bigRect.height, 1));
+        // L'image header (signature-h.svg) est tournée à -46° (ratio 284.6 x 112.9 vs 174.7 x 225.8)
+        const rotatedBigW = bigRect.width * (284.6 / 174.7);
+        const endScale = Math.max(0.08, headRect.width / Math.max(rotatedBigW, 1));
         const dx = (headRect.left + headRect.width / 2) - (vw / 2);
         const dy = (headRect.top + headRect.height / 2) - (vh / 2);
-        return `translate3d(calc(-50% + ${dx.toFixed(2)}px), calc(-50% + ${dy.toFixed(2)}px), 0) scale(${endScale.toFixed(4)})`;
+        return `translate3d(calc(-50% + ${dx.toFixed(2)}px), calc(-50% + ${dy.toFixed(2)}px), 0) rotate(-46deg) scale(${endScale.toFixed(4)})`;
       }
 
       function cleanupListeners() {
@@ -62,6 +84,7 @@
       function skipPreloader() {
         if (skipped) return;
         skipped = true;
+        markEntered();
         cleanupListeners();
         runningAnims.forEach((a) => {
           try { a.cancel(); } catch (_) {}
@@ -101,7 +124,7 @@
 
             const glide = preStage.animate(
               [
-                { transform: 'translate3d(-50%, -50%, 0) scale(1)' },
+                { transform: 'translate3d(-50%, -50%, 0) rotate(0deg) scale(1)' },
                 { transform: endTransform }
               ],
               { duration: 720, easing: EASE_FLIP, fill: 'forwards' }
@@ -110,6 +133,7 @@
 
             glide.onfinish = () => {
               if (skipped) return;
+              markEntered();
               cleanupListeners();
               headerSig.style.opacity = '';
               requestAnimationFrame(() => {
@@ -155,9 +179,21 @@
         requestAnimationFrame(startPreloader);
       });
     } else if (preloader) {
+      markEntered();
+      document.body.classList.remove('is-preloading');
       preloader.classList.add('done');
       if (headerSig) headerSig.style.opacity = '';
     }
+
+    // Retour instantané bfcache (bouton Précédent ou [portfolio]) : jamais de preloader rejoué
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted && preloader) {
+        markEntered();
+        document.body.classList.remove('is-preloading');
+        preloader.classList.add('done');
+        if (headerSig) headerSig.style.opacity = '';
+      }
+    });
 
     /* ----------------------------------------------------------------------
        1. PHYSIQUE MAGNÉTIQUE SUR LES BOUTONS CLÉS (PC UNIQUEMENT)
@@ -220,6 +256,10 @@
     }
 
     function goToStation(nextIndex, immediate = false) {
+      if (window.WarehouseNav && window.WarehouseNav.isSpatialActive()) {
+        window.WarehouseNav.goTo(nextIndex, { immediate });
+        return;
+      }
       const clamped = Math.max(0, Math.min(stations.length - 1, nextIndex));
       stopSmoothWheel();
       updateStationActive(clamped);
@@ -244,7 +284,7 @@
 
     // Transition douce des stations sur PC uniquement (sur mobile : 0 transform JS pour scroll natif 60fps)
     function updateDesktopTransitions() {
-      if (!stageEl || reducedMotion) return;
+      if (!stageEl || reducedMotion || document.body.classList.contains('warehouse-mode')) return;
       if (isMobileScroll()) {
         stations.forEach((st) => {
           const inner = st.querySelector('.station-inner');
@@ -343,6 +383,7 @@
     window.addEventListener(
       'wheel',
       (e) => {
+        if (window.WarehouseNav && window.WarehouseNav.isSpatialActive()) return;
         if (!stageEl || !isDesktopPointer() || reducedMotion) return;
 
         e.preventDefault();
@@ -356,6 +397,11 @@
 
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (window.WarehouseNav && window.WarehouseNav.isSpatialActive()) {
+        if (e.key === 'Home') { e.preventDefault(); window.WarehouseNav.goTo(0); }
+        else if (e.key === 'End') { e.preventDefault(); window.WarehouseNav.goTo(stations.length - 1); }
+        return;
+      }
 
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault();
