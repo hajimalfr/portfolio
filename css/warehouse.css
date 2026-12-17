@@ -7,6 +7,12 @@
    - parcours.html     : Dossier technique A3 harmonisé sur le même loft 3D.
    ========================================================================== */
 
+/* Fond béton immédiat dès le premier frame CSS (évite toute bande blanche dans les safe-areas Safari iOS) */
+html:not(.legal-doc),
+body:not(.page-404):not(.legal-page) {
+  background-color: #9e9d9a !important;
+}
+
 /* Canvas WebGL 3D plein écran full-bleed (y compris derrière Dynamic Island & Liquid Glass Safari iOS) */
 #warehouseCanvas {
   position: fixed;
