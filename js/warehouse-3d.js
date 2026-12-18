@@ -212,9 +212,9 @@ const SURFACE_SPECS = [
 
 // Trajectoire caméra 3D avec paliers centrés + recul portrait calibré pour remplir ~96 % de l'écran mobile
 const CAM_KEYFRAMES = [
-  // HALL 00
-  { t: 0,   pos: [ 0.0,  2.45,  5.6],   look: [ 0.0,  2.25, -10.5], dwell: true, pMul: 1.0 },
-  { t: 8,   pos: [-0.15, 2.40,  2.4],   look: [-0.35, 1.65,  -8.0], dwell: true, pMul: 1.0 },
+  // HALL 00 — Recul portrait léger pour cadrer 100 % du fauteuil bleu devant la table sans le couper
+  { t: 0,   pos: [ 0.0,  2.45,  5.6],   look: [ 0.0,  2.25, -10.5], dwell: true, pMul: 1.09 },
+  { t: 8,   pos: [-0.15, 2.40,  2.4],   look: [-0.35, 1.65,  -8.0], dwell: true, pMul: 1.08 },
   // Approche vers la table bois
   { t: 12,  pos: [-0.35, 2.45, -3.20],  look: [-0.35, 0.90,  -5.75], pMul: 1.26 },
   // TABLE 01 (Parcours) — Plongée douce centrée sur la feuille
@@ -603,24 +603,113 @@ function gradeCoolMineralConcrete(ctx, w, h, seedStart, strength) {
   ctx.putImageData(imgData, 0, 0);
 }
 
-function createJointedFloorTexture(baseImg) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d'); ctx.drawImage(baseImg, 0, 0, 1024, 1024);
-  gradeCoolMineralConcrete(ctx, 1024, 1024, 918273, 24);
-  // Nuances organiques de talochage béton gris neutre (#AEADA8)
-  for (let i = 0; i < 22; i++) {
-    const x = ((i * 193) % 1024), y = ((i * 317) % 1024), r = 110 + (i % 4) * 58;
-    const g = ctx.createRadialGradient(x, y, 8, x, y, r);
-    g.addColorStop(0, i % 2 === 0 ? 'rgba(232, 231, 227, 0.12)' : 'rgba(72, 71, 66, 0.12)');
-    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+function createWaxedConcreteFloorTextures(baseImg) {
+  const S = 1024;
+  const c = document.createElement('canvas'); c.width = S; c.height = S;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(baseImg, 0, 0, S, S);
+  gradeCoolMineralConcrete(ctx, S, S, 918273, 14);
+
+  // Voile uniforme béton ciré minéral neutre (adoucit le grain brut en surface talochée)
+  ctx.fillStyle = 'rgba(176, 175, 170, 0.24)';
+  ctx.fillRect(0, 0, S, S);
+
+  // Helper de tracé seamless (boucle sur les 9 tuiles adjacentes -> zéro joint visible)
+  const drawTiled = (drawFn) => {
+    for (let ox = -S; ox <= S; ox += S) {
+      for (let oy = -S; oy <= S; oy += S) {
+        drawFn(ox, oy);
+      }
+    }
+  };
+
+  let seed = 48271;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // 1. Nuages organiques de béton ciré taloché (taches douces claires & sombres)
+  for (let i = 0; i < 46; i++) {
+    const cx = rand() * S;
+    const cy = rand() * S;
+    const rx = 70 + rand() * 165;
+    const ry = rx * (0.45 + rand() * 0.55);
+    const angle = rand() * Math.PI;
+    const isLight = i % 2 === 0;
+    const alpha = 0.045 + rand() * 0.065;
+    drawTiled((ox, oy) => {
+      if (cx + ox + rx < 0 || cx + ox - rx > S || cy + oy + rx < 0 || cy + oy - rx > S) return;
+      ctx.save();
+      ctx.translate(cx + ox, cy + oy);
+      ctx.rotate(angle);
+      ctx.scale(1, ry / rx);
+      const g = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+      g.addColorStop(0, isLight ? `rgba(232, 231, 226, ${alpha})` : `rgba(88, 87, 82, ${alpha})`);
+      g.addColorStop(0.6, isLight ? `rgba(218, 217, 212, ${alpha * 0.45})` : `rgba(104, 103, 98, ${alpha * 0.42})`);
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
   }
-  // Joints de dilatation fins gris pierre
-  ctx.strokeStyle = 'rgba(54, 53, 49, 0.30)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(0, 512); ctx.lineTo(1024, 512); ctx.moveTo(512, 0); ctx.lineTo(512, 1024); ctx.stroke();
-  ctx.strokeStyle = 'rgba(238, 237, 233, 0.16)'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(0, 514); ctx.lineTo(1024, 514); ctx.moveTo(514, 0); ctx.lineTo(514, 1024); ctx.stroke();
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; return tex;
+
+  // 2. Légères taches minérales et micro-mouchetage naturel (béton ciré légèrement tacheté, sans motifs géométriques répétitifs)
+  for (let i = 0; i < 820; i++) {
+    const x = rand() * S;
+    const y = rand() * S;
+    const r = 0.8 + Math.pow(rand(), 2.4) * 4.4;
+    const dark = rand() > 0.34;
+    const a = 0.045 + rand() * 0.10;
+    ctx.fillStyle = dark ? `rgba(72, 71, 67, ${a})` : `rgba(236, 235, 230, ${a * 0.85})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 3. Quelques marbrures minérales organiques très diffuses (zéro cercle/arc visible)
+  for (let i = 0; i < 18; i++) {
+    const cx = rand() * S, cy = rand() * S;
+    const rad = 28 + rand() * 54;
+    const isDark = i % 3 !== 0;
+    const a = 0.055 + rand() * 0.055;
+    drawTiled((ox, oy) => {
+      if (cx + ox + rad < 0 || cx + ox - rad > S || cy + oy + rad < 0 || cy + oy - rad > S) return;
+      const g = ctx.createRadialGradient(cx + ox, cy + oy, 2, cx + ox, cy + oy, rad);
+      g.addColorStop(0, isDark ? `rgba(82, 81, 76, ${a})` : `rgba(232, 231, 226, ${a})`);
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx + ox, cy + oy, rad, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+
+  // 4. Carte de rugosité satinée dédiée au béton ciré (zones lustrées 0.25 <-> zones minérales 0.46)
+  const R = 512;
+  const rc = document.createElement('canvas'); rc.width = R; rc.height = R;
+  const rctx = rc.getContext('2d');
+  rctx.fillStyle = 'rgb(96, 96, 96)'; // ~0.376 satin ciré
+  rctx.fillRect(0, 0, R, R);
+  for (let i = 0; i < 36; i++) {
+    const cx = rand() * R, cy = rand() * R, rad = 45 + rand() * 95;
+    const glossy = i % 2 === 0;
+    const g = rctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+    g.addColorStop(0, glossy ? 'rgba(62, 62, 62, 0.45)' : 'rgba(134, 134, 134, 0.34)');
+    g.addColorStop(1, 'rgba(96, 96, 96, 0)');
+    rctx.fillStyle = g;
+    rctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+  }
+  const roughnessMap = new THREE.CanvasTexture(rc);
+  roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+
+  return { map, roughnessMap };
 }
 
 function createBoardFormedConcreteOverlay(baseImg) {
@@ -798,19 +887,22 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
     return t;
   }
 
-  // Béton brut Portland neutre fidèle à la photo de référence (#9D9D9B / #AEADA8 / #605E58)
+  // Sol en béton ciré minéral légèrement tacheté (fini satiné sans quadrillage, reflets doux de verrière)
   const matFloor = new THREE.MeshStandardMaterial({
     map: loadTex('images/pbr/floor_diff.jpg', 1, 1, true),
     normalMap: loadTex('images/pbr/floor_nor.jpg', 1, 1, false),
-    normalScale: new THREE.Vector2(0.85, 0.85),
+    normalScale: new THREE.Vector2(0.28, 0.28),
     roughnessMap: loadTex('images/pbr/floor_rough.jpg', 1, 1, false),
-    color: new THREE.Color(0xb6b5b0), roughness: 0.56, metalness: 0.08
+    color: new THREE.Color(0xbab9b4), roughness: 0.42, metalness: 0.06, envMapIntensity: 1.15
   });
   const floorImg = new Image();
   floorImg.onload = () => {
-    const jfTex = createJointedFloorTexture(floorImg);
-    jfTex.anisotropy = maxAniso;
-    matFloor.map = jfTex;
+    const waxed = createWaxedConcreteFloorTextures(floorImg);
+    waxed.map.anisotropy = maxAniso;
+    waxed.roughnessMap.anisotropy = maxAniso;
+    matFloor.map = waxed.map;
+    matFloor.roughnessMap = waxed.roughnessMap;
+    matFloor.roughness = 1.0; // Piloté directement par la carte satinée (0.25..0.46)
     matFloor.color.setHex(0xd6d5d0);
     matFloor.needsUpdate = true;
     concreteOverlaysPending--;
@@ -1061,7 +1153,11 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   [-1, 1].forEach((side) => {
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(slopeLen, 16.2), matSkylightGlow);
     plane.position.set(side * halfSpan * 0.5, (skyBaseY + ridgeY) * 0.5, -6.0);
-    plane.rotation.x = Math.PI / 2; plane.rotation.y = side * skySlope; scene.add(plane);
+    // Ordre ZYX : bascule à plat face vers le bas (Rx=+90°) puis pente de toit en ^ (Rz=-side*skySlope)
+    plane.rotation.order = 'ZYX';
+    plane.rotation.x = Math.PI / 2;
+    plane.rotation.z = -side * skySlope;
+    scene.add(plane);
     for (let k = 1; k <= 4; k++) { const f = k / 5; addBox(0.08, 0.11, 16.1, matBlackSteel, side * halfSpan * f, lerp(ridgeY, skyBaseY, f) - 0.06, -6.0); }
   });
   addBox(0.14, 0.22, 16.2, matBlackSteel, 0, ridgeY - 0.05, -6.0);
@@ -1275,12 +1371,12 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   addBox(1.10, 0.72, 0.24, matDarkWood, -0.35, 0.36, -3.8, { cast: true });
   addBox(1.10, 0.72, 0.24, matDarkWood, -0.35, 0.36, -7.8, { cast: true });
 
-  // Ensemble cohérent de chaises réelles .glb tournées vers la table monolithe
-  addBlueMidCenturyChair(-0.35, 0, -2.32, Math.PI);
-  addDiningChair( 1.02, 0, -4.55,  Math.PI / 2);
-  addDiningChair( 1.02, 0, -7.05,  Math.PI / 2);
-  addDiningChair(-1.72, 0, -4.55, -Math.PI / 2);
-  addDiningChair(-1.72, 0, -7.05, -Math.PI / 2);
+  // Ensemble cohérent de chaises réelles .glb tournées vers la table monolithe (local +Z = face avant -> ry = -PI/2 à droite, +PI/2 à gauche)
+  addBlueMidCenturyChair(-0.35, 0, -2.62, Math.PI);
+  addDiningChair( 1.02, 0, -4.55, -Math.PI / 2);
+  addDiningChair( 1.02, 0, -7.05, -Math.PI / 2);
+  addDiningChair(-1.72, 0, -4.55,  Math.PI / 2);
+  addDiningChair(-1.72, 0, -7.05,  Math.PI / 2);
 
   // Dossier d'architecte A2 + règle alu + presse-papier laiton posés à plat sur la table
   addBox(1.62, 0.014, 1.00, matArchivalPaper, -0.35, 0.868, -5.75, { rx: 0.045 });
@@ -1304,9 +1400,9 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   addIndoorTree(3.2, 0, -0.8, 1.02);
 
   // --- ZONE 2 : ALCÔVE GALERIE EST — ÉCRAN STUDIO 65" + COIN LECTURE COHÉRENT (#station-cert) ---
-  // Salon d'écoute/lecture cohérent : 2 fauteuils mid-century .glb face à une table ronde marbre .glb
-  addBlueMidCenturyChair(10.6, 0, -15.4, -0.52);
-  addBlueMidCenturyChair(12.2, 0, -15.6,  0.58);
+  // Salon d'écoute/lecture cohérent : 2 fauteuils mid-century .glb orientés face à la table ronde marbre (11.4, -14.4)
+  addBlueMidCenturyChair(10.6, 0, -15.4,  0.67);
+  addBlueMidCenturyChair(12.2, 0, -15.6, -0.59);
   glbPlacements.coffee_table_round_01.push({ x: 11.4, y: 0, z: -14.4, targetHeight: 0.46, ry: 0, cast: !isLowEnd });
   addContactShadow(11.4, 0, -14.4, 1.05, 1.05);
   addIndoorTree(12.8, 0, -6.2, 1.05);
@@ -1385,11 +1481,11 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   salonRug.receiveShadow = true;
   scene.add(salonRug);
 
-  // Salon brutaliste unifié : 4 fauteuils design mid-century .glb bleu indigo autour de la table basse .glb (100 % moderne, zéro mobilier baroque)
-  addBlueMidCenturyChair(-10.55, DAIS_Y, -24.45,  0.22);
-  addBlueMidCenturyChair(-8.95,  DAIS_Y, -24.45, -0.22);
-  addBlueMidCenturyChair(-12.05, DAIS_Y, -22.95,  1.28);
-  addBlueMidCenturyChair(-12.05, DAIS_Y, -21.35,  1.82);
+  // Salon brutaliste unifié : 4 fauteuils design mid-century .glb bleu indigo orientés vers la table basse (-9.8, -22.4)
+  addBlueMidCenturyChair(-10.55, DAIS_Y, -24.45,  0.34);
+  addBlueMidCenturyChair(-8.95,  DAIS_Y, -24.45, -0.38);
+  addBlueMidCenturyChair(-12.05, DAIS_Y, -22.95,  1.33);
+  addBlueMidCenturyChair(-12.05, DAIS_Y, -21.35,  2.01);
   glbPlacements.modern_coffee_table_01.push({ x: -9.8, y: DAIS_Y, z: -22.4, targetWidth: 1.50, ry: 0.04, cast: !isLowEnd });
   addContactShadow(-9.8, DAIS_Y + 0.02, -22.4, 1.85, 1.25);
   // Lampadaire arc ancré proprement dans l'angle derrière le L des canapés (zéro collision)
@@ -2153,6 +2249,116 @@ document.addEventListener('DOMContentLoaded', () => {
   const dockMeta = document.getElementById('whDockMeta');
   const dockCta = document.getElementById('whDockCta');
 
+  // Barre d'actions éditoriale Awwwards flottante (sans boîte, ligne unique, apparaît uniquement une fois la caméra posée sur la station)
+  const contextBar = document.createElement('div');
+  contextBar.className = 'wh-context-bar';
+  contextBar.id = 'whContextBar';
+  contextBar.setAttribute('aria-label', 'Actions de la section');
+  document.body.appendChild(contextBar);
+  let lastContextRoom = -1;
+  let lastContextLang = '';
+  let contextSettled = false;
+
+  function buildCtxItem(tag, attrs, label, idx, isPrimary = false) {
+    const cls = `wh-ctx-btn${isPrimary ? ' is-primary' : ''}`;
+    const delay = `${idx * 55}ms`;
+    const dot = isPrimary ? '<span class="wh-ctx-dot" aria-hidden="true"></span>' : '';
+    const inner = `${dot}<span class="wh-ctx-roll"><span class="wh-ctx-text">${label}</span><span class="wh-ctx-text wh-ctx-clone" aria-hidden="true">${label}</span></span>`;
+    return `<${tag} ${attrs} class="${cls}" style="--ctx-delay:${delay}">${inner}</${tag}>`;
+  }
+
+  function isStationSettled(idx, t, camPos) {
+    if (!isSpatialDesktop() || isOverview || isSubpageOpen || idx < 1 || idx === 4 || idx === 5) return false;
+    const room = ROOMS[idx];
+    if (!room) return false;
+    if (t < room.tStart - 0.35 || t > room.tEnd + 0.35) return false;
+    if (Math.abs(targetT - curT) > 2.4) return false;
+    const surf = cssSurfaces.find((s) => s.spec.index === idx);
+    if (!surf || !surf.obj.visible) return false;
+    const fade = typeof surf.spec.fadeAlpha === 'function' ? surf.spec.fadeAlpha(t) : 1;
+    if (fade < 0.90) return false;
+    if (camPos) {
+      if (idx === 1 && camPos.z > -3.2) return false;
+      if (idx === 2 && camPos.x < 5.0) return false;
+      if (idx === 3 && (camPos.y < 5.45 || camPos.x < 4.8)) return false;
+      if (idx === 6 && (camPos.z > -27.2 || camPos.y < 5.80)) return false;
+    }
+    return true;
+  }
+
+  function renderContextBar(force = false, settledOverride = null) {
+    const lang = getLang();
+    const en = lang === 'en';
+    if (settledOverride !== null) contextSettled = settledOverride;
+    const show = isSpatialDesktop() && !isOverview && !isSubpageOpen && contextSettled && currentIndex >= 1 && currentIndex !== 4 && currentIndex !== 5;
+    if (!show) {
+      contextBar.classList.remove('is-visible');
+      return;
+    }
+    if (!force && lastContextRoom === currentIndex && lastContextLang === lang) {
+      contextBar.classList.toggle('is-visible', !!contextBar.innerHTML.trim());
+      return;
+    }
+    lastContextRoom = currentIndex;
+    lastContextLang = lang;
+    let html = '';
+    if (currentIndex === 1) {
+      html = buildCtxItem('button', 'type="button" data-ctx-subpage="parcours.html"', en ? 'education details ↗' : 'détails de la formation ↗', 0, true);
+    } else if (currentIndex === 2) {
+      html = [
+        buildCtxItem('a', 'href="https://www.linkedin.com/in/victor-valroff-chhun/" target="_blank" rel="noopener noreferrer"', 'LinkedIn ↗', 0, true),
+        buildCtxItem('a', 'href="https://www.credly.com/badges/759ff33b-3431-4287-a03f-d92544cf4570/public_url" target="_blank" rel="noopener noreferrer"', 'Credly ↗', 1, false),
+        buildCtxItem('a', 'href="https://app.pix.fr/verification-certificat" target="_blank" rel="noopener noreferrer"', 'Pix ↗', 2, false)
+      ].join('<span class="wh-ctx-sep" aria-hidden="true">/</span>');
+    } else if (currentIndex === 3) {
+      const labels = en ? ['01 build', '02 utility', '03 design', '04 civil'] : ['01 réal.', '02 utilité', '03 design', '04 génie civil'];
+      html = labels.map((lb, idx) => buildCtxItem('button', `type="button" data-ctx-cad="${idx}"`, lb, idx, idx === 0)).join('');
+    } else if (currentIndex === 6) {
+      html = [
+        buildCtxItem('a', 'href="VALROFF_Victor_CV.pdf" target="_blank" rel="noopener noreferrer"', en ? 'resume (PDF) ↗' : 'CV (PDF) ↗', 0, true),
+        buildCtxItem('button', 'type="button" data-ctx-copy="victorvalroff@hotmail.com"', en ? 'copy email' : 'e-mail', 1, false),
+        buildCtxItem('button', 'type="button" data-ctx-subpage="mentions-legales.html"', en ? 'legal' : 'mentions légales', 2, false)
+      ].join('<span class="wh-ctx-sep" aria-hidden="true">/</span>');
+    }
+    contextBar.classList.remove('is-visible');
+    contextBar.innerHTML = html;
+    if (html) {
+      void contextBar.offsetWidth;
+      contextBar.classList.add('is-visible');
+    }
+  }
+
+  contextBar.addEventListener('click', (e) => {
+    const sub = e.target.closest('[data-ctx-subpage]');
+    if (sub) {
+      openSubpageOverlay(sub.dataset.ctxSubpage);
+      return;
+    }
+    const cad = e.target.closest('[data-ctx-cad]');
+    if (cad) {
+      const stepIdx = Number(cad.dataset.ctxCad);
+      const tPos = lerp(53.4, 68.8, stepIdx / 3);
+      wheelVel = 0;
+      targetT = tPos;
+      if (useNativeMobileScroll()) scrollNativeToT(tPos, false);
+      return;
+    }
+    const cp = e.target.closest('[data-ctx-copy]');
+    if (cp) {
+      const val = cp.dataset.ctxCopy;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).catch(() => {});
+      const texts = cp.querySelectorAll('.wh-ctx-text');
+      const prev = texts.length ? texts[0].textContent : cp.textContent;
+      const done = getLang() === 'en' ? 'copied ✓' : 'copié ✓';
+      if (texts.length) texts.forEach((n) => { n.textContent = done; });
+      else cp.textContent = done;
+      setTimeout(() => {
+        if (texts.length) texts.forEach((n) => { n.textContent = prev; });
+        else cp.textContent = prev;
+      }, 1600);
+    }
+  });
+
   const overview = document.createElement('div');
   overview.className = 'wh-overview';
   overview.id = 'whOverview';
@@ -2162,7 +2368,10 @@ document.addEventListener('DOMContentLoaded', () => {
   overview.innerHTML = `
     <div class="wh-overview-head">
       <h2 class="wh-overview-title" id="whOverviewTitle">Studio</h2>
-      <span class="wh-overview-hint" id="whOverviewHint">Cliquer une section · Échap pour fermer</span>
+      <div class="wh-overview-head-right">
+        <span class="wh-overview-hint" id="whOverviewHint">Sélectionner une section · Échap pour fermer</span>
+        <button type="button" class="wh-overview-close" id="whOverviewClose" aria-label="Fermer">×</button>
+      </div>
     </div>
     <div class="wh-overview-grid" id="whOverviewGrid"></div>
   `;
@@ -2175,8 +2384,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const en = getLang() === 'en';
     const titleEl = document.getElementById('whOverviewTitle');
     const hintEl = document.getElementById('whOverviewHint');
+    const closeEl = document.getElementById('whOverviewClose');
     if (titleEl) titleEl.textContent = 'Studio';
-    if (hintEl) hintEl.textContent = en ? 'Select a section · Esc to close' : 'Sélectionner une section · Échap pour fermer';
+    if (hintEl) hintEl.textContent = isTouchDevice() ? '' : (en ? 'Select a section · Esc to close' : 'Sélectionner une section · Échap pour fermer');
+    if (closeEl) closeEl.setAttribute('aria-label', en ? 'Close' : 'Fermer');
     if (atelierBtn) atelierBtn.textContent = isOverview ? (en ? 'close' : 'fermer') : 'studio';
     if (dockMeta) dockMeta.textContent = en ? 'civil engineering — nancy' : 'génie civil — nancy';
     if (dockCta) dockCta.textContent = 'portfolio';
@@ -2215,6 +2426,7 @@ document.addEventListener('DOMContentLoaded', () => {
     overviewGrid.querySelectorAll('.wh-room-card').forEach((card) => {
       card.classList.toggle('is-current', Number(card.dataset.whEnter) === currentIndex);
     });
+    renderContextBar(false);
   }
 
   function setOverview(open) {
@@ -2224,6 +2436,7 @@ document.addEventListener('DOMContentLoaded', () => {
     overview.setAttribute('aria-hidden', isOverview ? 'false' : 'true');
     const en = getLang() === 'en';
     if (atelierBtn) atelierBtn.textContent = isOverview ? (en ? 'close' : 'fermer') : 'studio';
+    renderContextBar(false);
   }
 
   let wheelVel = 0;
@@ -2324,6 +2537,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   overview.addEventListener('click', (e) => {
+    if (e.target.closest('#whOverviewClose')) { setOverview(false); return; }
     const card = e.target.closest('[data-wh-enter]');
     if (card) { goToRoom(Number(card.dataset.whEnter)); return; }
     if (e.target === overview) setOverview(false);
@@ -2554,7 +2768,10 @@ document.addEventListener('DOMContentLoaded', () => {
     { passive: true }
   );
 
-  const langObs = new MutationObserver(() => renderSpatialUI());
+  const langObs = new MutationObserver(() => {
+    renderSpatialUI();
+    renderContextBar(true);
+  });
   langObs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
   const st0El = document.getElementById('station-0');
@@ -2606,9 +2823,30 @@ document.addEventListener('DOMContentLoaded', () => {
     if (st5Grid) st5Grid.style.setProperty('--aw-line-p', clamp((t - 11.5) / 6.5, 0, 1).toFixed(3));
 
     if (window.CadManifestoController && typeof window.CadManifestoController.setProgress === 'function') {
-      const cadP = clamp((t - ROOMS[3].tStart) / (ROOMS[3].tEnd - ROOMS[3].tStart), 0, 1);
+      // Démarre l'animation Manifeste uniquement quand la caméra est bien posée face au Studio Display (t >= 53.2) et déroule 1,5x plus vite
+      const camAtMonitor = camPos.y > 5.45 && camPos.x > 4.8;
+      const cadP = camAtMonitor ? clamp((t - 53.2) / 16.0, 0, 1) : 0;
       window.CadManifestoController.setProgress(cadP);
+      if (currentIndex === 3) {
+        const activeStep = Math.min(3, Math.floor(cadP * 3.999));
+        contextBar.querySelectorAll('[data-ctx-cad]').forEach((b) => {
+          const isAct = Number(b.dataset.ctxCad) === activeStep;
+          b.classList.toggle('is-primary', isAct);
+          let dot = b.querySelector('.wh-ctx-dot');
+          if (isAct && !dot) {
+            dot = document.createElement('span');
+            dot.className = 'wh-ctx-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            b.insertBefore(dot, b.firstChild);
+          } else if (!isAct && dot) {
+            dot.remove();
+          }
+        });
+      }
     }
+
+    // N'affiche la barre d'actions Awwwards qu'une fois la caméra réellement posée face à l'écran actif
+    renderContextBar(false, isStationSettled(currentIndex, t, camPos));
 
     const words = st3Words();
     if (words.length) {

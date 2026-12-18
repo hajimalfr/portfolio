@@ -35,6 +35,192 @@ body.wh-embed-mode .wh-edge-scrim {
   display: none !important;
 }
 
+/* Barre d'actions éditoriale Awwwards — centrée dans la barre haute sur PC, sous l'en-tête sur tablette/mobile (zéro collision avec le dock bas) */
+.wh-context-bar {
+  position: fixed;
+  left: 50%;
+  top: 15px;
+  bottom: auto;
+  transform: translate3d(-50%, -8px, 0);
+  z-index: 48;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 14px;
+  height: 30px;
+  max-width: calc(100vw - 24px);
+  padding: 0 16px;
+  background: rgba(246, 246, 244, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.16);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.34s cubic-bezier(0.16, 1, 0.3, 1), transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 900px) {
+  .wh-context-bar {
+    top: calc(env(safe-area-inset-top, 0px) + 46px);
+    height: 28px;
+    padding: 0 14px;
+    gap: 11px;
+  }
+}
+
+.wh-context-bar.is-visible {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+  pointer-events: auto;
+}
+
+body.is-preloading .wh-context-bar,
+body.warehouse-overview .wh-context-bar,
+body.wh-subpage-active .wh-context-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.wh-ctx-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 2px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  text-shadow: 0 1px 10px rgba(244, 245, 247, 0.96);
+  opacity: 0;
+  transform: translate3d(0, 9px, 0);
+  transition:
+    opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1) var(--ctx-delay, 0ms),
+    transform 0.48s cubic-bezier(0.16, 1, 0.3, 1) var(--ctx-delay, 0ms),
+    color 0.22s ease;
+}
+
+.wh-context-bar.is-visible .wh-ctx-btn {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.wh-ctx-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--tsunami);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wh-ctx-btn:hover::after,
+.wh-ctx-btn:focus-visible::after,
+.wh-ctx-btn.is-primary::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.wh-ctx-btn:hover,
+.wh-ctx-btn:focus-visible {
+  color: var(--tsunami);
+  outline: none;
+}
+
+.wh-ctx-btn.is-primary {
+  color: var(--tsunami);
+  font-weight: 600;
+}
+
+.wh-ctx-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--tsunami);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(47, 0, 255, 0.16);
+}
+
+.wh-ctx-roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.25;
+  height: 1.25em;
+}
+
+.wh-ctx-text {
+  display: block;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wh-ctx-clone {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  color: var(--tsunami);
+}
+
+.wh-ctx-btn:hover .wh-ctx-text,
+.wh-ctx-btn:focus-visible .wh-ctx-text {
+  transform: translate3d(0, -100%, 0);
+}
+
+.wh-ctx-sep {
+  font-size: 11px;
+  color: rgba(18, 18, 18, 0.28);
+  user-select: none;
+  pointer-events: none;
+  text-shadow: 0 1px 8px rgba(244, 245, 247, 0.9);
+}
+
+/* Croix minimaliste de fermeture des pages secondaires en mode intégré (zéro "appuyer sur Échap" sur mobile) */
+.hud-close-x {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin-left: 2px;
+  background: transparent;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hud-close-x:hover,
+.hud-close-x:focus-visible {
+  color: var(--tsunami);
+  transform: rotate(90deg);
+  outline: none;
+}
+
 /* Modale plein écran pour pages secondaires (verrouillée à 100vw x 100dvh, retour instantané zéro rechargement) */
 .wh-subpage-overlay {
   position: fixed;
@@ -479,8 +665,16 @@ body.wh-ray-text {
   padding: 38px 48px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 28px;
   background: transparent;
+}
+
+/* En mode 3D (PC, tablette & mobile), les CTA bleus redondants vivent dans la barre flottante dédiée */
+body.warehouse-css3d-active .wh-surface-sheet .st5-subpage-bar,
+body.warehouse-css3d-active .wh-surface-sheet .traj-cta-row,
+body.warehouse-css3d-active .wh-surface-board .workshop-link {
+  display: none !important;
 }
 
 .wh-surface-sheet .st5-traj-block::before {
@@ -624,6 +818,37 @@ body.wh-ray-text {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+
+/* Galerie Voyages épurée : zéro flèche parasite pour les villes, pilotage fluide au scroll / swipe / clic photo & pastilles */
+.wh-surface-frame .v-nav-btn {
+  display: none !important;
+}
+
+.wh-surface-frame .voyages-caption-bar {
+  justify-content: center !important;
+}
+
+.wh-surface-frame .v-dot {
+  transition: width 0.36s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, border-color 0.25s ease !important;
+}
+
+.wh-surface-frame .v-dot.active {
+  width: 18px !important;
+  border-radius: 999px !important;
+  background: var(--tsunami) !important;
+  border-color: var(--tsunami) !important;
+}
+
+.wh-surface-frame .voyages-caption-title,
+.wh-surface-frame .voyages-caption-sub {
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.wh-surface-frame .voyages-caption-center.is-fading .voyages-caption-title,
+.wh-surface-frame .voyages-caption-center.is-fading .voyages-caption-sub {
+  opacity: 0 !important;
+  transform: translate3d(0, 6px, 0) !important;
 }
 
 /* 6. CARTE DE VISITE COTON SUR CONSOLE PASSERELLE NORD (#station-6 Contact + Liens légaux) */
@@ -1262,10 +1487,50 @@ body.warehouse-overview .wh-overview {
   margin: 0;
 }
 
+.wh-overview-head-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .wh-overview-hint {
   font-size: 12.5px;
   color: rgba(245, 245, 246, 0.88);
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72);
+}
+
+.wh-overview-close {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid rgba(245, 245, 246, 0.32);
+  border-radius: 50%;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 1;
+  color: #F5F5F6;
+  cursor: pointer;
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.wh-overview-close:hover,
+.wh-overview-close:focus-visible {
+  transform: rotate(90deg);
+  border-color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+@media (hover: none), (max-width: 768px) {
+  .wh-overview-hint {
+    display: none !important;
+  }
 }
 
 .wh-overview-grid {
@@ -1354,11 +1619,13 @@ body.warehouse-overview .wh-overview-grid {
    avec une typographie compacte & ultra-lisible adaptée au format portrait.
    ========================================================================== */
 body.wh-portrait-3d .wh-surface-sheet .st5-traj-block {
-  padding: 10px 14px !important;
+  padding: 14px 16px !important;
+  justify-content: center !important;
+  gap: 10px !important;
 }
 
 body.wh-portrait-3d .wh-surface-sheet .st-title-compact {
-  font-size: 18px !important;
+  font-size: 20px !important;
   line-height: 1.05 !important;
   margin: 0 !important;
 }
@@ -1366,9 +1633,9 @@ body.wh-portrait-3d .wh-surface-sheet .st-title-compact {
 body.wh-portrait-3d .wh-surface-sheet .traj-grid {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  padding-top: 6px !important;
-  margin-top: 3px !important;
+  gap: 10px !important;
+  padding-top: 10px !important;
+  margin-top: 2px !important;
 }
 
 body.wh-portrait-3d .wh-surface-sheet .traj-step {
@@ -1377,97 +1644,100 @@ body.wh-portrait-3d .wh-surface-sheet .traj-step {
 }
 
 body.wh-portrait-3d .wh-surface-sheet .traj-code {
-  font-size: 9px !important;
-  margin-bottom: 2px !important;
+  font-size: 9.8px !important;
+  margin-bottom: 3px !important;
 }
 
 body.wh-portrait-3d .wh-surface-sheet .traj-step h3 {
-  font-size: 10.6px !important;
-  line-height: 1.14 !important;
-  margin-bottom: 3px !important;
+  font-size: 11.4px !important;
+  line-height: 1.16 !important;
+  margin-bottom: 4px !important;
 }
 
 body.wh-portrait-3d .wh-surface-sheet .traj-step p {
-  font-size: 8.9px !important;
-  line-height: 1.22 !important;
-}
-
-body.wh-portrait-3d .wh-surface-sheet .traj-cta-row {
-  margin-top: 4px !important;
-  padding-top: 5px !important;
-}
-
-body.wh-portrait-3d .wh-surface-sheet .btn-solid-ink,
-body.wh-portrait-3d .wh-surface-sheet .traj-cta-link {
-  padding: 5px 11px !important;
   font-size: 9.8px !important;
+  line-height: 1.28 !important;
 }
 
-/* MUR 02 (Écran studio 450x273) : titre + 4 certifs + atelier + bouton 100 % cadrés */
+/* Sur portrait mobile, les CTA vivent dans la barre flottante éditoriale hors-cadre -> zéro bouton bleu coupé ! */
+body.wh-portrait-3d .wh-surface-sheet .st5-subpage-bar,
+body.wh-portrait-3d .wh-surface-sheet .traj-cta-row {
+  display: none !important;
+}
+
+/* MUR 02 (Écran studio 450x273) : 4 certifs horizontales + atelier complet 100 % cadrés (CTA dans barre flottante) */
 body.wh-portrait-3d .wh-surface-board .cert-layout {
-  padding: 8px 12px !important;
-  justify-content: space-between !important;
+  padding: 10px 14px !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .st-title-compact {
-  font-size: 15.5px !important;
-  margin-bottom: 3px !important;
+  font-size: 17px !important;
+  margin: 0 0 2px !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .cert-grid {
   display: grid !important;
-  grid-template-columns: 1.06fr 0.94fr !important;
-  gap: 9px !important;
+  grid-template-columns: 1.08fr 0.92fr !important;
+  gap: 12px !important;
   align-items: start !important;
+  margin-top: 0 !important;
+}
+
+body.wh-portrait-3d .wh-surface-board .cert-col-list,
+body.wh-portrait-3d .wh-surface-board .workshop-card {
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .cert-row {
-  padding: 2.5px 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  padding: 4px 0 !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .cert-meta,
 body.wh-portrait-3d .wh-surface-board .cert-action,
 body.wh-portrait-3d .wh-surface-board .cert-id,
 body.wh-portrait-3d .wh-surface-board .workshop-kicker {
-  font-size: 7.4px !important;
+  font-size: 7.6px !important;
+  white-space: nowrap !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .cert-name {
-  font-size: 9.8px !important;
-  line-height: 1.12 !important;
+  font-size: 10.2px !important;
+  line-height: 1.15 !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .cert-desc,
 body.wh-portrait-3d .wh-surface-board .workshop-text {
-  font-size: 7.9px !important;
-  line-height: 1.15 !important;
-}
-
-body.wh-portrait-3d .wh-surface-board .workshop-card {
-  padding-top: 1px !important;
+  font-size: 8.3px !important;
+  line-height: 1.18 !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .workshop-title {
-  font-size: 9.8px !important;
-  line-height: 1.12 !important;
-  margin: 1px 0 3px !important;
+  font-size: 10.5px !important;
+  line-height: 1.15 !important;
+  margin: 2px 0 5px !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .workshop-photos {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
-  gap: 4px !important;
-  margin-bottom: 3px !important;
+  gap: 5px !important;
+  margin-bottom: 5px !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .workshop-photo {
-  max-height: 46px !important;
+  max-height: 62px !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .workshop-link {
-  padding: 4px 8px !important;
-  font-size: 8.4px !important;
-  margin-top: 3px !important;
+  display: none !important;
 }
 
 /* POSTE 03 (Studio Display 420x263) : barre d'onglets horizontale -> citation large et nette */
@@ -1579,53 +1849,69 @@ body.wh-portrait-3d .wh-surface-monitor .sel-badge {
   padding: 2px 7px !important;
 }
 
-/* SALON 04 (Écran OLED trépied Tsunami 410x228) en portrait 3D */
+/* SALON 04 (Écran OLED trépied Tsunami 410x228) : photo cadrée 162px + titre 1 ligne + citation + lockup Tsunami 100 % visibles */
 body.wh-portrait-3d .wh-surface-easel .st3-spread {
   display: grid !important;
-  grid-template-columns: 0.72fr 1.28fr !important;
-  gap: 10px !important;
-  padding: 8px 11px !important;
+  grid-template-columns: 162px minmax(0, 1fr) !important;
+  gap: 12px !important;
+  padding: 10px 12px !important;
+  align-items: center !important;
+}
+
+body.wh-portrait-3d .wh-surface-easel .st3-lead-photo {
+  width: 162px !important;
+  height: 204px !important;
+  margin: 0 !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-lead-photo .smart-photo {
-  max-height: 196px !important;
+  width: 162px !important;
+  height: 204px !important;
+  max-height: 204px !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st-title-compact {
   font-size: 16px !important;
-  margin: 0 0 2px !important;
-}
-
-body.wh-portrait-3d .wh-surface-easel .st3-lead {
-  font-size: 8.6px !important;
-  line-height: 1.20 !important;
+  white-space: nowrap !important;
+  line-height: 1.05 !important;
   margin: 0 0 3px !important;
 }
 
+body.wh-portrait-3d .wh-surface-easel .st3-lead {
+  font-size: 8.3px !important;
+  line-height: 1.20 !important;
+  margin: 0 0 4px !important;
+}
+
 body.wh-portrait-3d .wh-surface-easel .st3-quote-clean {
-  font-size: 9.2px !important;
+  font-size: 8.8px !important;
   line-height: 1.22 !important;
   margin: 0 !important;
+  padding: 0 !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-right-col {
-  gap: 4px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  margin: 0 !important;
+  padding: 0 !important;
   justify-content: center !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-org-lockup {
-  margin-top: 1px !important;
-  padding-top: 4px !important;
+  margin: 4px 0 0 !important;
+  padding-top: 5px !important;
   gap: 6px !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-org-logo {
-  width: 20px !important;
-  height: 20px !important;
+  width: 22px !important;
+  height: 22px !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-org-name {
-  font-size: 9.5px !important;
+  font-size: 9.4px !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-org-sub {
@@ -1633,9 +1919,9 @@ body.wh-portrait-3d .wh-surface-easel .st3-org-sub {
   white-space: nowrap !important;
 }
 
-/* CADRE 05 (Grand tableau Voyages 420x248) en portrait 3D */
+/* CADRE 05 (Grand tableau Voyages 420x248) : photos agrandies (+35 %), flèches déportées dans la barre flottante */
 body.wh-portrait-3d .wh-surface-frame .st2-sticky-layout {
-  padding: 9px 12px !important;
+  padding: 8px 12px 6px !important;
   gap: 2px !important;
 }
 
@@ -1643,63 +1929,57 @@ body.wh-portrait-3d .wh-surface-frame .st2-head {
   display: flex !important;
   flex-direction: row !important;
   justify-content: space-between !important;
-  align-items: flex-end !important;
+  align-items: center !important;
   gap: 8px !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .st-title-compact {
-  font-size: 17px !important;
-  line-height: 1.05 !important;
+  font-size: 16.5px !important;
+  line-height: 1.04 !important;
+  margin: 0 !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .st2-brief {
-  font-size: 8.8px !important;
-  line-height: 1.22 !important;
-  max-width: 195px !important;
+  display: none !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .voyages-carousel {
   width: 100% !important;
-  height: 126px !important;
+  height: 160px !important;
   min-height: 0 !important;
-  max-height: 126px !important;
+  max-height: 160px !important;
   margin: 0 !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .v-card {
-  width: 114px !important;
-  height: 114px !important;
+  width: 150px !important;
+  height: 150px !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .voyages-viewfinder {
-  width: 120px !important;
-  height: 120px !important;
+  width: 156px !important;
+  height: 156px !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .voyages-ruler {
-  margin-top: 0 !important;
-}
-
-body.wh-portrait-3d .wh-surface-frame .vr-labels {
-  font-size: 8px !important;
+  display: none !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .voyages-caption-bar {
   margin-top: 2px !important;
+  justify-content: center !important;
+}
+
+body.wh-portrait-3d .wh-surface-frame .v-nav-btn {
+  display: none !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame #voyagesCaptionTitle {
-  font-size: 13px !important;
+  font-size: 13.5px !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame #voyagesCaptionSub {
   font-size: 9px !important;
-}
-
-body.wh-portrait-3d .wh-surface-frame .v-nav-btn {
-  width: 28px !important;
-  height: 28px !important;
-  font-size: 12px !important;
 }
 
 /* CARTE 06 (MacBook Pro Contact 420x270) en portrait 3D — liens légaux 100 % visibles */
@@ -1872,7 +2152,25 @@ body.wh-portrait-3d .wh-surface-card .site-copyright {
     font-size: 12px !important;
   }
 
-  /* Bas de page mobile : ligne unique alignée sans bande, calée au-dessus de la barre Safari iOS */
+  /* En-tête secondaire mobile : barre d'actions éditoriale positionnée sous le header, loin du dock bas et de la barre Safari */
+  .wh-context-bar {
+    top: calc(env(safe-area-inset-top, 0px) + 44px);
+    bottom: auto;
+    height: 28px;
+    padding: 0 13px;
+    gap: 10px;
+  }
+
+  .wh-ctx-btn {
+    padding: 3px 1px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+
+  .wh-ctx-sep {
+    font-size: 10px;
+  }
+
   .wh-dock {
     left: max(14px, env(safe-area-inset-left, 14px));
     right: max(14px, env(safe-area-inset-right, 14px));

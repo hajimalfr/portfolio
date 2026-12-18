@@ -187,7 +187,7 @@
     function animate(ts) {
       const dt = lastAnimTs ? Math.min((ts - lastAnimTs) / 1000, 0.08) : 0.016;
       lastAnimTs = ts;
-      const alpha = 1 - Math.exp(-11 * dt);
+      const alpha = 1 - Math.exp(-16.5 * dt);
       progress += (targetProgress - progress) * alpha;
       panX += (targetPanX - panX) * alpha;
       panY += (targetPanY - panY) * alpha;

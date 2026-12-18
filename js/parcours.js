@@ -141,12 +141,25 @@
       btn.addEventListener('click', () => applyLang(btn.getAttribute('data-lang'), true));
     });
 
+    // Mode intégré (?embed=1 / iframe du studio 3D) : croix × minimaliste en haut à droite pour quitter d'un tap (mobile & desktop)
+    const isEmbedded = window.parent && window.parent !== window;
+    if (isEmbedded) {
+      document.body.classList.add('is-embedded-subpage');
+      const headerBack = document.querySelector('.floating-hud .hud-contact-btn[data-back-portfolio]');
+      if (headerBack) {
+        headerBack.removeAttribute('data-p-i18n');
+        headerBack.className = 'hud-close-x';
+        headerBack.textContent = '×';
+        headerBack.setAttribute('aria-label', detectLang() === 'en' ? 'Close' : 'Fermer');
+      }
+    }
+
     // Retour instantané sans rechargement (overlay postMessage si intégré, sinon bfcache via history.back)
     document.querySelectorAll('[data-back-portfolio]').forEach((link) => {
       link.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         try {
-          if (window.parent && window.parent !== window) {
+          if (isEmbedded) {
             e.preventDefault();
             window.parent.postMessage('vvc:close-subpage', window.location.origin);
             return;

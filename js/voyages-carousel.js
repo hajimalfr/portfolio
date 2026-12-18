@@ -142,17 +142,18 @@
         const focus = clamp(1 - absOff * 0.82, 0, 1);
 
         const tx = offset * spacing;
-        const rotY = clamp(-offset * CONFIG.maxRotateDeg, -42, 42);
-        const tz = Math.min(absOff * absOff * CONFIG.curveDepth, 260) - 42 + cameraZ;
-        const scale = (0.91 + focus * 0.115) * cameraScale;
-        const opacity = clamp(0.24 + focus * 0.76, 0.24, 1);
+        const ty = Math.min(absOff * 6.5, 16);
+        const rotY = clamp(-offset * CONFIG.maxRotateDeg, -38, 38);
+        const tz = Math.min(absOff * absOff * CONFIG.curveDepth, 240) - 36 + cameraZ;
+        const scale = (0.89 + focus * 0.13) * cameraScale;
+        const opacity = clamp(0.20 + focus * 0.80, 0.20, 1);
 
         // Sur téléphone 3D, évite le flou gaussien coûteux pour garantir 60 fps sans saccade
-        const blurPx = inPortrait3d ? 0 : Math.max(0, (1 - focus) * (isMobile ? 1.2 : 2.4));
-        const brightness = 0.8 + focus * 0.24;
-        const saturate = 0.76 + focus * 0.3;
+        const blurPx = inPortrait3d ? 0 : Math.max(0, (1 - focus) * (isMobile ? 1.0 : 2.1));
+        const brightness = 0.78 + focus * 0.25;
+        const saturate = 0.74 + focus * 0.30;
 
-        card.style.transform = `translate3d(${tx.toFixed(1)}px, 0, ${tz.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        card.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(3);
         card.style.filter = blurPx > 0.08
           ? `blur(${blurPx.toFixed(2)}px) brightness(${brightness.toFixed(3)}) saturate(${saturate.toFixed(3)})`
@@ -189,7 +190,7 @@
       const dt = lastAnimTime ? Math.min((now - lastAnimTime) / 1000, 0.08) : 0.016;
       lastAnimTime = now;
       const delta = targetPos - currentPos;
-      const stepFactor = 1 - Math.exp(-9.5 * dt);
+      const stepFactor = 1 - Math.exp(-6.8 * dt);
       currentPos += delta * stepFactor;
 
       // Recul optique très progressif (zéro recul pendant le recentrage doux final)
