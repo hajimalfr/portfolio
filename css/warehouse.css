@@ -7,6 +7,64 @@
    - parcours.html     : Dossier technique A3 harmonisé sur le même loft 3D.
    ========================================================================== */
 
+/* Défilement vertical natif garanti sur toutes les pages secondaires (parcours, mentions légales, confidentialité, CGU, 404) */
+html.legal-doc,
+html:has(body.parcours-warehouse),
+body.parcours-warehouse,
+body.legal-page,
+body.page-404 {
+  height: auto !important;
+  min-height: 100dvh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+
+/* Mode intégré ?embed=1 (ouvert par-dessus le studio 3D sans recharger index.html) */
+body.wh-embed-mode {
+  background: rgba(24, 25, 28, 0.56) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+body.wh-embed-mode #warehouseCanvas,
+body.wh-embed-mode .concrete-backdrop,
+body.wh-embed-mode .concrete-veil,
+body.wh-embed-mode .wh-edge-scrim {
+  display: none !important;
+}
+
+/* Modale plein écran pour pages secondaires (verrouillée à 100vw x 100dvh, retour instantané zéro rechargement) */
+.wh-subpage-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  max-width: 100%;
+  height: 100dvh;
+  z-index: 90;
+  display: none;
+  overflow: hidden;
+  background: rgba(20, 21, 24, 0.42);
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.wh-subpage-overlay.is-open {
+  display: block;
+  opacity: 1;
+}
+
+.wh-subpage-frame {
+  width: 100%;
+  max-width: 100vw;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: transparent;
+}
+
 /* Fond béton immédiat dès le premier frame CSS (évite toute bande blanche dans les safe-areas Safari iOS) */
 html:not(.legal-doc),
 body:not(.page-404):not(.legal-page) {
@@ -426,15 +484,8 @@ body.wh-ray-text {
 }
 
 .wh-surface-sheet .st5-traj-block::before {
-  content: "FOLIO A2 · TABLE ATELIER";
-  position: absolute;
-  top: 22px;
-  right: 28px;
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.13em;
-  color: rgba(18, 18, 18, 0.44);
+  display: none !important;
+  content: none !important;
 }
 
 /* 2. PANNEAU MÉTAL BROSSÉ SUR LE MUR BÉTON EST (#station-cert Terrain) */
@@ -599,15 +650,8 @@ body.wh-ray-text {
 }
 
 .wh-surface-card .st6-layout::before {
-  content: "CARTE DE VISITE · NANCY";
-  position: absolute;
-  top: 16px;
-  right: 26px;
-  font-family: var(--font-sans);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: rgba(18, 18, 18, 0.44);
+  display: none !important;
+  content: none !important;
 }
 
 .wh-surface-card .contact-row {
@@ -1310,26 +1354,21 @@ body.warehouse-overview .wh-overview-grid {
    avec une typographie compacte & ultra-lisible adaptée au format portrait.
    ========================================================================== */
 body.wh-portrait-3d .wh-surface-sheet .st5-traj-block {
-  padding: 14px 16px !important;
-}
-
-body.wh-portrait-3d .wh-surface-sheet .st5-traj-block::before {
-  top: 8px;
-  right: 12px;
-  font-size: 7.5px;
+  padding: 10px 14px !important;
 }
 
 body.wh-portrait-3d .wh-surface-sheet .st-title-compact {
-  font-size: 24px !important;
+  font-size: 18px !important;
+  line-height: 1.05 !important;
   margin: 0 !important;
 }
 
 body.wh-portrait-3d .wh-surface-sheet .traj-grid {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 11px !important;
-  padding-top: 10px !important;
-  margin-top: 4px !important;
+  gap: 8px !important;
+  padding-top: 6px !important;
+  margin-top: 3px !important;
 }
 
 body.wh-portrait-3d .wh-surface-sheet .traj-step {
@@ -1338,105 +1377,109 @@ body.wh-portrait-3d .wh-surface-sheet .traj-step {
 }
 
 body.wh-portrait-3d .wh-surface-sheet .traj-code {
-  font-size: 10px !important;
-  margin-bottom: 3px !important;
+  font-size: 9px !important;
+  margin-bottom: 2px !important;
 }
 
 body.wh-portrait-3d .wh-surface-sheet .traj-step h3 {
-  font-size: 13px !important;
-  line-height: 1.18 !important;
-  margin-bottom: 4px !important;
+  font-size: 10.6px !important;
+  line-height: 1.14 !important;
+  margin-bottom: 3px !important;
 }
 
 body.wh-portrait-3d .wh-surface-sheet .traj-step p {
-  font-size: 10.5px !important;
-  line-height: 1.3 !important;
+  font-size: 8.9px !important;
+  line-height: 1.22 !important;
 }
 
 body.wh-portrait-3d .wh-surface-sheet .traj-cta-row {
-  margin-top: 8px !important;
-  padding-top: 8px !important;
+  margin-top: 4px !important;
+  padding-top: 5px !important;
 }
 
 body.wh-portrait-3d .wh-surface-sheet .btn-solid-ink,
 body.wh-portrait-3d .wh-surface-sheet .traj-cta-link {
-  padding: 7px 14px !important;
-  font-size: 11.5px !important;
+  padding: 5px 11px !important;
+  font-size: 9.8px !important;
 }
 
-/* MUR 02 (Panneau métal sombre 590x358) : titre + 4 certifs + atelier + bouton 100 % cadrés */
+/* MUR 02 (Écran studio 450x273) : titre + 4 certifs + atelier + bouton 100 % cadrés */
 body.wh-portrait-3d .wh-surface-board .cert-layout {
-  padding: 12px 16px !important;
+  padding: 8px 12px !important;
   justify-content: space-between !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .st-title-compact {
-  font-size: 21px !important;
-  margin-bottom: 6px !important;
+  font-size: 15.5px !important;
+  margin-bottom: 3px !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .cert-grid {
   display: grid !important;
-  grid-template-columns: 1.05fr 0.95fr !important;
-  gap: 14px !important;
+  grid-template-columns: 1.06fr 0.94fr !important;
+  gap: 9px !important;
   align-items: start !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .cert-row {
-  padding: 4px 0 !important;
+  padding: 2.5px 0 !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .cert-meta,
 body.wh-portrait-3d .wh-surface-board .cert-action,
 body.wh-portrait-3d .wh-surface-board .cert-id,
 body.wh-portrait-3d .wh-surface-board .workshop-kicker {
-  font-size: 8.5px !important;
+  font-size: 7.4px !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .cert-name {
-  font-size: 12px !important;
-  line-height: 1.16 !important;
+  font-size: 9.8px !important;
+  line-height: 1.12 !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .cert-desc,
 body.wh-portrait-3d .wh-surface-board .workshop-text {
-  font-size: 9.5px !important;
-  line-height: 1.24 !important;
+  font-size: 7.9px !important;
+  line-height: 1.15 !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .workshop-card {
-  padding-top: 4px !important;
+  padding-top: 1px !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .workshop-title {
-  font-size: 12.5px !important;
-  line-height: 1.16 !important;
-  margin: 2px 0 5px !important;
+  font-size: 9.8px !important;
+  line-height: 1.12 !important;
+  margin: 1px 0 3px !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .workshop-photos {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
-  gap: 5px !important;
-  margin-bottom: 6px !important;
+  gap: 4px !important;
+  margin-bottom: 3px !important;
+}
+
+body.wh-portrait-3d .wh-surface-board .workshop-photo {
+  max-height: 46px !important;
 }
 
 body.wh-portrait-3d .wh-surface-board .workshop-link {
-  padding: 6px 10px !important;
-  font-size: 9.8px !important;
-  margin-top: 5px !important;
+  padding: 4px 8px !important;
+  font-size: 8.4px !important;
+  margin-top: 3px !important;
 }
 
-/* POSTE 03 (Moniteur 42" CAO 520x325) : barre d'onglets horizontale -> 100 % largeur pour la citation ! */
+/* POSTE 03 (Studio Display 420x263) : barre d'onglets horizontale -> citation large et nette */
 body.wh-portrait-3d .wh-surface-monitor .cad-titlebar {
-  padding: 5px 10px !important;
-  font-size: 9.5px !important;
+  padding: 4px 8px !important;
+  font-size: 8.5px !important;
 }
 
 body.wh-portrait-3d .wh-surface-monitor .cad-workspace {
   display: flex !important;
   flex-direction: column !important;
-  height: calc(100% - 30px) !important;
+  height: calc(100% - 24px) !important;
 }
 
 body.wh-portrait-3d .wh-surface-monitor .cad-browser {
@@ -1445,8 +1488,8 @@ body.wh-portrait-3d .wh-surface-monitor .cad-browser {
   align-items: center !important;
   justify-content: space-between !important;
   width: 100% !important;
-  padding: 6px 8px !important;
-  gap: 6px !important;
+  padding: 5px 6px !important;
+  gap: 5px !important;
   border-right: none !important;
   border-bottom: 1px solid rgba(18, 18, 18, 0.12) !important;
 }
@@ -1454,12 +1497,12 @@ body.wh-portrait-3d .wh-surface-monitor .cad-browser {
 body.wh-portrait-3d .wh-surface-monitor .cad-browser > div:first-child {
   display: flex !important;
   align-items: center !important;
-  gap: 6px !important;
+  gap: 5px !important;
   width: 100% !important;
 }
 
 body.wh-portrait-3d .wh-surface-monitor .cad-browser-head {
-  font-size: 9px !important;
+  font-size: 8.5px !important;
   margin: 0 !important;
   flex-shrink: 0 !important;
   gap: 4px !important;
@@ -1472,14 +1515,14 @@ body.wh-portrait-3d .wh-surface-monitor .cad-browser-head span:first-child {
 body.wh-portrait-3d .wh-surface-monitor .cad-tree {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 4px !important;
+  gap: 3px !important;
   margin-top: 0 !important;
   flex: 1 !important;
 }
 
 body.wh-portrait-3d .wh-surface-monitor .cad-node {
-  padding: 4px 5px !important;
-  font-size: 9.2px !important;
+  padding: 3px 4px !important;
+  font-size: 8.5px !important;
   justify-content: center !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -1503,7 +1546,7 @@ body.wh-portrait-3d .wh-surface-monitor .cad-viewport-shell {
 }
 
 body.wh-portrait-3d .wh-surface-monitor .cad-viewport {
-  padding: 10px 14px !important;
+  padding: 8px 10px !important;
   min-height: 0 !important;
   height: 100% !important;
   display: flex !important;
@@ -1516,77 +1559,83 @@ body.wh-portrait-3d .wh-surface-monitor .cad-canvas-content {
 }
 
 body.wh-portrait-3d .wh-surface-monitor .cad-hud-bottom {
-  font-size: 8px !important;
-  padding: 3px 8px !important;
+  font-size: 7.5px !important;
+  padding: 2px 6px !important;
 }
 
 body.wh-portrait-3d .wh-surface-monitor .cad-quote-box {
-  padding: 12px 16px !important;
-  max-width: 470px !important;
+  padding: 10px 14px !important;
+  max-width: 380px !important;
+}
+
+body.wh-portrait-3d .wh-surface-monitor .cad-quote-text,
+body.wh-portrait-3d .wh-surface-monitor .cad-quote-box p {
+  font-size: 13px !important;
+  line-height: 1.36 !important;
 }
 
 body.wh-portrait-3d .wh-surface-monitor .sel-badge {
-  font-size: 9px !important;
-  padding: 2px 8px !important;
+  font-size: 8.5px !important;
+  padding: 2px 7px !important;
 }
 
-/* SALON 04 (Chevalet Tsunami 500x278) en portrait 3D */
+/* SALON 04 (Écran OLED trépied Tsunami 410x228) en portrait 3D */
 body.wh-portrait-3d .wh-surface-easel .st3-spread {
   display: grid !important;
-  grid-template-columns: 0.84fr 1.16fr !important;
-  gap: 14px !important;
-  padding: 10px 14px !important;
+  grid-template-columns: 0.72fr 1.28fr !important;
+  gap: 10px !important;
+  padding: 8px 11px !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-lead-photo .smart-photo {
-  max-height: 252px !important;
+  max-height: 196px !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st-title-compact {
-  font-size: 21px !important;
-  margin: 0 0 4px !important;
+  font-size: 16px !important;
+  margin: 0 0 2px !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-lead {
-  font-size: 10px !important;
-  line-height: 1.28 !important;
-  margin: 0 0 6px !important;
+  font-size: 8.6px !important;
+  line-height: 1.20 !important;
+  margin: 0 0 3px !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-quote-clean {
-  font-size: 11px !important;
-  line-height: 1.32 !important;
+  font-size: 9.2px !important;
+  line-height: 1.22 !important;
   margin: 0 !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-right-col {
-  gap: 6px !important;
+  gap: 4px !important;
   justify-content: center !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-org-lockup {
-  margin-top: 2px !important;
-  padding-top: 6px !important;
-  gap: 8px !important;
+  margin-top: 1px !important;
+  padding-top: 4px !important;
+  gap: 6px !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-org-logo {
-  width: 26px !important;
-  height: 26px !important;
+  width: 20px !important;
+  height: 20px !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-org-name {
-  font-size: 11px !important;
+  font-size: 9.5px !important;
 }
 
 body.wh-portrait-3d .wh-surface-easel .st3-org-sub {
-  font-size: 8.2px !important;
+  font-size: 7.5px !important;
   white-space: nowrap !important;
 }
 
-/* CADRE 05 (Grand tableau Voyages 520x306) en portrait 3D */
+/* CADRE 05 (Grand tableau Voyages 420x248) en portrait 3D */
 body.wh-portrait-3d .wh-surface-frame .st2-sticky-layout {
-  padding: 10px 14px !important;
+  padding: 9px 12px !important;
   gap: 2px !important;
 }
 
@@ -1595,36 +1644,36 @@ body.wh-portrait-3d .wh-surface-frame .st2-head {
   flex-direction: row !important;
   justify-content: space-between !important;
   align-items: flex-end !important;
-  gap: 10px !important;
+  gap: 8px !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .st-title-compact {
-  font-size: 20px !important;
+  font-size: 17px !important;
   line-height: 1.05 !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .st2-brief {
-  font-size: 9.5px !important;
-  line-height: 1.24 !important;
-  max-width: 245px !important;
+  font-size: 8.8px !important;
+  line-height: 1.22 !important;
+  max-width: 195px !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .voyages-carousel {
   width: 100% !important;
-  height: 162px !important;
+  height: 126px !important;
   min-height: 0 !important;
-  max-height: 162px !important;
+  max-height: 126px !important;
   margin: 0 !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .v-card {
-  width: 146px !important;
-  height: 146px !important;
+  width: 114px !important;
+  height: 114px !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .voyages-viewfinder {
-  width: 154px !important;
-  height: 154px !important;
+  width: 120px !important;
+  height: 120px !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .voyages-ruler {
@@ -1632,7 +1681,7 @@ body.wh-portrait-3d .wh-surface-frame .voyages-ruler {
 }
 
 body.wh-portrait-3d .wh-surface-frame .vr-labels {
-  font-size: 8.5px !important;
+  font-size: 8px !important;
 }
 
 body.wh-portrait-3d .wh-surface-frame .voyages-caption-bar {
@@ -1640,91 +1689,90 @@ body.wh-portrait-3d .wh-surface-frame .voyages-caption-bar {
 }
 
 body.wh-portrait-3d .wh-surface-frame #voyagesCaptionTitle {
-  font-size: 14px !important;
-}
-
-body.wh-portrait-3d .wh-surface-frame #voyagesCaptionSub {
-  font-size: 9.5px !important;
-}
-
-body.wh-portrait-3d .wh-surface-frame .v-nav-btn {
-  width: 30px !important;
-  height: 30px !important;
   font-size: 13px !important;
 }
 
-/* CARTE 06 (Carte de visite Contact 520x334) en portrait 3D — liens légaux 100 % visibles */
-body.wh-portrait-3d .wh-surface-card .st6-layout {
-  padding: 10px 14px 8px !important;
+body.wh-portrait-3d .wh-surface-frame #voyagesCaptionSub {
+  font-size: 9px !important;
 }
 
-body.wh-portrait-3d .wh-surface-card .st6-layout::before {
-  top: 7px;
-  right: 12px;
-  font-size: 7.5px;
+body.wh-portrait-3d .wh-surface-frame .v-nav-btn {
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 12px !important;
+}
+
+/* CARTE 06 (MacBook Pro Contact 420x270) en portrait 3D — liens légaux 100 % visibles */
+body.wh-portrait-3d .wh-surface-card .st6-layout {
+  padding: 9px 12px 7px !important;
+  gap: 6px !important;
 }
 
 body.wh-portrait-3d .wh-surface-card .st6-title {
-  font-size: 19px !important;
-  margin-bottom: 5px !important;
+  font-size: 17px !important;
+  margin-bottom: 2px !important;
 }
 
 body.wh-portrait-3d .wh-surface-card .st6-split {
   display: grid !important;
   grid-template-columns: 0.96fr 1.04fr !important;
-  gap: 12px !important;
+  gap: 10px !important;
 }
 
 body.wh-portrait-3d .wh-surface-card .contact-row {
-  padding: 5px 4px !important;
+  padding: 4px 2px !important;
+  gap: 8px !important;
 }
 
 body.wh-portrait-3d .wh-surface-card .contact-row-label,
 body.wh-portrait-3d .wh-surface-card .cf-label {
-  font-size: 8px !important;
+  font-size: 7.6px !important;
 }
 
 body.wh-portrait-3d .wh-surface-card .contact-row-value {
-  font-size: 11px !important;
-  line-height: 1.16 !important;
+  font-size: 9.2px !important;
+  line-height: 1.15 !important;
 }
 
 body.wh-portrait-3d .wh-surface-card .contact-row-action {
-  font-size: 8.5px !important;
+  font-size: 8px !important;
 }
 
 body.wh-portrait-3d .wh-surface-card .cf-row-2 {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
+  gap: 5px !important;
+}
+
+body.wh-portrait-3d .wh-surface-card .contact-form {
   gap: 6px !important;
+  padding-top: 2px !important;
 }
 
 body.wh-portrait-3d .wh-surface-card .contact-form input,
 body.wh-portrait-3d .wh-surface-card .contact-form textarea {
-  font-size: 10.5px !important;
-  padding: 3px 0 !important;
+  font-size: 9.8px !important;
+  padding: 2px 0 !important;
 }
 
 body.wh-portrait-3d .wh-surface-card .contact-form textarea {
-  min-height: 32px !important;
-  max-height: 40px !important;
+  min-height: 26px !important;
+  max-height: 32px !important;
 }
 
 body.wh-portrait-3d .wh-surface-card .cf-submit {
-  padding: 5px 12px !important;
-  font-size: 10px !important;
+  padding: 5px 11px !important;
+  font-size: 9.5px !important;
 }
 
 body.wh-portrait-3d .wh-surface-card .site-copyright {
-  margin-top: 4px !important;
-  padding-top: 5px !important;
-  font-size: 8.5px !important;
+  margin-top: 2px !important;
+  padding-top: 4px !important;
+  font-size: 8px !important;
 }
 
 @media (max-width: 768px) {
-  /* Safari iOS 26 Liquid Glass : fond béton explicite sur html/body (zéro transparent -> zéro bande blanche)
-     + suppression de tous les calques fixed invisibles qui cassent le color-sampling des barres Safari */
-  html,
+  /* Uniquement sur le studio 3D (jamais sur parcours.html / mentions légales qui doivent scroller librement !) */
   html.warehouse-html-lock,
   body.warehouse-mode {
     height: 100% !important;
@@ -1742,11 +1790,11 @@ body.wh-portrait-3d .wh-surface-card .site-copyright {
   .wh-edge-scrim-top,
   .wh-edge-scrim-bottom,
   .preloader.is-done,
-  .wh-overview:not(.is-open) {
+  body:not(.warehouse-overview) .wh-overview {
     display: none !important;
   }
 
-  /* Scroll natif mobile (piste 760lvh) : permet à Safari iPhone de replier sa barre d'URL en plein écran */
+  /* Scroll natif mobile (piste 1080lvh) : transitions posées + repli barre Safari iPhone */
   html.wh-native-scroll,
   body.wh-native-scroll {
     height: auto !important;
@@ -1756,6 +1804,11 @@ body.wh-portrait-3d .wh-surface-card .site-copyright {
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y !important;
     background-color: #9e9d9a !important;
+  }
+
+  body.warehouse-overview.wh-native-scroll,
+  body.wh-subpage-active.wh-native-scroll {
+    overflow: hidden !important;
   }
 
   /* Étend le canvas WebGL + CSS3D jusque derrière la barre d'heure (top) et la pilule Safari (bottom) */
@@ -1768,7 +1821,7 @@ body.wh-portrait-3d .wh-surface-card .site-copyright {
   .wh-scroll-track {
     position: relative;
     width: 1px;
-    height: 760lvh;
+    height: 1080lvh;
     pointer-events: none;
     opacity: 0;
     z-index: -1;
@@ -1844,15 +1897,21 @@ body.wh-portrait-3d .wh-surface-card .site-copyright {
   }
 
   .wh-depth-readout {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 126px;
-    padding: 2px 8px;
+    padding: 4px 10px;
+    font-family: var(--font-sans);
     font-size: 12.5px;
     font-weight: 500;
     color: var(--ink);
     cursor: pointer;
+    pointer-events: auto;
   }
 
   .wh-overview {

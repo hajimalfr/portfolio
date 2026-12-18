@@ -141,11 +141,16 @@
       btn.addEventListener('click', () => applyLang(btn.getAttribute('data-lang'), true));
     });
 
-    // Retour instantané sans rechargement (bfcache via history.back si issu du portfolio)
+    // Retour instantané sans rechargement (overlay postMessage si intégré, sinon bfcache via history.back)
     document.querySelectorAll('[data-back-portfolio]').forEach((link) => {
       link.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         try {
+          if (window.parent && window.parent !== window) {
+            e.preventDefault();
+            window.parent.postMessage('vvc:close-subpage', window.location.origin);
+            return;
+          }
           sessionStorage.setItem('vvc_entered', '1');
           if (document.referrer && window.history.length > 1) {
             const ref = new URL(document.referrer);
@@ -157,6 +162,11 @@
           }
         } catch (_) {}
       });
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && window.parent && window.parent !== window) {
+        window.parent.postMessage('vvc:close-subpage', window.location.origin);
+      }
     });
   });
 })();

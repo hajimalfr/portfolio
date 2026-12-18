@@ -117,13 +117,13 @@ const SURFACE_SPECS = [
     kind: 'sheet',
     cssW: 1080,
     cssH: 650,
-    pW: 540,
-    pH: 325,
+    pW: 420,
+    pH: 253,
     worldW: 1.56,
     pos: [-0.35, 0.878, -5.75],
     rot: [-Math.PI / 2 + 0.045, 0.0, 0],
     order: 'YXZ',
-    allowOverview: true,
+    allowOverview: false,
     isVisible: (t, cam) => t <= 30.5 && cam.y < 4.2 && cam.x < 3.4
   },
   {
@@ -132,14 +132,15 @@ const SURFACE_SPECS = [
     kind: 'board',
     cssW: 1120,
     cssH: 680,
-    pW: 590,
-    pH: 358,
+    pW: 450,
+    pH: 273,
     worldW: 3.48,
     pos: [13.86, 2.15, -11.9],
     rot: [0, -Math.PI / 2, 0],
     order: 'YXZ',
     allowOverview: false,
-    isVisible: (t, cam) => t >= 30.0 && t <= 48.5 && cam.y < 3.75 && cam.x > 2.0
+    isVisible: (t, cam) => t >= 31.2 && t <= 47.0 && cam.y < 3.75 && cam.x > 2.4,
+    fadeAlpha: (t) => smoothstep(31.2, 33.4, t) * (1 - smoothstep(45.0, 47.0, t))
   },
   {
     index: 3,
@@ -147,8 +148,8 @@ const SURFACE_SPECS = [
     kind: 'monitor',
     cssW: 1120,
     cssH: 700,
-    pW: 520,
-    pH: 325,
+    pW: 420,
+    pH: 263,
     worldW: 1.74,
     pos: [9.714, 5.96, -15.5],
     rot: [0, -Math.PI / 2, 0],
@@ -156,7 +157,7 @@ const SURFACE_SPECS = [
     allowOverview: false,
     // Ne s'allume qu'à l'arrivée effective face à l'écran (évite l'allumage prématuré sur téléphone)
     isVisible: (t, cam) => t >= 51.0 && t <= 77.2 && cam.y > 5.20,
-    fadeAlpha: (t) => smoothstep(51.0, 52.3, t) * (1 - smoothstep(75.8, 77.2, t))
+    fadeAlpha: (t) => smoothstep(51.0, 52.4, t) * (1 - smoothstep(75.6, 77.2, t))
   },
   {
     index: 4,
@@ -164,14 +165,15 @@ const SURFACE_SPECS = [
     kind: 'easel',
     cssW: 1060,
     cssH: 590,
-    pW: 500,
-    pH: 278,
+    pW: 410,
+    pH: 228,
     worldW: 2.56,
     pos: [-10.068, 1.98, -19.750],
     rot: [0, 0.58, 0],
     order: 'YXZ',
-    allowOverview: true,
-    isVisible: (t, cam) => t >= 80.5 && t <= 98.5 && cam.y < 3.95
+    allowOverview: false,
+    isVisible: (t, cam) => t >= 81.4 && t <= 96.8 && cam.y < 3.95,
+    fadeAlpha: (t) => smoothstep(81.4, 83.4, t) * (1 - smoothstep(94.6, 96.8, t))
   },
   {
     index: 5,
@@ -179,15 +181,16 @@ const SURFACE_SPECS = [
     kind: 'frame',
     cssW: 1120,
     cssH: 660,
-    pW: 520,
-    pH: 306,
+    pW: 420,
+    pH: 248,
     worldW: 4.82,
     pos: [0.0, 2.22, -33.83],
     rot: [0, 0, 0],
     order: 'YXZ',
-    allowOverview: true,
-    // Masqué dans le Hall (t < 98) pour laisser un fond béton sobre derrière le Liquid Ink
-    isVisible: (t, cam) => t >= 98.0 && t <= 125.0 && cam.y < 3.90
+    allowOverview: false,
+    // Ne s'allume qu'à l'arrivée devant la galerie Nord (zéro faux raccord en quittant Mon Engagement)
+    isVisible: (t, cam) => t >= 99.6 && t <= 124.4 && cam.y < 3.90,
+    fadeAlpha: (t) => smoothstep(99.6, 101.6, t) * (1 - smoothstep(122.4, 124.4, t))
   },
   {
     index: 6,
@@ -195,14 +198,15 @@ const SURFACE_SPECS = [
     kind: 'card',
     cssW: 980,
     cssH: 630,
-    pW: 520,
-    pH: 334,
+    pW: 420,
+    pH: 270,
     worldW: 1.58,
     pos: [0.0, 5.708, -26.385],
     rot: [-0.34, Math.PI, 0],
     order: 'YXZ',
     allowOverview: false,
-    isVisible: (t, cam) => t >= 125.5 && cam.y > 4.65
+    isVisible: (t, cam) => t >= 126.2 && cam.y > 4.75,
+    fadeAlpha: (t) => smoothstep(126.2, 127.8, t)
   }
 ];
 
@@ -214,31 +218,31 @@ const CAM_KEYFRAMES = [
   // Approche vers la table bois
   { t: 12,  pos: [-0.35, 2.45, -3.20],  look: [-0.35, 0.90,  -5.75], pMul: 1.26 },
   // TABLE 01 (Parcours) — Plongée douce centrée sur la feuille
-  { t: 16,  pos: [-0.35, 2.34, -5.36],  look: [-0.35, 0.86,  -5.75], dwell: true, pMul: 1.62 },
-  { t: 26,  pos: [-0.35, 2.30, -5.40],  look: [-0.35, 0.86,  -5.75], dwell: true, pMul: 1.62 },
+  { t: 16,  pos: [-0.35, 2.34, -5.36],  look: [-0.35, 0.86,  -5.75], dwell: true, pMul: 1.72 },
+  { t: 26,  pos: [-0.35, 2.30, -5.40],  look: [-0.35, 0.86,  -5.75], dwell: true, pMul: 1.72 },
   // Transition X propre entre poteaux vers l'alcôve Est
-  { t: 30,  pos: [ 4.2,  2.15, -9.8],   look: [12.5,  2.15, -11.6], pMul: 1.24 },
-  // MUR 02 (Terrain) — Face au panneau métallique brossé boulonné mur béton Est
-  { t: 34,  pos: [ 9.75, 2.15, -11.88], look: [13.86, 2.15, -11.90], dwell: true, pMul: 1.44 },
-  { t: 44,  pos: [ 9.80, 2.15, -11.92], look: [13.86, 2.15, -11.90], dwell: true, pMul: 1.44 },
+  { t: 30,  pos: [ 4.2,  2.15, -9.8],   look: [12.5,  2.15, -11.6], pMul: 1.28 },
+  // MUR 02 (Terrain) — Face à l'écran studio aluminium mur béton Est
+  { t: 34,  pos: [ 9.75, 2.15, -11.88], look: [13.86, 2.15, -11.90], dwell: true, pMul: 1.58 },
+  { t: 44,  pos: [ 9.80, 2.15, -11.92], look: [13.86, 2.15, -11.90], dwell: true, pMul: 1.58 },
   // Transition Y — Retrait dans la nef puis montée fluide sur la mezzanine (Y=4.4)
-  { t: 47,  pos: [ 3.6,  3.50, -9.2],   look: [ 8.8,  5.30, -14.8], pMul: 1.12 },
-  { t: 50,  pos: [ 6.2,  5.55, -12.6],  look: [ 9.72, 5.92, -15.50], pMul: 1.22 },
-  // POSTE 03 (Manifeste CAO) — Face au moniteur 42" sur le bureau mezzanine
-  { t: 52,  pos: [ 7.90, 5.95, -15.46], look: [ 9.72, 5.92, -15.50], dwell: true, pMul: 1.56 },
-  { t: 64,  pos: [ 7.96, 5.94, -15.50], look: [ 9.72, 5.92, -15.50], dwell: true, pMul: 1.56 },
-  { t: 76,  pos: [ 7.90, 5.94, -15.54], look: [ 9.72, 5.92, -15.50], dwell: true, pMul: 1.56 },
+  { t: 47,  pos: [ 3.6,  3.50, -9.2],   look: [ 8.8,  5.30, -14.8], pMul: 1.15 },
+  { t: 50,  pos: [ 6.2,  5.55, -12.6],  look: [ 9.72, 5.92, -15.50], pMul: 1.28 },
+  // POSTE 03 (Manifeste CAO) — Face au Studio Display 32" sur le bureau mezzanine
+  { t: 52,  pos: [ 7.90, 5.95, -15.46], look: [ 9.72, 5.92, -15.50], dwell: true, pMul: 1.68 },
+  { t: 64,  pos: [ 7.96, 5.94, -15.50], look: [ 9.72, 5.92, -15.50], dwell: true, pMul: 1.68 },
+  { t: 76,  pos: [ 7.90, 5.94, -15.54], look: [ 9.72, 5.92, -15.50], dwell: true, pMul: 1.68 },
   // Transition XYZ — Plongée diagonale vers le salon Ouest
-  { t: 80,  pos: [ 0.5,  3.75, -16.2],  look: [-9.2,  1.90, -19.6], pMul: 1.10 },
-  // SALON 04 (Tsunami) — Face au chevalet acier près des canapés velours #2F00FF
-  { t: 84,  pos: [-8.38, 1.98, -17.10], look: [-10.08, 1.96, -19.76], dwell: true, pMul: 1.38 },
-  { t: 94,  pos: [-8.42, 1.98, -17.16], look: [-10.08, 1.96, -19.76], dwell: true, pMul: 1.38 },
+  { t: 80,  pos: [ 0.5,  3.75, -16.2],  look: [-9.2,  1.90, -19.6], pMul: 1.15 },
+  // SALON 04 (Tsunami) — Face à l'écran OLED trépied chrome près des canapés Togo indigo
+  { t: 84,  pos: [-8.38, 1.98, -17.10], look: [-10.08, 1.96, -19.76], dwell: true, pMul: 1.52 },
+  { t: 94,  pos: [-8.42, 1.98, -17.16], look: [-10.08, 1.96, -19.76], dwell: true, pMul: 1.52 },
   // Transition XZ vers le grand tableau Voyages galerie Nord
-  { t: 98,  pos: [-4.2,  2.16, -24.6],  look: [-1.2,  2.16, -33.6], pMul: 1.12 },
+  { t: 98,  pos: [-4.2,  2.16, -24.6],  look: [-1.2,  2.16, -33.6], pMul: 1.15 },
   // CADRE 05 (Voyages) — Arc XZ devant le grand tableau mural
-  { t: 102, pos: [-0.95, 2.15, -28.45], look: [ 0.0,  2.16, -33.83], dwell: true, pMul: 1.48 },
-  { t: 112, pos: [ 0.0,  2.15, -28.60], look: [ 0.0,  2.16, -33.83], dwell: true, pMul: 1.48 },
-  { t: 122, pos: [ 0.95, 2.15, -28.45], look: [ 0.0,  2.16, -33.83], dwell: true, pMul: 1.48 },
+  { t: 102, pos: [-0.95, 2.15, -28.45], look: [ 0.0,  2.16, -33.83], dwell: true, pMul: 1.60 },
+  { t: 112, pos: [ 0.0,  2.15, -28.60], look: [ 0.0,  2.16, -33.83], dwell: true, pMul: 1.60 },
+  { t: 122, pos: [ 0.95, 2.15, -28.45], look: [ 0.0,  2.16, -33.83], dwell: true, pMul: 1.60 },
   // Transition YZ — Montée sur la passerelle Nord
   { t: 125, pos: [ 1.4,  5.35, -23.0],  look: [ 0.0,  5.20, -26.35], pMul: 1.12 },
   // CARTE 06 (Contact & CV sur MacBook Pro 3D) — Cadre l'écran interactif + le clavier aluminium en dessous
@@ -254,8 +258,8 @@ const PARCOURS_KEYFRAMES = [
 ];
 
 const OVERVIEW_CAM = {
-  pos: new THREE.Vector3(-9.6, 7.25, 5.4),
-  look: new THREE.Vector3(2.2, 2.35, -15.2)
+  pos: new THREE.Vector3(-4.1, 6.15, 5.2),
+  look: new THREE.Vector3(0.4, 2.25, -16.5)
 };
 
 function damp(cur, target, lambda, dt) {
@@ -347,89 +351,8 @@ function createMetricBoxGeo(w, h, d, tileSize = 3.2) {
 }
 
 // ============================================================================
-// TEXTURES PROCÉDURALES BOTANIQUES & BÉTON BRUT GRIS-BLEU ARCHITECTURAL
+// TEXTURES PROCÉDURALES STUDIO (TAPIS, CLAVIERS, LUMIÈRES & BÉTON BRUT PORTLAND)
 // ============================================================================
-// Rameaux d'olivier / ficus d'intérieur aux feuilles effilées et teintes sauge-ardoise naturelles
-function createBotanicalBranchTexture() {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-  const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 512, 512);
-
-  let seed = 137;
-  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-
-  // Fines ramilles sombres courbées
-  ctx.strokeStyle = 'rgba(54, 48, 44, 0.85)';
-  ctx.lineCap = 'round';
-  const twigs = [
-    [256, 470, 248, 300, 264, 72, 3.4],
-    [254, 385, 190, 325, 118, 255, 2.2],
-    [256, 360, 326, 305, 396, 232, 2.2],
-    [254, 275, 178, 215, 108, 148, 1.9],
-    [258, 250, 334, 192, 404, 132, 1.9],
-    [260, 172, 206, 124, 162, 74, 1.5],
-    [262, 162, 314, 116, 358, 68, 1.5]
-  ];
-  twigs.forEach(([x0, y0, cx, cy, x1, y1, w]) => {
-    ctx.lineWidth = w;
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x1, y1); ctx.stroke();
-  });
-
-  // Feuilles d'olivier / ficus lancéolées réalistes (teintes minérales sauge / vert-gris désaturé)
-  const palette = [
-    ['#29382e', '#3c4f41', '#536857'],
-    ['#314237', '#495c4d', '#677a69'],
-    ['#3b4c42', '#55685a', '#788a7b'],
-    ['#233028', '#334538', '#465a4b']
-  ];
-
-  function drawSlenderLeaf(cx, cy, ang, len, wid, pIdx) {
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
-    const cols = palette[pIdx % palette.length];
-    const grad = ctx.createLinearGradient(0, 0, len, 0);
-    grad.addColorStop(0, cols[0]);
-    grad.addColorStop(0.55, cols[1]);
-    grad.addColorStop(1, cols[2]);
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.bezierCurveTo(len * 0.25, -wid, len * 0.72, -wid * 0.72, len, 0);
-    ctx.bezierCurveTo(len * 0.72, wid * 0.72, len * 0.25, wid, 0, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(205, 218, 202, 0.16)';
-    ctx.lineWidth = 0.9;
-    ctx.beginPath(); ctx.moveTo(3, 0); ctx.lineTo(len * 0.86, 0); ctx.stroke();
-    ctx.restore();
-  }
-
-  twigs.forEach(([x0, y0, cx, cy, x1, y1], ti) => {
-    const steps = ti === 0 ? 18 : 11;
-    for (let s = 1; s <= steps; s++) {
-      const t = s / (steps + 0.6);
-      const mt = 1 - t;
-      const px = mt * mt * x0 + 2 * mt * t * cx + t * t * x1;
-      const py = mt * mt * y0 + 2 * mt * t * cy + t * t * y1;
-      const baseAng = Math.atan2(y1 - y0, x1 - x0);
-      [-1, 1].forEach((side) => {
-        const len = (32 + rand() * 30) * (1 - t * 0.22);
-        const wid = 7.5 + rand() * 5.2;
-        const spread = side * (0.42 + rand() * 0.52);
-        drawSlenderLeaf(
-          px + (rand() - 0.5) * 10,
-          py + (rand() - 0.5) * 10,
-          baseAng + spread,
-          len,
-          wid,
-          Math.floor(rand() * palette.length)
-        );
-      });
-    }
-  });
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
 
 // Tapis photoréalistes inspirés des références loft : velours bleu indigo brossé (Hall) & sauge vintage patiné (Salon)
 function createPlushRugTexture(palette = 'indigo') {
@@ -588,16 +511,16 @@ function createMagicKeyboardTexture() {
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
 }
 
-// Faisceau lumineux volumétrique doux pour les lampes allumées (zéro coût post-processing)
-function createLightConeTexture() {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+// Halo gaussien doux autour des ampoules allumées (zéro cône géométrique "Minecraft")
+function createBulbHaloTexture() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
   const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0.0, 'rgba(255, 222, 168, 0.52)');
-  g.addColorStop(0.32, 'rgba(255, 212, 152, 0.22)');
-  g.addColorStop(0.75, 'rgba(255, 206, 144, 0.06)');
-  g.addColorStop(1.0, 'rgba(255, 200, 136, 0.0)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 256);
+  const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+  g.addColorStop(0.0, 'rgba(255, 240, 210, 0.92)');
+  g.addColorStop(0.24, 'rgba(255, 216, 158, 0.45)');
+  g.addColorStop(0.58, 'rgba(255, 198, 130, 0.12)');
+  g.addColorStop(1.0, 'rgba(255, 190, 120, 0.0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
 }
 
@@ -767,37 +690,6 @@ function createBeveledSlabGeo(w, h, d, bevel = 0.018) {
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 1.8, uv.getY(i) / 1.8);
     uv.needsUpdate = true;
   }
-  return geo;
-}
-
-// Profil sculptural de pot en béton/acier tourné (LatheGeometry)
-function createArchitecturalPlanterGeo(topR, botR, height) {
-  const pts = [
-    new THREE.Vector2(0.001, 0),
-    new THREE.Vector2(botR, 0),
-    new THREE.Vector2(botR * 1.06, height * 0.14),
-    new THREE.Vector2(lerp(botR, topR, 0.55), height * 0.56),
-    new THREE.Vector2(topR * 1.02, height * 0.92),
-    new THREE.Vector2(topR, height),
-    new THREE.Vector2(topR * 0.90, height),
-    new THREE.Vector2(topR * 0.88, height * 0.90)
-  ];
-  return new THREE.LatheGeometry(pts, 20);
-}
-
-// Lame végétale architecturale courbée en 3D (remplace les palmes plates triangulaires)
-function createCurvedBladeGeo(width, length, arch = 0.42, segs = 7) {
-  const geo = new THREE.PlaneGeometry(width, length, 1, segs);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const yNorm = (pos.getY(i) + length * 0.5) / length; // 0 base -> 1 pointe
-    const taper = Math.sin(Math.pow(yNorm, 0.65) * Math.PI * 0.96) * 0.92 + 0.08 * (1 - yNorm);
-    const x = pos.getX(i) * taper;
-    const bendZ = Math.pow(yNorm, 1.85) * length * arch;
-    const dropY = yNorm * length - Math.pow(yNorm, 2.6) * length * arch * 0.38;
-    pos.setXYZ(i, x, dropY, bendZ);
-  }
-  geo.computeVertexNormals();
   return geo;
 }
 
@@ -976,10 +868,7 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   const matChromeStand = new THREE.MeshStandardMaterial({ color: 0xe4e8ee, roughness: 0.14, metalness: 0.96 });
   const matBrass = new THREE.MeshStandardMaterial({ color: 0xc2a878, roughness: 0.22, metalness: 0.92 });
   const matPatinaSteel = new THREE.MeshStandardMaterial({ color: 0x2a313a, roughness: 0.44, metalness: 0.76 });
-  const matPendantOuter = new THREE.MeshStandardMaterial({ color: 0x2d323a, roughness: 0.52, metalness: 0.70, side: THREE.FrontSide });
-  const matPendantInner = new THREE.MeshStandardMaterial({ color: 0xffe4b8, emissive: 0xffb866, emissiveIntensity: 1.4, roughness: 0.42, metalness: 0.15, side: THREE.BackSide });
   const matDarkScreen = new THREE.MeshPhysicalMaterial({ color: 0x0b0e14, roughness: 0.12, metalness: 0.18, clearcoat: 0.72, clearcoatRoughness: 0.14 });
-  const matSlateBack = new THREE.MeshStandardMaterial({ color: 0x262c35, roughness: 0.82, metalness: 0.08 });
   const matTravertine = new THREE.MeshStandardMaterial({ map: wallDiff, normalMap: wallNor, color: 0xd0cec6, roughness: 0.78, metalness: 0.02 });
   const matMacBookDeck = new THREE.MeshStandardMaterial({ map: createMacBookDeckTexture(), roughness: 0.34, metalness: 0.62 });
   const matMagicKb = new THREE.MeshStandardMaterial({ map: createMagicKeyboardTexture(), roughness: 0.38, metalness: 0.48 });
@@ -1006,20 +895,14 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   const matGlass = new THREE.MeshPhysicalMaterial({ color: 0xeaeae7, roughness: 0.08, metalness: 0.10, transparent: true, opacity: 0.18, depthWrite: false });
   const skyTex = createSkyBackdropTexture();
   const matSkylightGlow = new THREE.MeshBasicMaterial({ map: skyTex, color: 0xf4f4f1, fog: false });
-  // Ampoules et abat-jour réellement ALLUMÉS (lueur chaude filament + faisceaux volumétriques)
-  const matWarmBulb = new THREE.MeshStandardMaterial({ color: 0xfff5e0, emissive: 0xffd18a, emissiveIntensity: 3.2, roughness: 0.2, toneMapped: false });
-  const matAmberShade = new THREE.MeshStandardMaterial({ color: 0xf7d8a8, emissive: 0xffa84c, emissiveIntensity: 1.45, roughness: 0.72, side: THREE.DoubleSide });
-  const matPaperOrb = new THREE.MeshStandardMaterial({ color: 0xfaf6ee, emissive: 0xffe2b8, emissiveIntensity: 1.15, roughness: 0.86 });
-  const matLightCone = new THREE.MeshBasicMaterial({
-    map: createLightConeTexture(), transparent: true, opacity: 0.20, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+  // Ampoules et halos doux réalistes (zéro cône dur "Minecraft")
+  const matWarmBulb = new THREE.MeshStandardMaterial({ color: 0xfff4dd, emissive: 0xffcf84, emissiveIntensity: 3.0, roughness: 0.2, toneMapped: false });
+  const matAmberShade = new THREE.MeshStandardMaterial({ color: 0xf6d8aa, emissive: 0xffa84c, emissiveIntensity: 1.35, roughness: 0.72, side: THREE.DoubleSide });
+  const matBulbHalo = new THREE.SpriteMaterial({
+    map: createBulbHaloTexture(), transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending
   });
 
-  const matBark = new THREE.MeshStandardMaterial({ map: loadTex('images/pbr/wood_diff.jpg', 1, 3, true), color: 0x524c47, roughness: 0.94 });
-  const matFicusBranch = new THREE.MeshStandardMaterial({ map: createBotanicalBranchTexture(), alphaTest: 0.34, roughness: 0.72, metalness: 0.0, side: THREE.DoubleSide });
-  const matBladeLeaf = new THREE.MeshStandardMaterial({ color: 0x3b4d40, roughness: 0.62, metalness: 0.04, side: THREE.DoubleSide });
-  const matTerracotta = new THREE.MeshStandardMaterial({ map: wallDiff, normalMap: wallNor, color: 0x5c5b57, roughness: 0.88, metalness: 0.05 });
   const matStonePot = new THREE.MeshStandardMaterial({ map: wallDiff, normalMap: wallNor, color: 0x868580, roughness: 0.90, metalness: 0.04 });
-  const matSoil = new THREE.MeshStandardMaterial({ color: 0x23262b, roughness: 0.96 });
   const matContactShadow = new THREE.MeshBasicMaterial({
     map: createContactShadowTexture(), transparent: true, opacity: 0.84, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
   });
@@ -1042,9 +925,11 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
     potted_plant_01: [],
     potted_plant_02: [],
     mid_century_lounge_chair: [],
-    sofa_02: [],
+    dining_chair_02: [],
     hanging_industrial_lamp: [],
-    modern_coffee_table_01: []
+    modern_coffee_table_01: [],
+    coffee_table_round_01: [],
+    desk_lamp_arm_01: []
   };
   const _dummy = new THREE.Object3D();
 
@@ -1127,9 +1012,9 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   westSky.rotation.y = Math.PI / 2; westSky.position.set(-23.0, 6.8, -14.0); scene.add(westSky);
   addBox(9.0, 0.3, 44, matConcreteStruct, -18.5, -0.25, -14.0);
   for (let ez = -30; ez <= 2; ez += 8.0) addBox(1.4, 11.5, 0.9, matWall, -16.8, 5.5, ez, { tile: 4.0 });
-  // Arbres & façades de cour extérieure visibles à travers la grande verrière Ouest
+  // Arbres de cour extérieure visibles à travers la grande verrière Ouest
   if (!isLowEnd) {
-    [-28, -20, -11, -3].forEach((tz) => addIndoorTree(-17.8, 0, tz, 1.85, matStonePot));
+    [-28, -20, -11, -3].forEach((tz) => addIndoorTree(-17.8, 0, tz, 1.85));
   }
 
   // Plages de lumière naturelle projetées sur le béton (verrière zénithale + baie vitrée Ouest)
@@ -1274,128 +1159,79 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
       bulb.position.set(tx - 0.04, ty - 0.06, tz); scene.add(bulb);
     });
 
-  // Placements des vrais modèles .glb CC0 Poly Haven + mobilier sculpté inspiré des références (Togo bleu indigo, lampes allumées)
+  // Helpers mobilier 100 % cohérent (9 modèles .glb CC0 Poly Haven + halos doux réalistes)
+  function addBulbHalo(x, y, z, size = 0.75) {
+    const sp = new THREE.Sprite(matBulbHalo);
+    sp.position.set(x, y, z);
+    sp.scale.set(size, size, 1);
+    scene.add(sp);
+  }
+
   function addIndoorTree(x, y, z, scale = 1.0) {
     const h = 2.05 * scale;
     glbPlacements.potted_plant_01.push({ x, y, z, targetHeight: h, ry: (x * 1.7 + z * 0.9) % (Math.PI * 2), cast: !isLowEnd });
-    addContactShadow(x, y, z, 1.15 * scale, 1.15 * scale);
+    addContactShadow(x, y, z, 1.12 * scale, 1.12 * scale);
   }
 
   function addPottedPalm(x, y, z, scale = 1.0) {
     const h = 1.18 * scale;
     glbPlacements.potted_plant_02.push({ x, y, z, targetHeight: h, ry: (x * 2.1 - z * 1.3) % (Math.PI * 2), cast: !isLowEnd });
-    addContactShadow(x, y, z, 0.88 * scale, 0.88 * scale);
-  }
-
-  // Canapé & fauteuil bas plissé style Ligne Roset Togo bleu indigo (réf. Photo 2)
-  function addTogoIndigoSofa(x, y, z, ry = 0, width = 1.85, isPouf = false) {
-    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
-    addContactShadow(x, y, z, width + 0.28, isPouf ? 1.15 : 1.34, ry);
-
-    if (isPouf) {
-      const base = new THREE.Mesh(createRoundedBoxGeo(width, 0.34, 0.92, 0.14, 0.03), matTogoIndigo);
-      base.position.set(0, 0.17, 0); base.castShadow = !isLowEnd; base.receiveShadow = !isLowEnd; g.add(base);
-      for (let i = -2; i <= 2; i++) {
-        const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, width - 0.08, 12), matTogoIndigo);
-        rib.rotation.z = Math.PI / 2; rib.position.set(0, 0.31, i * 0.16); rib.scale.set(1, 1, 1.15); g.add(rib);
-      }
-      scene.add(g);
-      return;
-    }
-
-    // Profil latéral ergonomique bas Togo (assise basse + dossier plissé incliné)
-    const profile = new THREE.Shape();
-    profile.moveTo(-0.54, 0.02);
-    profile.lineTo(0.48, 0.02);
-    profile.quadraticCurveTo(0.56, 0.18, 0.44, 0.34);
-    profile.quadraticCurveTo(0.10, 0.31, -0.14, 0.36);
-    profile.quadraticCurveTo(-0.28, 0.58, -0.36, 0.78);
-    profile.quadraticCurveTo(-0.46, 0.84, -0.54, 0.70);
-    profile.quadraticCurveTo(-0.60, 0.36, -0.54, 0.02);
-    const bodyGeo = new THREE.ExtrudeGeometry(profile, {
-      depth: width - 0.08, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.04, bevelThickness: 0.04, curveSegments: 10
-    });
-    bodyGeo.translate(0, 0, -(width - 0.08) * 0.5);
-    bodyGeo.rotateY(-Math.PI / 2); // face vers +Z
-    const body = new THREE.Mesh(bodyGeo, matTogoIndigo);
-    body.castShadow = !isLowEnd; body.receiveShadow = !isLowEnd; g.add(body);
-
-    // Bourrelets horizontaux matelassés emblématiques du Togo (assise + dossier)
-    const seatRibs = [[0.35, 0.39], [0.34, 0.21], [0.35, 0.03], [0.39, -0.13]];
-    seatRibs.forEach(([ryPos, rzPos]) => {
-      const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, width - 0.04, 12), matTogoIndigo);
-      rib.rotation.z = Math.PI / 2; rib.position.set(0, ryPos, rzPos); rib.scale.set(0.85, 1, 1.18);
-      rib.castShadow = !isLowEnd; g.add(rib);
-    });
-    const backRibs = [[0.50, -0.22], [0.63, -0.29], [0.75, -0.37]];
-    backRibs.forEach(([ryPos, rzPos]) => {
-      const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, width - 0.06, 12), matTogoIndigo);
-      rib.rotation.z = Math.PI / 2; rib.position.set(0, ryPos, rzPos); rib.scale.set(1.0, 1, 0.82);
-      rib.castShadow = !isLowEnd; g.add(rib);
-    });
-    scene.add(g);
+    addContactShadow(x, y, z, 0.86 * scale, 0.86 * scale);
   }
 
   function addBlueMidCenturyChair(x, y, z, ry = 0) {
     glbPlacements.mid_century_lounge_chair.push({ x, y, z, targetHeight: 0.90, ry, cast: !isLowEnd });
-    addContactShadow(x, y, z, 1.08, 1.08, ry);
+    addContactShadow(x, y, z, 1.06, 1.06, ry);
   }
 
-  // Suspension industrielle Poly Haven ALLUMÉE (ampoule chaude filament + cône volumétrique doux)
+  function addDiningChair(x, y, z, ry = 0) {
+    glbPlacements.dining_chair_02.push({ x, y, z, targetHeight: 0.84, ry, cast: !isLowEnd });
+    addContactShadow(x, y, z, 0.72, 0.72, ry);
+  }
+
+  // Suspension industrielle Poly Haven ALLUMÉE (ampoule chaude + halo gaussien naturel, zéro cône Minecraft)
   function addIndustrialPendant(x, topY, lampY, z) {
     const lampH = 0.72;
-    const cableTop = topY;
     const cableBottom = lampY + lampH - 0.08;
-    const cableLen = Math.max(0.3, cableTop - cableBottom);
+    const cableLen = Math.max(0.3, topY - cableBottom);
     addBox(0.022, cableLen, 0.022, matBlackSteel, x, cableBottom + cableLen * 0.5, z);
     glbPlacements.hanging_industrial_lamp.push({ x, y: lampY, z, targetHeight: lampH, ry: 0, cast: !isLowEnd });
-    // Ampoule incandescente chaude visible dans l'ouverture du réflecteur
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), matWarmBulb);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), matWarmBulb);
     bulb.position.set(x, lampY + 0.14, z);
     scene.add(bulb);
-    // Cône lumineux volumétrique tombant vers la table
-    const coneH = 2.65;
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.18, coneH, 18, 1, true), matLightCone);
-    cone.position.set(x, lampY + 0.08 - coneH * 0.5, z);
-    scene.add(cone);
+    addBulbHalo(x, lampY + 0.12, z, 0.95);
   }
 
-  // Lampadaire arc design ALLUMÉ (abat-jour ambre chaud réf. Photo 2 ou globe papier réf. Photo 1)
-  function addArchedFloorLamp(x, y, z, ry = 0, shadeKind = 'amber', withLight = false) {
+  // Lampadaire arc brutaliste ALLUMÉ (ancré derrière le canapé, jamais en collision avec un meuble)
+  function addArchedFloorLamp(x, y, z, ry = 0, withLight = false) {
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
-    addContactShadow(x, y, z, 0.72, 0.72);
+    addContactShadow(x, y, z, 0.68, 0.68);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.04, 18), matBlackSteel);
     base.position.y = 0.02; g.add(base);
     const arcCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0.04, 0),
-      new THREE.Vector3(0.08, 1.45, 0),
-      new THREE.Vector3(0.55, 2.38, 0),
-      new THREE.Vector3(1.38, 2.46, 0),
-      new THREE.Vector3(1.68, 2.18, 0)
+      new THREE.Vector3(0.08, 1.55, 0),
+      new THREE.Vector3(0.62, 2.48, 0),
+      new THREE.Vector3(1.52, 2.52, 0),
+      new THREE.Vector3(1.88, 2.18, 0)
     ]);
-    const stem = new THREE.Mesh(new THREE.TubeGeometry(arcCurve, 22, 0.014, 8, false), matBlackSteel);
+    const stem = new THREE.Mesh(new THREE.TubeGeometry(arcCurve, 24, 0.014, 8, false), matBlackSteel);
     stem.castShadow = !isLowEnd; g.add(stem);
-
-    if (shadeKind === 'paper') {
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.25, 18, 14), matPaperOrb);
-      orb.position.set(1.68, 1.94, 0); g.add(orb);
-    } else {
-      const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.30, 22, 1, true), matAmberShade);
-      drum.position.set(1.68, 2.02, 0); g.add(drum);
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), matWarmBulb);
-      bulb.position.set(1.68, 2.04, 0); g.add(bulb);
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.88, 1.65, 16, 1, true), matLightCone);
-      cone.position.set(1.68, 1.15, 0); g.add(cone);
-    }
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.30, 22, 1, true), matAmberShade);
+    drum.position.set(1.88, 2.02, 0); g.add(drum);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), matWarmBulb);
+    bulb.position.set(1.88, 2.02, 0); g.add(bulb);
+    const sp = new THREE.Sprite(matBulbHalo);
+    sp.position.set(1.88, 1.98, 0); sp.scale.set(1.05, 1.05, 1); g.add(sp);
     if (withLight) {
-      const pt = new THREE.PointLight(0xffcb82, 11.5, 11.5, 1.75);
-      pt.position.set(1.68, 1.92, 0);
+      const pt = new THREE.PointLight(0xffcb84, 12.5, 12.5, 1.75);
+      pt.position.set(1.88, 1.92, 0);
       g.add(pt);
     }
     scene.add(g);
   }
 
-  // Tableaux de musée réels (Domaine Public) dans cadres galerie + passe-partout + liseuse chaude ALLUMÉE
+  // Tableaux de musée réels (Domaine Public) dans cadres galerie sobres + liseuse LED chaude
   const artTexCache = GALLERY_ARTWORKS.map((url) => {
     const t = texLoader.load(url);
     t.colorSpace = THREE.SRGBColorSpace;
@@ -1407,50 +1243,46 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
     const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, h + 0.14, 0.075), matBlackSteel);
     frame.castShadow = !isLowEnd; g.add(frame);
-    // Passe-partout musée blanc cassé
     const matBoard = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.02, h + 0.02), matArchivalPaper);
     matBoard.position.z = 0.040; g.add(matBoard);
-    // Œuvre réelle Domaine Public (Hokusai, Mondrian, Kandinsky, Malevich, Hilma af Klint, Van Gogh)
     const artTex = artTexCache[variant % artTexCache.length];
     const canvasMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(w - 0.16, h - 0.16),
       new THREE.MeshStandardMaterial({ map: artTex, roughness: 0.68, metalness: 0.02 })
     );
     canvasMesh.position.z = 0.044; g.add(canvasMesh);
-    // Applique liseuse galerie ALLUMÉE + halo doux
-    const lampBar = new THREE.Mesh(new THREE.BoxGeometry(w * 0.42, 0.042, 0.15), matBlackSteel);
-    lampBar.position.set(0, h * 0.5 + 0.17, 0.09); g.add(lampBar);
-    const lampGlow = new THREE.Mesh(new THREE.BoxGeometry(w * 0.36, 0.024, 0.06), matWarmBulb);
-    lampGlow.position.set(0, h * 0.5 + 0.142, 0.12); g.add(lampGlow);
-    const wash = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.92, h * 0.65), matLightCone);
-    wash.position.set(0, h * 0.18, 0.056); g.add(wash);
+    const lampBar = new THREE.Mesh(new THREE.BoxGeometry(w * 0.40, 0.038, 0.14), matBlackSteel);
+    lampBar.position.set(0, h * 0.5 + 0.16, 0.09); g.add(lampBar);
+    const lampGlow = new THREE.Mesh(new THREE.BoxGeometry(w * 0.34, 0.02, 0.05), matWarmBulb);
+    lampGlow.position.set(0, h * 0.5 + 0.138, 0.115); g.add(lampGlow);
     scene.add(g);
   }
 
-  // --- SUPPORT 1 : GRANDE TABLE BOIS + TAPIS VELOURS INDIGO + FEUILLE PARCOURS (#station-5) ---
+  // --- ZONE 1 : GRANDE NEF BRUTALISTE — TABLE D'ARCHITECTE MONOLITHE + 4 CHAISES DESIGN .GLB (#station-5) ---
   const hallRug = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.8, 7.4),
+    new THREE.PlaneGeometry(5.2, 7.6),
     new THREE.MeshStandardMaterial({ map: createPlushRugTexture('indigo'), normalMap: fabricNor, roughness: 0.92 })
   );
   hallRug.rotation.x = -Math.PI / 2;
-  hallRug.position.set(0.05, 0.015, -5.8);
+  hallRug.position.set(-0.35, 0.015, -5.8);
   hallRug.receiveShadow = true;
   scene.add(hallRug);
 
+  // Table monolithe noyer foncé chanfreiné + piètements architecturaux symétriques
   const tableSlab = new THREE.Mesh(createBeveledSlabGeo(1.96, 0.14, 5.6, 0.022), matDarkWood);
   tableSlab.position.set(-0.35, 0.78, -5.8);
   tableSlab.castShadow = !isLowEnd; tableSlab.receiveShadow = !isLowEnd; scene.add(tableSlab);
   addBox(1.10, 0.72, 0.24, matDarkWood, -0.35, 0.36, -3.8, { cast: true });
   addBox(1.10, 0.72, 0.24, matDarkWood, -0.35, 0.36, -7.8, { cast: true });
-  const benchSlab = new THREE.Mesh(createBeveledSlabGeo(0.46, 0.07, 4.6, 0.012), matDarkWood);
-  benchSlab.position.set(1.12, 0.45, -5.8);
-  benchSlab.castShadow = !isLowEnd; benchSlab.receiveShadow = !isLowEnd; scene.add(benchSlab);
-  addBox(0.36, 0.42, 0.16, matDarkWood, 1.12, 0.21, -4.1, { cast: true });
-  addBox(0.36, 0.42, 0.16, matDarkWood, 1.12, 0.21, -7.5, { cast: true });
-  [-7.1, -5.8, -4.5].forEach((cz, idx) => addBox(0.40, 0.06, 0.48, idx === 1 ? matTogoIndigo : matPillowCharcoal, 1.12, 0.51, cz));
-  addBlueMidCenturyChair(-0.35, 0, -2.30, Math.PI);
 
-  // Planche d'architecte A2 + règle aluminium brossé + presse-papier laiton
+  // Ensemble cohérent de chaises réelles .glb tournées vers la table monolithe
+  addBlueMidCenturyChair(-0.35, 0, -2.32, Math.PI);
+  addDiningChair( 1.02, 0, -4.55,  Math.PI / 2);
+  addDiningChair( 1.02, 0, -7.05,  Math.PI / 2);
+  addDiningChair(-1.72, 0, -4.55, -Math.PI / 2);
+  addDiningChair(-1.72, 0, -7.05, -Math.PI / 2);
+
+  // Dossier d'architecte A2 + règle alu + presse-papier laiton posés à plat sur la table
   addBox(1.62, 0.014, 1.00, matArchivalPaper, -0.35, 0.868, -5.75, { rx: 0.045 });
   addBox(1.60, 0.006, 0.98, matPillowLinen, -0.33, 0.851, -5.77, { ry: -0.02 });
   addBox(0.055, 0.016, 0.54, matBrushedAlu, 0.52, 0.858, -5.75, { ry: 0.06 });
@@ -1458,42 +1290,29 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.20, 8), matBlueLeather); pen.rotation.z = Math.PI / 2; pen.rotation.y = -0.22; pen.position.set(0.18, 0.858, -5.12); scene.add(pen);
   const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.105, 0.34, 14), matStonePot); vase.position.set(-0.88, 1.02, -7.45); scene.add(vase);
 
-  // Mobilier d'atelier vivant dans le Hall : crédence maquette + lampadaire arc globe papier (réf. Photo 1) + œuvre Hokusai
-  addBox(0.85, 0.78, 3.2, matWarmWalnut, 8.6, 0.39, -3.4, { cast: true });
-  addBox(0.90, 0.05, 3.28, matBlackSteel, 8.6, 0.80, -3.4);
-  addBox(0.56, 0.05, 0.86, matConcreteStruct, 8.6, 0.85, -3.4, { cast: true });
-  addBox(0.22, 0.36, 0.22, matArchivalPaper, 8.55, 1.05, -3.56, { cast: true });
-  addBox(0.18, 0.54, 0.18, matConcreteStruct, 8.64, 1.14, -3.28, { cast: true });
-  addBox(0.46, 0.06, 0.14, matBlueVelvet, 8.58, 1.24, -3.42, { cast: true });
-  addBox(0.32, 0.09, 0.26, matBlueLeather, 8.6, 0.87, -2.35, { ry: 0.12 });
-  addBox(0.30, 0.07, 0.24, matPillowCharcoal, 8.6, 0.95, -2.35, { ry: -0.08 });
-  addArchedFloorLamp(-4.2, 0, -8.8, 0.32, 'paper', false);
+  // Grand espace négatif brutaliste dans la nef (zéro meuble orphelin) + Hokusai mur Est + 2 suspensions allumées
   addFramedArtwork(13.92, 2.35, -3.2, 2.35, 1.85, -Math.PI / 2, 0); // Hokusai — La Grande Vague
-
   addIndustrialPendant(-0.35, ridgeY, 3.85, -4.4);
   addIndustrialPendant(-0.35, ridgeY, 3.85, -7.2);
-  // Lumière chaude dédiée des suspensions allumées sur la grande table & tapis velours indigo
-  const hallPendantLight = new THREE.PointLight(0xffd69e, 13.5, 13.5, 1.72);
-  hallPendantLight.position.set(-0.35, 3.35, -5.8);
+  const hallPendantLight = new THREE.PointLight(0xffd49a, 14.5, 14.5, 1.72);
+  hallPendantLight.position.set(-0.35, 3.30, -5.8);
   scene.add(hallPendantLight);
 
-  addIndoorTree(-4.3, 0, -4.6, 1.42);
-  addPottedPalm(-5.1, 0, 1.1, 1.18);
-  addIndoorTree(3.1, 0, -0.8, 1.05);
-  [-9.0, -15.5, -21.5].forEach((pz) => addPottedPalm(6.2, MEZZ_Y, pz, 0.72));
+  // Végétation architecturale ancrée près des poteaux porteurs
+  addIndoorTree(-4.6, 0, -4.4, 1.40);
+  addPottedPalm(-5.0, 0, 1.0, 1.12);
+  addIndoorTree(3.2, 0, -0.8, 1.02);
 
-  // --- SUPPORT 2 : GRAND ÉCRAN MURAL STUDIO 65" ALUMINIUM ANODISÉ (#station-cert) ---
-  addBlueMidCenturyChair(11.6, 0, -9.4, -1.15);
-  addBlueMidCenturyChair(11.6, 0, -14.4, -2.05);
-  const roundTop = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 18), matWarmWalnut); roundTop.position.set(10.3, 0.52, -13.9); roundTop.castShadow = true; scene.add(roundTop);
-  const roundLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.50, 10), matBlackSteel); roundLeg.position.set(10.3, 0.25, -13.9); scene.add(roundLeg);
-  addBox(0.45, 0.06, 2.2, matDarkWood, 13.0, 0.44, -7.8, { cast: true });
-  addBox(0.38, 0.42, 0.08, matDarkWood, 13.0, 0.21, -7.0);
-  addBox(0.38, 0.42, 0.08, matDarkWood, 13.0, 0.21, -8.6);
-  addPottedPalm(12.9, 0, -15.4, 1.25);
-  addIndoorTree(12.8, 0, -6.0, 0.88);
+  // --- ZONE 2 : ALCÔVE GALERIE EST — ÉCRAN STUDIO 65" + COIN LECTURE COHÉRENT (#station-cert) ---
+  // Salon d'écoute/lecture cohérent : 2 fauteuils mid-century .glb face à une table ronde marbre .glb
+  addBlueMidCenturyChair(10.6, 0, -15.4, -0.52);
+  addBlueMidCenturyChair(12.2, 0, -15.6,  0.58);
+  glbPlacements.coffee_table_round_01.push({ x: 11.4, y: 0, z: -14.4, targetHeight: 0.46, ry: 0, cast: !isLowEnd });
+  addContactShadow(11.4, 0, -14.4, 1.05, 1.05);
+  addIndoorTree(12.8, 0, -6.2, 1.05);
+  addPottedPalm(12.8, 0, -17.2, 1.10);
 
-  // Châssis écran mural studio 65" aluminium anodisé chanfreiné + entretoises inox + dalle verre noir
+  // Châssis écran mural studio 65" aluminium anodisé chanfreiné + entretoises inox + 3 spots LED sobres
   const wallDisplayBody = new THREE.Mesh(createRoundedBoxGeo(3.72, 2.34, 0.065, 0.04, 0.012), matSpaceSilver);
   wallDisplayBody.rotation.y = -Math.PI / 2;
   wallDisplayBody.position.set(13.92, 2.15, -11.9);
@@ -1508,20 +1327,18 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
     bolt.rotation.z = Math.PI / 2; bolt.position.set(13.96, 2.15 + by, -11.9 + bz); scene.add(bolt);
   });
   [-9.8, -11.9, -14.0].forEach((sz) => {
-    addBox(0.16, 0.26, 0.14, matBlackSteel, 13.90, 3.56, sz);
-    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), matWarmBulb); glow.position.set(13.86, 3.41, sz); scene.add(glow);
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.85, 14, 1, true), matLightCone);
-    cone.position.set(13.65, 2.48, sz); scene.add(cone);
+    addBox(0.16, 0.24, 0.14, matBlackSteel, 13.90, 3.56, sz);
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), matWarmBulb); glow.position.set(13.86, 3.43, sz); scene.add(glow);
+    addBulbHalo(13.84, 3.42, sz, 0.42);
   });
   addBox(0.48, 0.30, 16.0, matPatinaSteel, 10.2, 3.76, -12.0);
 
-  // --- SUPPORT 3 : APPLE STUDIO DISPLAY 32" SUR BUREAU MEZZANINE (#station-4 Manifeste CAO) ---
+  // --- ZONE 3 : MEZZANINE BUREAU D'ARCHITECTE — STUDIO DISPLAY 32" + LAMPE ARTICULÉE .GLB (#station-4) ---
   const deskY = MEZZ_Y + 0.80;
   addBox(1.36, 0.08, 3.9, matDarkWood, 9.62, MEZZ_Y + 0.76, -15.5, { cast: true });
   addBox(0.08, 0.74, 1.12, matBlackSteel, 9.62, MEZZ_Y + 0.37, -13.75);
   addBox(0.08, 0.74, 1.12, matBlackSteel, 9.62, MEZZ_Y + 0.37, -17.25);
   addBox(0.56, 0.010, 1.55, matPillowCharcoal, 9.26, deskY + 0.005, -15.5);
-  // Clavier sans fil aluminium (Magic Keyboard) + Trackpad verre
   const kbBase = new THREE.Mesh(createRoundedBoxGeo(0.46, 0.014, 0.17, 0.012, 0.003), matSpaceSilver);
   kbBase.rotation.y = -Math.PI / 2; kbBase.position.set(9.26, deskY + 0.014, -15.55); scene.add(kbBase);
   const kbTop = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.155), matMagicKb);
@@ -1529,11 +1346,9 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   kbTop.position.set(9.26, deskY + 0.022, -15.55); scene.add(kbTop);
   const padMesh = new THREE.Mesh(createRoundedBoxGeo(0.15, 0.012, 0.13, 0.01, 0.002), matSpaceSilver);
   padMesh.rotation.y = -Math.PI / 2; padMesh.position.set(9.26, deskY + 0.016, -15.08); scene.add(padMesh);
-  // Pied L courbé en aluminium usiné (Apple Studio Display)
   const standFoot = new THREE.Mesh(createRoundedBoxGeo(0.38, 0.014, 0.30, 0.02, 0.003), matSpaceSilver);
   standFoot.position.set(9.80, deskY + 0.01, -15.5); standFoot.castShadow = !isLowEnd; scene.add(standFoot);
   addBox(0.022, 0.62, 0.24, matSpaceSilver, 9.88, deskY + 0.32, -15.5, { cast: true });
-  // Châssis écran Studio Display 32" aluminium usiné chanfreiné + verre noir bord à bord
   const studioDisplayShell = new THREE.Mesh(createRoundedBoxGeo(1.82, 1.17, 0.042, 0.028, 0.008), matSpaceSilver);
   studioDisplayShell.rotation.y = -Math.PI / 2;
   studioDisplayShell.position.set(9.756, 5.96, -15.5);
@@ -1544,42 +1359,48 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   monitorGlass.position.set(9.732, 5.96, -15.5);
   scene.add(monitorGlass);
 
-  const planRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.88, 12), matPillowLinen); planRoll.rotation.x = Math.PI / 2; planRoll.position.set(9.78, deskY + 0.05, -14.1); scene.add(planRoll);
-  // Lampe d'architecte de bureau ALLUMÉE
-  addBox(0.20, 0.03, 0.20, matBlackSteel, 9.65, deskY + 0.015, -16.85);
-  addBox(0.035, 0.66, 0.035, matBlackSteel, 9.65, deskY + 0.34, -16.85, { rz: 0.22 });
-  const deskShade = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.16, 0.16, 14, 1, true), matAmberShade);
-  deskShade.position.set(9.45, deskY + 0.64, -16.85); scene.add(deskShade);
-  const deskBulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), matWarmBulb); deskBulb.position.set(9.45, deskY + 0.62, -16.85); scene.add(deskBulb);
-  addBlueMidCenturyChair(8.62, MEZZ_Y, -16.90, 1.15);
-  addBox(0.48, 1.45, 4.2, matBlackSteel, 13.65, MEZZ_Y + 0.725, -17.0);
+  // Accessoires cohérents de bureau : vraie lampe d'architecte articulée .glb + rouleau de plans + fauteuil centré devant l'écran
+  const planRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.86, 12), matPillowLinen); planRoll.rotation.x = Math.PI / 2; planRoll.position.set(9.78, deskY + 0.048, -14.1); scene.add(planRoll);
+  glbPlacements.desk_lamp_arm_01.push({ x: 9.62, y: deskY + 0.004, z: -16.82, targetHeight: 0.72, ry: 0.65, cast: !isLowEnd });
+  addBulbHalo(9.46, deskY + 0.56, -16.65, 0.45);
+  const deskLampLight = new THREE.PointLight(0xffd69c, 6.5, 7.5, 1.8);
+  deskLampLight.position.set(9.42, deskY + 0.62, -16.45);
+  scene.add(deskLampLight);
+  addBlueMidCenturyChair(8.38, MEZZ_Y, -15.5, Math.PI / 2);
   addFramedArtwork(13.92, MEZZ_Y + 2.5, -14.4, 1.75, 2.20, -Math.PI / 2, 4); // Hilma af Klint — Le Cygne n°17
   addFramedArtwork(13.92, MEZZ_Y + 2.5, -18.8, 2.25, 1.80, -Math.PI / 2, 5); // Van Gogh — La Nuit étoilée
-  addPottedPalm(12.2, MEZZ_Y, -12.0, 1.08);
+  addPottedPalm(12.4, MEZZ_Y, -12.0, 1.05);
 
-  // --- SUPPORT 4 : ÉCRAN OLED SUR TRÉPIED CHROME + SALON TOGO INDIGO + LAMPE ARC CHAUDE (réf. Photo 2, #station-3 Tsunami) ---
+  // --- ZONE 4 : SALON BRUTALISTE OUEST — 2 VRAIS CANAPÉS .GLB EN L + TABLE BASSE .GLB + OLED TRÉPIED (#station-3) ---
   const DAIS_Y = 0.42;
   addBox(8.4, DAIS_Y, 13.6, matMezzConcrete, -9.8, DAIS_Y * 0.5, -21.8, { tile: 4.0, cast: true, recv: true });
   addBox(0.06, 0.04, 13.6, matBlackSteel, -5.62, DAIS_Y - 0.01, -21.8);
-  const rug1 = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.4), new THREE.MeshStandardMaterial({ map: createPlushRugTexture('indigo'), normalMap: fabricNor, roughness: 0.92 }));
-  rug1.rotation.x = -Math.PI / 2; rug1.position.set(-7.6, 0.018, -12.2); rug1.receiveShadow = true; scene.add(rug1);
-  const rug2 = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 4.8), new THREE.MeshStandardMaterial({ map: createPlushRugTexture('sage'), normalMap: fabricNor, roughness: 0.94 }));
-  rug2.rotation.x = -Math.PI / 2; rug2.position.set(-9.6, DAIS_Y + 0.018, -22.2); rug2.receiveShadow = true; scene.add(rug2);
+  // UN seul grand tapis vintage sauge unifiant l'ensemble du salon sur l'estrade (zéro tapis/canapé orphelin hors estrade)
+  const salonRug = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.0, 5.4),
+    new THREE.MeshStandardMaterial({ map: createPlushRugTexture('sage'), normalMap: fabricNor, roughness: 0.94 })
+  );
+  salonRug.rotation.x = -Math.PI / 2;
+  salonRug.position.set(-9.9, DAIS_Y + 0.018, -22.5);
+  salonRug.receiveShadow = true;
+  scene.add(salonRug);
 
-  // Canapés modulaires & pouf plissés style Ligne Roset Togo bleu indigo (réf. Photo 2)
-  addTogoIndigoSofa(-8.6, 0.0, -13.5, 0.15, 1.95, false);
-  addTogoIndigoSofa(-9.6, DAIS_Y, -24.4, 0.0, 2.65, false);
-  addTogoIndigoSofa(-12.3, DAIS_Y, -21.4, Math.PI / 2, 1.95, false);
-  addTogoIndigoSofa(-7.5, DAIS_Y, -23.1, -0.58, 1.02, false);
-  addTogoIndigoSofa(-11.0, DAIS_Y, -22.6, 0.24, 0.96, true);
+  // Salon brutaliste unifié : 4 fauteuils design mid-century .glb bleu indigo autour de la table basse .glb (100 % moderne, zéro mobilier baroque)
+  addBlueMidCenturyChair(-10.55, DAIS_Y, -24.45,  0.22);
+  addBlueMidCenturyChair(-8.95,  DAIS_Y, -24.45, -0.22);
+  addBlueMidCenturyChair(-12.05, DAIS_Y, -22.95,  1.28);
+  addBlueMidCenturyChair(-12.05, DAIS_Y, -21.35,  1.82);
+  glbPlacements.modern_coffee_table_01.push({ x: -9.8, y: DAIS_Y, z: -22.4, targetWidth: 1.50, ry: 0.04, cast: !isLowEnd });
+  addContactShadow(-9.8, DAIS_Y + 0.02, -22.4, 1.85, 1.25);
+  // Lampadaire arc ancré proprement dans l'angle derrière le L des canapés (zéro collision)
+  addArchedFloorLamp(-12.45, DAIS_Y, -24.65, -0.78, true);
 
-  // Écran OLED galerie ultra-fin sur trépied sculptural chrome brossé (exactement comme en haut à gauche de Photo 2 !)
+  // Écran OLED galerie ultra-fin sur trépied sculptural chrome brossé face au salon
   const tvGroup = new THREE.Group(); tvGroup.position.set(-10.1, DAIS_Y, -19.8); tvGroup.rotation.y = 0.58;
   const tvChassis = new THREE.Mesh(createRoundedBoxGeo(2.68, 1.52, 0.036, 0.025, 0.007), matBlackSteel);
   tvChassis.position.set(0, 1.56, -0.012); tvChassis.castShadow = !isLowEnd; tvGroup.add(tvChassis);
   const tvGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.62, 1.46), matDarkScreen);
   tvGlass.position.set(0, 1.56, 0.008); tvGroup.add(tvGlass);
-  // Trépied sculptural en chrome brossé (mât central + 3 pieds évasés au sol)
   const tvMast = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 1.48, 14), matChromeStand);
   tvMast.position.set(0, 0.82, -0.04); tvMast.castShadow = !isLowEnd; tvGroup.add(tvMast);
   [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].forEach((a) => {
@@ -1593,50 +1414,36 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   });
   scene.add(tvGroup);
 
-  // Table basse 2 dalles carrées superposées en pierre/travertin brut décalées + lampadaire arc ambre ALLUMÉ (exact Photo 2 !)
-  const stoneBot = new THREE.Mesh(createBeveledSlabGeo(1.18, 0.11, 1.18, 0.015), matTravertine);
-  stoneBot.position.set(-9.4, DAIS_Y + 0.055, -22.2); stoneBot.rotation.y = 0.28;
-  stoneBot.castShadow = !isLowEnd; stoneBot.receiveShadow = !isLowEnd; scene.add(stoneBot);
-  const stoneTop = new THREE.Mesh(createBeveledSlabGeo(1.14, 0.11, 1.14, 0.015), matTravertine);
-  stoneTop.position.set(-9.46, DAIS_Y + 0.17, -22.15); stoneTop.rotation.y = -0.18;
-  stoneTop.castShadow = !isLowEnd; stoneTop.receiveShadow = !isLowEnd; scene.add(stoneTop);
-  addArchedFloorLamp(-11.05, DAIS_Y, -22.95, -0.44, 'amber', true);
+  addIndoorTree(-12.8, DAIS_Y, -16.8, 1.18);
+  addPottedPalm(-12.8, DAIS_Y, -26.4, 1.24);
 
-  // Table basse ovale noyer cannelé (réf. Photo 1) devant le canapé bas Ouest
-  glbPlacements.modern_coffee_table_01.push({ x: -7.6, y: 0.0, z: -11.9, targetWidth: 1.35, ry: 0.15, cast: !isLowEnd });
-  addPottedPalm(-12.9, DAIS_Y, -16.4, 1.38);
-  addPottedPalm(-12.9, DAIS_Y, -25.4, 1.28);
-  addIndoorTree(-12.6, 0, -10.5, 1.15);
-
-  // --- SUPPORT 5 : GRAND ÉCRAN / CADRE GALERIE NORD + CHEFS-D'ŒUVRE DOMAINE PUBLIC (#station-2 Voyages) ---
+  // --- ZONE 5 : GALERIE MONUMENTALE NORD — VOYAGES & CHEFS-D'ŒUVRE DOMAINE PUBLIC (#station-2) ---
   const northFrame = new THREE.Mesh(createRoundedBoxGeo(5.14, 3.12, 0.14, 0.03, 0.014), matBlackSteel);
   northFrame.position.set(0.0, 2.22, -33.94); northFrame.castShadow = !isLowEnd; scene.add(northFrame);
   const northSlate = new THREE.Mesh(new THREE.BoxGeometry(4.86, 2.88, 0.08), matDarkScreen);
   northSlate.position.set(0.0, 2.22, -33.89); scene.add(northSlate);
   [-1.6, 0.0, 1.6].forEach((gx) => {
-    addBox(0.44, 0.05, 0.24, matBlackSteel, gx, 3.88, -33.76);
-    const gBulb = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.025, 0.06), matWarmBulb); gBulb.position.set(gx, 3.845, -33.70); scene.add(gBulb);
-    const gCone = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.1, 14, 1, true), matLightCone);
-    gCone.position.set(gx, 2.75, -33.55); scene.add(gCone);
+    addBox(0.44, 0.045, 0.22, matBlackSteel, gx, 3.88, -33.76);
+    const gBulb = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.022, 0.055), matWarmBulb); gBulb.position.set(gx, 3.848, -33.70); scene.add(gBulb);
+    addBulbHalo(gx, 3.82, -33.68, 0.52);
   });
   addFramedArtwork(-4.65, 2.22, -33.92, 2.15, 1.72, 0, 0); // Katsushika Hokusai — La Grande Vague (1831)
   addFramedArtwork( 4.65, 2.22, -33.92, 1.85, 1.85, 0, 1); // Piet Mondrian — Composition II (1930)
-  addBox(2.8, 0.14, 0.72, matTogoIndigo, 0.0, 0.45, -30.5, { cast: true });
+  // Banc de musée sobre centré face aux œuvres (suppression des cubes-sculptures "Minecraft" sur socles !)
+  const galleryBenchTop = new THREE.Mesh(createBeveledSlabGeo(2.8, 0.10, 0.72, 0.018), matTogoIndigo);
+  galleryBenchTop.position.set(0.0, 0.45, -30.5); galleryBenchTop.castShadow = !isLowEnd; scene.add(galleryBenchTop);
   addBox(0.08, 0.40, 0.62, matBlackSteel, -1.15, 0.20, -30.5);
   addBox(0.08, 0.40, 0.62, matBlackSteel,  1.15, 0.20, -30.5);
-  addBox(0.70, 1.05, 0.70, matConcreteStruct, -4.4, 0.525, -30.4, { cast: true });
-  addBox(0.70, 1.05, 0.70, matConcreteStruct,  4.4, 0.525, -30.4, { cast: true });
-  addBox(0.32, 0.44, 0.24, matBlackSteel, -4.4, 1.27, -30.4, { ry: 0.35 });
-  addBox(0.28, 0.28, 0.28, matBlueVelvet,  4.4, 1.19, -30.4, { ry: 0.55 });
+  addPottedPalm(-4.6, 0, -31.2, 1.12);
+  addPottedPalm( 4.6, 0, -31.2, 1.12);
 
-  // --- SUPPORT 6 : VRAI MACBOOK PRO ALUMINIUM OUVERT SUR CONSOLE NOYER (#station-6 Contact & CV) ---
+  // --- ZONE 6 : PASSERELLE NORD — CONSOLE NOYER & MACBOOK PRO 16" (#station-6 Contact & CV) ---
   addFramedArtwork(-2.8, MEZZ_Y + 2.45, -33.92, 2.45, 1.82, 0, 2); // Wassily Kandinsky — Composition VIII (1923)
   addFramedArtwork( 2.8, MEZZ_Y + 2.45, -33.92, 2.05, 2.45, 0, 3); // Kazimir Malevich — Composition suprématiste (1916)
-  addBlueMidCenturyChair(-3.4, MEZZ_Y, -28.6, 0.45);
-  addBlueMidCenturyChair( 3.4, MEZZ_Y, -28.6, -0.45);
-  addPottedPalm(-4.6, MEZZ_Y, -26.2, 1.08);
+  // Composition symétrique épurée (fin des chaises isolées sans table !)
+  addPottedPalm(-3.8, MEZZ_Y, -27.2, 1.05);
+  addIndoorTree( 3.8, MEZZ_Y, -27.2, 0.92);
 
-  // Console noyer élargie pour accueillir le MacBook Pro ouvert à plat (surface top exacte à Y = 5.145)
   const consoleTopY = 5.145;
   const consoleSlab = new THREE.Mesh(createBeveledSlabGeo(2.85, 0.07, 1.62, 0.015), matWarmWalnut);
   consoleSlab.position.set(0.0, consoleTopY - 0.035, -27.05);
@@ -1644,7 +1451,7 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   addBox(0.06, 0.71, 1.38, matBlackSteel, -1.24, MEZZ_Y + 0.355, -27.05);
   addBox(0.06, 0.71, 1.38, matBlackSteel,  1.24, MEZZ_Y + 0.355, -27.05);
 
-  // MacBook Pro 16" Unibody Space Silver (écran exactement aligné sur SURFACE_SPECS[5] + clavier/trackpad devant)
+  // MacBook Pro 16" Unibody Space Silver
   const mbLidShell = new THREE.Mesh(createRoundedBoxGeo(1.68, 1.11, 0.022, 0.042, 0.005), matSpaceSilver);
   mbLidShell.rotation.order = 'YXZ';
   mbLidShell.rotation.set(-0.34, Math.PI, 0);
@@ -1656,42 +1463,30 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   mbBezelGlass.rotation.set(-0.34, Math.PI, 0);
   mbBezelGlass.position.set(0.0, 5.706, -26.379);
   scene.add(mbBezelGlass);
-  // Charnière noire anodisée à la jonction écran / base
   const mbHinge = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.24, 12), matBlackSteel);
   mbHinge.rotation.z = Math.PI / 2;
   mbHinge.position.set(0.0, consoleTopY + 0.024, -26.575);
   scene.add(mbHinge);
-  // Châssis inférieur aluminium unibody + deck clavier rétroéclairé & Force Touch Trackpad
   const mbBase = new THREE.Mesh(createRoundedBoxGeo(1.68, 0.028, 1.12, 0.042, 0.006), matSpaceSilver);
   mbBase.position.set(0.0, consoleTopY + 0.014, -27.13);
   mbBase.castShadow = !isLowEnd; mbBase.receiveShadow = !isLowEnd;
   scene.add(mbBase);
   const mbDeck = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 1.08), matMacBookDeck);
   mbDeck.rotation.x = -Math.PI / 2;
-  mbDeck.rotation.z = Math.PI; // orienté face au visiteur (trackpad devant, clavier vers la charnière)
+  mbDeck.rotation.z = Math.PI;
   mbDeck.position.set(0.0, consoleTopY + 0.0295, -27.13);
   scene.add(mbDeck);
 
-  // Accessoires de bureau près du MacBook Pro
   const brassPen = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.22, 8), matBrass);
   brassPen.rotation.z = Math.PI / 2; brassPen.rotation.y = 0.28; brassPen.position.set(1.06, consoleTopY + 0.008, -27.02); scene.add(brassPen);
   addBox(0.18, 0.028, 0.24, matTogoIndigo, -1.08, consoleTopY + 0.014, -27.08, { ry: -0.14 });
 
-  // Ombres de contact ancrant tout le mobilier majeur (Ch. 07 : zéro effet flottant même sans shadow map)
+  // Ombres de contact calées exactement sous chaque meuble réel (zéro ombre orpheline)
   addContactShadow(-0.35, 0.016, -5.8, 2.55, 6.20);
-  addContactShadow(1.12, 0.016, -5.8, 0.92, 4.95);
-  addContactShadow(8.6, 0, -3.4, 1.35, 3.65);
-  addContactShadow(-4.1, 0, -8.6, 0.85, 0.85);
-  addContactShadow(10.3, 0, -13.9, 1.10, 1.10);
-  addContactShadow(13.0, 0, -7.8, 0.95, 2.55);
   addContactShadow(9.62, MEZZ_Y, -15.5, 1.80, 4.35);
-  addContactShadow(-10.1, DAIS_Y + 0.016, -19.8, 2.85, 1.15, 0.58);
-  addContactShadow(-9.4, DAIS_Y + 0.016, -22.2, 1.98, 1.32);
-  addContactShadow(-6.5, 0, -14.8, 2.35, 0.92);
-  addContactShadow(0.0, 0, -30.5, 3.25, 1.15);
-  addContactShadow(-4.4, 0, -30.4, 1.08, 1.08);
-  addContactShadow(4.4, 0, -30.4, 1.08, 1.08);
-  addContactShadow(0.0, MEZZ_Y, -26.35, 2.85, 1.35);
+  addContactShadow(-10.1, DAIS_Y + 0.016, -19.8, 1.55, 1.55, 0.58);
+  addContactShadow(0.0, 0, -30.5, 3.20, 1.15);
+  addContactShadow(0.0, MEZZ_Y, -27.05, 3.15, 1.85);
 
   // Compilation des géométries statiques fusionnées (mergeGeometries -> divise les draw calls béton/bois par 10)
   staticMergeBuckets.forEach((bucket) => {
@@ -1726,10 +1521,10 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
       const max = Math.max(r, g, b), min = Math.min(r, g, b);
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
       const sat = max > 0 ? (max - min) / max : 0;
-      // sofa_02 : cuir capitonné anthracite neutre (sat < 0.24) -> bleu électrique #2F00FF (laisse les pieds bois chauds)
-      // mid_century_lounge_chair : cuir cognac (sat > 0.20, r > b*1.18) -> bleu électrique #2F00FF (laisse le pied métal chromé)
+      // Sofa_01 : tissu neutre (sat < 0.28) -> bleu indigo profond (laisse le bois naturel)
+      // mid_century_lounge_chair : cuir cognac (sat > 0.18, r > b*1.18) -> bleu indigo profond (laisse le pied chromé)
       const isLeather = mode === 'sofa'
-        ? (sat < 0.24 && lum < 0.52)
+        ? (sat < 0.28)
         : (sat > 0.18 && r > b * 1.18);
       if (isLeather) {
         // Teinte bleu indigo architectural profond (cohérent tapis velours & Togo réf. Photo 1 & 2)
@@ -1810,8 +1605,11 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
   mountGlbAsset('potted_plant_01', null);
   mountGlbAsset('potted_plant_02', null);
   mountGlbAsset('mid_century_lounge_chair', 'chair');
+  mountGlbAsset('dining_chair_02', null);
   mountGlbAsset('hanging_industrial_lamp', null);
   mountGlbAsset('modern_coffee_table_01', null);
+  mountGlbAsset('coffee_table_round_01', null);
+  mountGlbAsset('desk_lamp_arm_01', null);
 
   // Compilation des InstancedMesh (boîtes uniformes, ombres de contact -> < 80 draw calls total)
   const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
@@ -1851,10 +1649,10 @@ function buildWarehouseHome(canvas, renderer, perf = { isLowEnd: false, onProgre
     scene.add(csMesh);
   }
 
-  // Ch. 07 — 1 seule Key DirectionalLight + HDRI scene.environment (zéro PointLights qui aplatissent les ombres)
-  scene.add(new THREE.HemisphereLight(0xf6f6f4, 0x3b3a36, isLowEnd ? 0.68 : 0.52));
-  const keyLight = new THREE.DirectionalLight(0xfcfcf9, isLowEnd ? 2.45 : 3.05);
-  keyLight.position.set(-16.0, 22.0, -4.0); keyLight.target.position.set(2.0, 0.0, -14.0); scene.add(keyLight.target);
+  // Ch. 07 — Éclairage brutaliste sculptural : lumière rasante haute-contraste + HDRI (ombres profondes, zéro effet plat)
+  scene.add(new THREE.HemisphereLight(0xf4f4f2, 0x2d2c29, isLowEnd ? 0.56 : 0.40));
+  const keyLight = new THREE.DirectionalLight(0xfbfaf6, isLowEnd ? 2.65 : 3.35);
+  keyLight.position.set(-19.0, 17.5, -1.5); keyLight.target.position.set(2.0, 0.0, -14.0); scene.add(keyLight.target);
   if (!isLowEnd) {
     keyLight.castShadow = true;
     const shadowSize = window.innerWidth <= 768 ? 1024 : 2048;
@@ -1892,6 +1690,10 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!canvas) return;
 
   const isParcoursSubpage = document.body.classList.contains('parcours-warehouse');
+  if (isParcoursSubpage && new URLSearchParams(window.location.search).get('embed') === '1') {
+    document.body.classList.add('wh-embed-mode');
+    return;
+  }
   const stageEl = document.getElementById('stage');
   const stations = Array.from(document.querySelectorAll('.station'));
   if (!isParcoursSubpage && !stations.length) return;
@@ -2191,15 +1993,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const maxDoc = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const scrollT = clamp((window.scrollY / maxDoc) * 100, 0, 100);
-      curT = damp(curT, scrollT, 6.0, dt);
+      curT = damp(curT, scrollT, 3.8, dt);
 
       sampleKeyframes(PARCOURS_KEYFRAMES, curT, pathPos, pathLook);
-      curCamPos.x = damp(curCamPos.x, pathPos.x, 5.5, dt);
-      curCamPos.y = damp(curCamPos.y, pathPos.y, 5.5, dt);
-      curCamPos.z = damp(curCamPos.z, pathPos.z, 5.5, dt);
-      curCamLook.x = damp(curCamLook.x, pathLook.x, 5.5, dt);
-      curCamLook.y = damp(curCamLook.y, pathLook.y, 5.5, dt);
-      curCamLook.z = damp(curCamLook.z, pathLook.z, 5.5, dt);
+      curCamPos.x = damp(curCamPos.x, pathPos.x, 3.6, dt);
+      curCamPos.y = damp(curCamPos.y, pathPos.y, 3.6, dt);
+      curCamPos.z = damp(curCamPos.z, pathPos.z, 3.6, dt);
+      curCamLook.x = damp(curCamLook.x, pathLook.x, 3.6, dt);
+      curCamLook.y = damp(curCamLook.y, pathLook.y, 3.6, dt);
+      curCamLook.z = damp(curCamLook.z, pathLook.z, 3.6, dt);
 
       const headX = reducedMotion ? 0 : curPtr.x * 0.48;
       const headY = reducedMotion ? 0 : -curPtr.y * 0.28;
@@ -2334,7 +2136,7 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
     <div class="wh-dock-center">
       <button type="button" class="wh-step-btn" id="whPrevBtn" aria-label="Zone précédente">←</button>
-      <span class="wh-depth-readout" id="whAxisReadout">hall · 1/7</span>
+      <button type="button" class="wh-depth-readout" id="whAxisReadout" aria-label="Ouvrir le plan du studio">hall · 1/7</button>
       <div class="wh-dock-nav" id="whDockNav"></div>
       <button type="button" class="wh-step-btn" id="whNextBtn" aria-label="Zone suivante">→</button>
     </div>
@@ -2418,6 +2220,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function setOverview(open) {
     isOverview = !!open;
     document.body.classList.toggle('warehouse-overview', isOverview);
+    overview.classList.toggle('is-open', isOverview);
     overview.setAttribute('aria-hidden', isOverview ? 'false' : 'true');
     const en = getLang() === 'en';
     if (atelierBtn) atelierBtn.textContent = isOverview ? (en ? 'close' : 'fermer') : 'studio';
@@ -2515,7 +2318,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.closest('#whDockCta')) { goToRoom(1); return; }
     if (e.target.closest('#whPrevBtn')) { goToRoom(currentIndex - 1); return; }
     if (e.target.closest('#whNextBtn')) { goToRoom(currentIndex + 1); return; }
-    if (isCompactUI() && e.target.closest('#whAxisReadout')) {
+    if (e.target.closest('#whAxisReadout')) {
       setOverview(!isOverview);
     }
   });
@@ -2528,9 +2331,83 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (atelierBtn) atelierBtn.addEventListener('click', () => setOverview(!isOverview));
 
+  let isSubpageOpen = false;
+  const subpageOverlay = document.createElement('div');
+  subpageOverlay.className = 'wh-subpage-overlay';
+  subpageOverlay.id = 'whSubpageOverlay';
+  subpageOverlay.setAttribute('aria-hidden', 'true');
+  subpageOverlay.innerHTML = '<iframe class="wh-subpage-frame" id="whSubpageFrame" title="Contenu détaillé"></iframe>';
+  document.body.appendChild(subpageOverlay);
+  const subpageFrame = document.getElementById('whSubpageFrame');
+  let subpagePushedHistory = false;
+
+  function openSubpageOverlay(rawHref) {
+    try {
+      const url = new URL(rawHref, window.location.href);
+      if (url.origin !== window.location.origin) return false;
+      url.searchParams.set('embed', '1');
+      if (isOverview) setOverview(false);
+      isSubpageOpen = true;
+      subpageFrame.src = url.toString();
+      subpageOverlay.classList.add('is-open');
+      subpageOverlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('wh-subpage-active');
+      if (!subpagePushedHistory) {
+        history.pushState({ whSubpage: rawHref }, '', window.location.pathname + window.location.search + window.location.hash);
+        subpagePushedHistory = true;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function closeSubpageOverlay(fromPopstate = false) {
+    if (!isSubpageOpen) return;
+    isSubpageOpen = false;
+    subpageOverlay.classList.remove('is-open');
+    subpageOverlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('wh-subpage-active');
+    lastTime = performance.now();
+    setTimeout(() => { if (!isSubpageOpen && subpageFrame) subpageFrame.src = 'about:blank'; }, 260);
+    if (!fromPopstate && subpagePushedHistory) {
+      subpagePushedHistory = false;
+      history.back();
+    } else {
+      subpagePushedHistory = false;
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.origin === window.location.origin && e.data === 'vvc:close-subpage') {
+      closeSubpageOverlay(false);
+    }
+  });
+  window.addEventListener('popstate', () => {
+    if (isSubpageOpen) closeSubpageOverlay(true);
+  });
+
+  // Intercepte les liens vers les pages secondaires pour les ouvrir par-dessus le studio 3D (retour instantané sans rechargement !)
+  document.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!link) return;
+    const href = link.getAttribute('href') || '';
+    if (/^(parcours|mentions-legales|politique-confidentialite|cgu)(\.html)?([?#].*)?$/i.test(href)) {
+      if (openSubpageOverlay(href)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+  }, true);
+
   window.addEventListener('keydown', (e) => {
     const tag = (document.activeElement && document.activeElement.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (isSubpageOpen) {
+      if (e.key === 'Escape') { e.preventDefault(); closeSubpageOverlay(false); }
+      return;
+    }
     if (e.key === 'Escape' && isOverview) { e.preventDefault(); setOverview(false); return; }
     if (!isSpatialDesktop()) return;
     if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goToRoom(currentIndex + 1); }
@@ -2541,7 +2418,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener(
     'wheel',
     (e) => {
-      if (!isSpatialDesktop() || document.body.classList.contains('is-preloading') || isOverview) return;
+      if (!isSpatialDesktop() || document.body.classList.contains('is-preloading') || isOverview || isSubpageOpen) return;
       if (e.target && e.target.tagName === 'TEXTAREA') return;
 
       e.preventDefault();
@@ -2561,9 +2438,9 @@ document.addEventListener('DOMContentLoaded', () => {
         targetT >= activeRoom.tStart &&
         targetT <= activeRoom.tEnd;
 
-      // Glisse vive et aérienne : 2-3 crans légers font sortir d'un palier sans jamais coller ni freiner
-      const impulse = pxDelta * (inStaticDwell ? 0.165 : 0.225);
-      wheelVel = clamp(wheelVel + impulse, -58, 58);
+      // Glisse posée et cinématique : mouvements amples et fluides sans à-coup
+      const impulse = pxDelta * (inStaticDwell ? 0.115 : 0.155);
+      wheelVel = clamp(wheelVel + impulse, -40, 40);
     },
     { passive: false }
   );
@@ -2654,7 +2531,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'scroll',
     () => {
       if (useNativeMobileScroll()) {
-        if (!isOverview && !document.body.classList.contains('is-preloading')) {
+        if (!isOverview && !isSubpageOpen && !document.body.classList.contains('is-preloading')) {
           targetT = clamp((window.scrollY / getMaxNativeScroll()) * MAX_T, 0, MAX_T);
         }
         return;
@@ -2750,28 +2627,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function tick(now) {
     requestAnimationFrame(tick);
-    if (!isTabVisible || !isCanvasInView) return;
+    if (!isTabVisible || !isCanvasInView || isSubpageOpen) return;
 
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.08) : 0.016;
     lastTime = now;
 
-    curPtr.x = damp(curPtr.x, pointer.x, 5.5, dt);
-    curPtr.y = damp(curPtr.y, pointer.y, 5.5, dt);
+    curPtr.x = damp(curPtr.x, pointer.x, 3.2, dt);
+    curPtr.y = damp(curPtr.y, pointer.y, 3.2, dt);
 
     if (isSpatialDesktop()) {
-      // Intégration fluide de l'inertie molette : zéro rappel arrière, zéro à-coup !
+      // Intégration fluide de l'inertie molette : glisse posée et cinématique
       if (Math.abs(wheelVel) > 0.015) {
         targetT = clamp(targetT + wheelVel * dt, 0, MAX_T);
-        wheelVel *= Math.exp(-7.0 * dt);
+        wheelVel *= Math.exp(-5.0 * dt);
         if (targetT <= 0 || targetT >= MAX_T) wheelVel = 0;
       } else {
         wheelVel = 0;
       }
-      curT = damp(curT, targetT, 11.0, dt);
+      curT = damp(curT, targetT, 5.4, dt);
     } else {
       const maxDoc = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const mobT = clamp((window.scrollY / maxDoc) * MAX_T, 0, MAX_T);
-      curT = damp(curT, mobT, 7.5, dt);
+      curT = damp(curT, mobT, 4.8, dt);
     }
 
     if (renderer && threeCtx) {
@@ -2779,7 +2656,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const desiredPos = isOverview ? OVERVIEW_CAM.pos : pathPos;
       const desiredLook = isOverview ? OVERVIEW_CAM.look : pathLook;
 
-      const camSmooth = isOverview ? 5.2 : 9.6;
+      const camSmooth = isOverview ? 3.2 : 4.8;
       curCamPos.x = damp(curCamPos.x, desiredPos.x, camSmooth, dt);
       curCamPos.y = damp(curCamPos.y, desiredPos.y, camSmooth, dt);
       curCamPos.z = damp(curCamPos.z, desiredPos.z, camSmooth, dt);
